@@ -2,8 +2,8 @@
 title: "Modultestplan"
 subtitle: "Faktura — Desktop-Fakturierungsanwendung"
 author: "Lucas Strubel"
-date: "18.10.2026"
-version: "3.3"
+date: "12.12.2026"
+version: "3.4"
 lang: de-DE
 ---
 
@@ -27,6 +27,7 @@ Performance-Nachweise).
 | 3.1 | 10.10.2026 | Lucas Strubel | Review-Remediation 3.1.0-rc.1; historische Nachweise und offene Freigabeschranken getrennt |
 | 3.2 | 18.10.2026 | Lucas Strubel | Startzeit Q-04: Abschnitte 3.17 (`StartphasenTest`) und 3.18 (`SchemastandTest`); Startmessung mit gebündelter Laufzeit |
 | 3.3 | 18.10.2026 | Lucas Strubel | MSI-UPG-01: Upgrade-Prüfung des Installers mit Daten |
+| 3.4 | 12.12.2026 | Lucas Strubel | NET-01: Netzwerk-Monitoring für Q-06 (`tools/netzwerk-pruefen.ps1`) |
 
 
 ## 1. Einleitung
@@ -493,8 +494,8 @@ XRechnung ist nicht implementiert. Lückenlose Nummernvergabe ist Projektinvaria
 keine pauschale Aussage über gesetzliche Anforderungen oder Compliance.
 Historische Beträge und unbekannte Einheiten werden erhalten; nicht reproduzierbares XML
 wird gesperrt. Details zu Snapshots, Migration, Einheiten, CSV und Rücksicherung stehen in
-[Betrieb 3.1](../projekt/Betrieb-3.1.md). Die v1.0-Abnahme bleibt ein historischer Nachweis.
-Aktuelle Ergebnisse, verbleibende Plattformprüfungen und offene Usability-Studien sind im
+[Betrieb und Upgrade](../projekt/Betrieb.md). Die v1.0-Abnahme bleibt ein historischer Nachweis.
+Ergebnisse, Plattformprüfungen und die nicht durchgeführte Usability-Studie sind im
 [Modultestbericht](../tests/Modultestbericht.md) ausgewiesen. Frühere JSON-Zeitmessungen
 belegen weder SQLite-Performance noch die Startzeit des gepackten Programms.
 
@@ -559,7 +560,8 @@ Testfallzahl nicht. Befehle und erwarteter Vorführablauf stehen im
 |---|---|---|
 | PORT-01 | tools/portfolio-demo.ps1, produktive Dienste im gepackten JAR | Neuer isolierter Bestand; Belegkette, Preisänderung ohne Snapshotänderung; PDF, validiertes XML, Gesamt-ZIP und Sicherung |
 | PORT-02 | tools/windows-paket-pruefen.ps1 | Portable EXE startet mit gebündelter Laufzeit ohne JAVA_HOME, isolierte DB und Bereitschaftsmarker; SHA-256 im Bericht |
+| NET-01 | tools/netzwerk-pruefen.ps1: Netzwerk-Monitoring (Q-06, NF-SEC-01) mit JFR-Ereignissen `jdk.SocketRead`/`jdk.SocketWrite` ohne Schwelle und den Verbindungen des Prozesses beim Betriebssystem | Gegenprobe mit lokalem Socket schlägt in beiden Messungen an; Nutzungslauf (wie PORT-01) und Start der Oberfläche zeigen 0 Socket-Ereignisse und 0 Verbindungen |
 
 PORT-02 verwendet 30 Sekunden als reine Smoke-Frist und ersetzt weder die 5-Sekunden-
-Messung noch den installierten MSI-Test. Die Usability-Studie ist derzeit zurückgestellt;
-ihre Akzeptanzkriterien bleiben unbewiesen. Der Netzwerk-Monitoring-Nachweis ist offen.
+Messung noch den installierten MSI-Test. Die Usability-Studie wurde nicht durchgeführt;
+ihre Akzeptanzkriterien bleiben unbewiesen.

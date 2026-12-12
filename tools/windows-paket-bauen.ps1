@@ -7,7 +7,8 @@
    brachten mit Java 21 hier nichts Verwertbares: Ein Anwendungsarchiv bindet sich
    an den absoluten Installationspfad, das Archiv der JDK-Klassen spart nicht
    messbar (Modultestbericht 8.3); der AOT-Cache aus Java 25 spart
-   rund 1,2 s und übersteht das Verschieben, ist aber noch nicht umgesetzt (Modultestbericht 10.4).
+   rund 1,2 s und übersteht das Verschieben, wurde aber nur untersucht und nicht übernommen
+   (Modultestbericht 10.4).
 
    Native-Zugriff: JavaFX und sqlite-jdbc laden native Bibliotheken; ohne
    --enable-native-access warnt die Laufzeit ab Java 24 bei jedem Start (JEP 472). #>

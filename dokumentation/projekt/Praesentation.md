@@ -127,7 +127,7 @@ style: |
 
 ### Schlanke, lokal betriebene Fakturierung für Kleinstunternehmen
 
-> Abschlusspräsentation im Modul Software Engineering 1, TH Mannheim (07/2026) — historischer Stand der Version 1.0 (Swing, JSON, manuelle DI). Aktueller Stand 3.0: siehe Fallstudie.
+> Abschlusspräsentation im Modul Software Engineering 1, TH Mannheim (07/2026) — historischer Stand der Version 1.0 (Swing, JSON, manuelle DI). Abschlussstand 3.2.0: siehe die letzten Folien und die Fallstudie.
 
 ---
 
@@ -284,7 +284,7 @@ Geführte Rechnungserstellung *(BA-13)* · Navigation, Pflichtfeldhinweise *(Q-0
 
 <small>Deterministische JUnit-5-Tests, Nachbarkomponenten als Stubs/Mocks. Traceability **Anforderung → Code (`@DisplayName`) → Testfall**; spezifiziert in `Modultestplan.md`, nachgewiesen in `Anforderungsabgleich.md`.</small>
 
-> Historische Abnahme v1.0. Für 3.1.0 gelten zusätzliche technische Freigabeprüfungen; Usability-Studien sind weiterhin offen.
+> Historische Abnahme v1.0. Für die späteren Versionen galten zusätzliche technische Freigabeprüfungen; Usability-Studien wurden nicht durchgeführt.
 
 ---
 
@@ -333,7 +333,18 @@ Stand: 18.10.2026. Ergebnisse im Modultestbericht.
 
 ---
 
-## Portfolio: aktueller Schwerpunkt
+# Version 3.2.0 — Projektabschluss
+
+- Java 25 (LTS) und JavaFX 25; Start mit Referenzbestand in rund 2,8 s
+- Sicherheitsscan ohne Befund ab CVSS 7 (sqlite-jdbc 3.55.0.0)
+- Netzwerk-Monitoring: keine Verbindung im Nutzungslauf (Q-06)
+- Fachlogik unverändert gegenüber 3.1.0
+
+Stand: 12.12.2026. Das Projekt ist mit dieser Version abgeschlossen.
+
+---
+
+## Portfolio-Vorführung
 
 - Windows-Demo: ein Kunde, zwei Produkte, vollständige Belegkette
 - Neue Rechnung: 185,00 EUR netto + 35,15 EUR Steuer = 220,15 EUR
@@ -346,12 +357,10 @@ Vorbereitung und Drei-Minuten-Drehbuch: Portfolio-Abschluss.md
 
 ## Nachweise und Grenzen offen benennen
 
-- Usability mit fünf Personen: derzeit zurückgestellt, nicht nachgewiesen
-- Startzeit: zwei von drei letzten Läufen über fünf Sekunden
-- Security-Scan: NVD HTTP 429; MSI und weitere Plattformläufe offen
-- Mahnwesen, zusätzliche Steuerszenarien und native Pakete: später
-
-Portfolio-Vorführung ist keine Produktiv- oder RC-Freigabe.
+- Startzeit, Sicherheit, Plattformen, MSI und Upgrade: im Release geprüft
+- Usability mit fünf Personen: nicht durchgeführt, nicht nachgewiesen
+- Nicht umgesetzt: Mahnwesen, Steuerbefreiungen, native Linux-/macOS-Pakete
+- Keine rechtliche Gesamtbewertung, keine Produktivfreigabe
 
 ---
 
@@ -359,7 +368,7 @@ Portfolio-Vorführung ist keine Produktiv- oder RC-Freigabe.
 
 - Ursprung: SE1-Teamprojekt; anschließende individuelle Weiterentwicklung
 - Claude: Unterstützung bei Code, Dokumentation und Umbauten
-- Codex: Review, Remediation, Regressionen und Portfolio-Aufbereitung
+- Codex (10–12/2026): Review, Remediation, Regressionen und Portfolio-Aufbereitung
 - Eigene Verantwortung: übernommene Regeln verstehen und erläutern
 
 Gesprächsbeispiele: Transaktionen, historische Beträge, sichere Migration.

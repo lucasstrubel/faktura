@@ -1,35 +1,43 @@
+---
+title: "Portfolio-Abschluss und Vorführung"
+subtitle: "Faktura — Desktop-Fakturierungsanwendung"
+author: "Lucas Strubel"
+date: "12.12.2026"
+version: "3.2.0"
+lang: de-DE
+---
+
 # Portfolio-Abschluss und Vorführung
 
-Stand: 18.10.2026. Ziel ist ein nachvollziehbares studentisches Softwareprojekt mit
-reproduzierbarer Windows-Demo. Grundlage ist die veröffentlichte Version 3.1.0.
-Bestehende Anforderungen und historische Ergebnisse werden nicht nachträglich als
-bestanden umgedeutet.
+Stand: 12.12.2026. Ziel ist ein nachvollziehbares studentisches Softwareprojekt mit
+reproduzierbarer Windows-Demo. Grundlage ist die Version 3.2.0, mit der das Projekt
+abgeschlossen ist. Bestehende Anforderungen und historische Ergebnisse werden nicht
+nachträglich als bestanden umgedeutet.
 
-## Umfang und bewusste Zurückstellungen
+## Umfang, Nachweise und Grenzen
 
 | Punkt | Entscheidung für das Portfolio | Nachweis / Grenze |
 |---|---|---|
 | Preise, Daten, Betrags-/Einheitensnapshots, Exporte, Sicherung | Bestandteil | Regressionen im Modultestbericht, Kapitel 8 |
 | Windows-Demo mit fiktiven Daten | Bestandteil | `tools/portfolio-demo.ps1`, PORT-01 |
-| Portables Windows-Paket mit Laufzeit | Lokal bestanden | `tools/windows-paket-pruefen.ps1`, PORT-02; Details im Testbericht 8.5 |
-| Abhängigkeitsscan | Bestanden (11.10.2026) | Mit NVD-Schlüssel und NVD-Cache; zuvor gemeldete Funde behoben durch Spring Boot 4.1.1, PDFBox 3.0.8, Rhino 1.7.15.1 |
-| MSI-Installation / Deinstallation | Bestanden (11.10.2026) | Release-Workflow: MSI gebaut, auf disponiblem Windows-Runner installiert, gestartet (Readiness-Marker) und deinstalliert |
-| Startzeit höchstens 5 Sekunden | Bestanden (18.10.2026) | Windows-Paket mit gebündelter Laufzeit und Referenzbestand: 3.730 / 3.699 / 3.536 ms (Modultestbericht 9.5); CI weiterhin Regressionswächter (8 s) |
-| Installer-Upgrade mit Daten | Bestanden (18.10.2026) | 3.0.0 → 3.1.0 direkt; 3.1.0-rc.1 erst deinstallieren (gleiche MSI-Version); MSI-UPG-01 im Release-Workflow |
-| Linux-/macOS-JAR | JAR-Smoke-Test bestanden (11.10.2026) | Dasselbe JAR startet in CI unter Windows, Ubuntu und macOS 14 und besteht dort die XML- und Migrationsprüfung |
-| Usability mit mindestens fünf Personen | Auf Wunsch des Projektverantwortlichen zurückgestellt | Q-05/Q-09 bleiben ohne empirischen Nachweis; keine erfundenen Ergebnisse |
-| Netzwerk-Monitoring | Noch nicht durchgeführt | Spezifizierte Nachweismethode für Q-06 bleibt offen; Codeprüfung ersetzt sie nicht |
-| Steuerbefreiungen/Kleinunternehmer, Mahnwesen, native Linux-/macOS-Pakete | Spätere Erweiterungen | Kein Bestandteil des Portfolio-Abschlusses |
-| Rechtliche Gesamtbewertung | Außerhalb des Portfolio-Abschlusses | Keine pauschale Compliance- oder Produktivfreigabe |
+| Portables Windows-Paket mit Laufzeit | Bestanden | `tools/windows-paket-pruefen.ps1`, PORT-02; Testbericht 8.5 |
+| Abhängigkeitsscan | Bestanden | Mit NVD-Schlüssel, Abbruch ab CVSS 7; für 3.2.0 nach Aktualisierung auf sqlite-jdbc 3.55.0.0 (Testbericht 11.1 und 11.3) |
+| MSI-Installation / Deinstallation | Bestanden | Release-Workflow: MSI gebaut, auf disponiblem Windows-Runner installiert, gestartet (Readiness-Marker) und deinstalliert (Testbericht 11.3) |
+| Startzeit höchstens 5 Sekunden | Bestanden | Windows-Paket mit gebündelter Laufzeit und Referenzbestand: 3.1.0 mit Java 21 im Median 3.052 ms, 3.2.0 mit Java 25 im Median 2.794 ms (Testbericht 9.5 und 10.3); CI weiterhin Regressionswächter (8 s) |
+| Installer-Upgrade mit Daten | Bestanden | 3.0.0 → 3.1.0 und 3.1.0 → 3.2.0 direkt; MSI-UPG-01 im Release-Workflow (Testbericht 9.8 und 11.3) |
+| Linux-/macOS-JAR | Bestanden | Dasselbe JAR startet in CI unter Windows, Ubuntu und macOS (arm64) und besteht dort die XML- und Migrationsprüfung (Testbericht 11.3) |
+| Lokale Datenhaltung (Q-06) | Bestanden | Netzwerk-Monitoring NET-01: keine Socket-Übertragung und keine Verbindung im Nutzungslauf (Testbericht 11.2) |
+| Usability mit mindestens fünf Personen | Nicht durchgeführt | Q-05/Q-09 bleiben ohne empirischen Nachweis; keine erfundenen Ergebnisse |
+| Steuerbefreiungen/Kleinunternehmer, Mahnwesen, native Linux-/macOS-Pakete | Nicht umgesetzt | Nicht Teil des abgeschlossenen Projekts |
+| Rechtliche Gesamtbewertung | Außerhalb des Projekts | Keine pauschale Compliance- oder Produktivfreigabe |
 
-Eine Vorführung ist trotz dokumentierter Grenzen möglich. Die vorgesehenen Sicherheits-,
-Windows-Installations-, Upgrade- und Startzeitprüfungen sind für 3.1.0 bestanden; offen
-bleiben die oben genannten Zurückstellungen.
+Die vorgesehenen Sicherheits-, Windows-Installations-, Upgrade-, Plattform- und
+Startzeitprüfungen sind für 3.2.0 bestanden. Grenzen sind die Usability-Studie und die
+nicht umgesetzten Funktionen aus der Tabelle.
 
 ## Reproduzierbare Vorbereitung
 
-Voraussetzungen: Windows x64, JDK 25 (für den Stand 3.1.0: JDK 21; jeweils mit `java` und
-`jpackage` im PATH), Maven-Wrapper.
+Voraussetzungen: Windows x64, JDK 25 mit `java` und `jpackage` im PATH, Maven-Wrapper.
 Im Projektverzeichnis:
 
 ```powershell
@@ -61,7 +69,7 @@ PORT-01 prüft beim Aufbau die unveränderte Rechnung nach einer Produktpreisän
 | 1:15–1:45 | PDF exportieren und öffnen | Preis, Einheit, Steuersatz und Summen vollständig lesbar |
 | 1:45–2:20 | Produkt Beratung von 80,00 auf 95,00 EUR ändern; bestehende Rechnung erneut öffnen | Bestehender Beleg bleibt bei 220,15 EUR; neue Berechnung wäre 255,85 EUR brutto |
 | 2:20–2:45 | XML-Ausgabe und vorbereiteten Gesamtexport zeigen | Schema-/Schematron-Prüfung; dokumentierte CSV-Daten; historische Einschränkungen nennen |
-| 2:45–3:00 | Grenzen nennen | Usability zurückgestellt; Netzwerk-Monitoring (Q-06) offen; nächster Schritt Roadmap 4.0 |
+| 2:45–3:00 | Grenzen nennen | Usability nicht empirisch geprüft; Mahnwesen und Steuerbefreiungen nicht umgesetzt; lokale Datenhaltung per Netzwerk-Monitoring belegt |
 
 Die Tabelle ist ein Drehbuch, keine Behauptung über eine bereits aufgezeichnete
 Video-Demo oder eine durchgeführte Usability-Studie. Für einen neuen Versuch das Skript
@@ -70,13 +78,15 @@ erneut starten; so bleiben Produktpreise und Ausgangsbelege reproduzierbar.
 ## Technische Prüfungen ohne Veröffentlichung
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File tools/windows-paket-pruefen.ps1 -Jar target/faktura-3.1.0.jar
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/windows-paket-pruefen.ps1 -Jar target/faktura-3.2.0.jar
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/netzwerk-pruefen.ps1
 ```
 
-Das Skript baut mit `jpackage` ein portables App-Verzeichnis und startet dessen EXE mit
-gebündelter Laufzeit, ohne `JAVA_HOME` und mit isoliertem Datenpfad. Es installiert
+Das erste Skript baut mit `jpackage` ein portables App-Verzeichnis und startet dessen EXE
+mit gebündelter Laufzeit, ohne `JAVA_HOME` und mit isoliertem Datenpfad. Es installiert
 nichts. Die 30-Sekunden-Frist ist ein Smoke-Test, kein Ersatz für Q-04 (5 Sekunden).
-Der Bericht enthält den SHA-256 des tatsächlich geprüften JARs.
+Der Bericht enthält den SHA-256 des tatsächlich geprüften JARs. Das zweite Skript ist das
+Netzwerk-Monitoring NET-01; es öffnet kurz ein Fenster der Anwendung.
 
 Nach erfolgreicher Vorbereitung lässt sich derselbe Demobestand auch mit der gebündelten
 Laufzeit öffnen (kein systemweit installiertes Java für diesen Start erforderlich):
@@ -90,16 +100,15 @@ $paketpfad = Get-Content target/windows-paket-pfad.txt
 `.github/workflows/portfolio.yml` führt Windows-Build, Demo, portablen Start und einen
 echten MSI-Test aus; der vollständige Sicherheitsscan läuft unabhängig daneben.
 Der Workflow veröffentlicht nichts und lockert keine Release-Gates; er ist manuell auf
-`main` startbar. Das `NVD_API_KEY`-Secret ist hinterlegt; der vollständige Scan ist seit dem
-11.10.2026 grün. Release-Prüfungen, MSI-Test und Upgrade-Prüfung laufen zusätzlich im
-Release-Workflow (zuletzt für 3.1.0).
+`main` startbar. Das `NVD_API_KEY`-Secret ist hinterlegt. Release-Prüfungen, MSI-Test und
+Upgrade-Prüfung laufen zusätzlich im Release-Workflow, zuletzt für 3.2.0.
 
-## Eigenleistung und KI-Unterstützung erläutern
+## Eigenleistung und KI-Unterstützung
 
-Die Herkunft aus dem Teamprojekt, die eigene Weiterentwicklung sowie Claude- und
-Codex-Unterstützung getrennt darstellen. Nur persönlich getroffene oder nachvollzogene
-Entscheidungen als eigene Leistung beanspruchen. Für ein Gespräch anhand konkreten Codes
-erläutern können:
+Die Herkunft aus dem Teamprojekt, die eigene Weiterentwicklung sowie die Unterstützung
+durch Claude Code und (von Oktober bis Dezember 2026) Codex werden getrennt dargestellt.
+Als eigene Leistung gelten nur persönlich getroffene oder nachvollzogene Entscheidungen.
+Anhand konkreten Codes lässt sich erläutern:
 
 - Warum Nummernvergabe und Belegspeicherung dieselbe Transaktion brauchen.
 - Warum historische Beträge beim Laden nicht neu berechnet werden dürfen.
@@ -107,6 +116,5 @@ erläutern können:
 - Wie PDF und validiertes XML auf denselben Snapshot zurückgeführt werden.
 - Wie ein fehlgeschlagener Export oder ein Upgrade bestehende Daten schützt.
 
-Die bestehende Fallstudie und die aktuelle Ergänzung der Präsentation dienen als Einstieg;
-die umfangreichen Spezifikationen bleiben vertiefende Belege. Neue Features beginnen erst
-nach dieser Abschlussrunde, sofern dafür ein konkretes Lernziel oder Nutzungsszenario besteht.
+Die Fallstudie und die Präsentation dienen als Einstieg; die umfangreichen Spezifikationen
+bleiben vertiefende Belege.

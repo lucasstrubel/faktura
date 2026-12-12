@@ -1,20 +1,32 @@
-# Betrieb und Upgrade auf 3.1.0
+---
+title: "Betrieb und Upgrade"
+subtitle: "Faktura — Desktop-Fakturierungsanwendung"
+author: "Lucas Strubel"
+date: "12.12.2026"
+version: "3.2.0"
+lang: de-DE
+---
 
-Gilt für die endgültige Version 3.1.0; die Abschnitte zu Belegen, Einheiten, Export und
-Sicherung entstanden mit der Vorabversion 3.1.0-rc.1 und gelten unverändert.
+# Betrieb und Upgrade
+
+Gilt für die Version 3.2.0. Sie unterscheidet sich von 3.1.0 nur in Laufzeit und
+Abhängigkeiten (Java 25, JavaFX 25, sqlite-jdbc 3.55.0.0); Schema, Belegregeln, Export und
+Sicherung sind unverändert. Die Abschnitte zu Belegen, Einheiten, Export und Sicherung
+entstanden mit 3.1.0-rc.1.
 
 ## Installation und Upgrade
 
-- **Von 3.0.0:** Den 3.1.0-Installer einfach ausführen; er ersetzt die alte Installation.
-  Beim ersten Start sichert Faktura den Bestand (`daten/sicherungen/vor-upgrade-<UUID>.zip`),
-  prüft die Migration an einer Kopie und hebt das Schema dann auf V6 (siehe unten).
-- **Von 3.1.0-rc.1:** Beide Installer tragen die Version 3.1.0; Windows lehnt das
-  Überinstallieren ab („Eine andere Version dieses Produkts ist bereits installiert“,
-  Fehler 1638). Die Vorabversion deshalb zuerst unter „Einstellungen › Apps“ deinstallieren,
-  danach 3.1.0 installieren. Die Daten liegen im Benutzerordner (`Faktura/daten`) und bleiben
-  beim Deinstallieren erhalten; das Schema ist bereits aktuell, eine Migration entfällt.
-- Beide Wege prüft der Release-Workflow auf einem Windows-Runner mit angelegten Daten
-  (MSI-UPG-01, Modultestbericht 9.8).
+- **Von 3.1.0:** Den Installer einfach ausführen; er ersetzt die alte Installation und
+  bringt die Java-25-Laufzeit mit. Das Schema steht bereits auf V6, eine Migration entfällt.
+- **Von 3.0.0:** Ebenso direkt. Beim ersten Start sichert Faktura den Bestand
+  (`daten/sicherungen/vor-upgrade-<UUID>.zip`), prüft die Migration an einer Kopie und hebt
+  das Schema dann auf V6 (siehe unten).
+- **Von 3.1.0-rc.1:** Diese Vorabversion trägt im Installer die Version 3.1.0. Wer sie noch
+  installiert hat, deinstalliert sie zuerst unter „Einstellungen › Apps“; die Daten liegen im
+  Benutzerordner (`Faktura/daten`) und bleiben dabei erhalten.
+- Der Release-Workflow prüft das Upgrade von der jeweils neuesten endgültigen Vorversion auf
+  einem Windows-Runner mit angelegten Daten (MSI-UPG-01, Modultestbericht 9.8 und 11).
+- Wer das plattformübergreifende JAR direkt startet, braucht ab 3.2.0 Java 25.
 
 ## Historische Belege
 
@@ -86,7 +98,7 @@ Wiederherstellung:
 
 Rollback: Die **vor dem Upgrade erstellte** Sicherung in einen leeren Ordner restaurieren
 und mit der vorherigen Anwendungsversion öffnen. Eine migrierte Datenbank wird nicht
-rückwärts migriert. Ein interaktiver Wiederherstellungsdialog gehört nicht zu dieser Version.
+rückwärts migriert. Ein interaktiver Wiederherstellungsdialog gehört nicht zum Funktionsumfang.
 
 ## Freigabeprüfungen
 
@@ -96,13 +108,16 @@ GUI-Regressionen: `mvnw verify -Dtest=GuiRegressionTest -Dfaktura.gui.tests=true
 `-Dfaktura.performance=true -Djacoco.skip=true`; anschließend `tools/paket-pruefen.ps1`
 dreimal auf dem gebauten JAR und dem erzeugten SQLite-Referenzbestand.
 Die bisherigen JSON-Messungen gelten nur als JSON-Kompatibilitätsmessungen.
+Lokale Datenhaltung (Q-06): `tools/netzwerk-pruefen.ps1` überwacht einen Nutzungslauf und
+den Start der Oberfläche auf Netzwerkzugriffe (NET-01, Modultestbericht 11).
 
 Der Release-Workflow verlangt das gleiche JAR auf Windows x64, Linux x64 und macOS arm64
-mit JDK 21, installierten MSI-Start mit gebündelter Laufzeit und anschließender Deinstallation,
+mit JDK 25, installierten MSI-Start mit gebündelter Laufzeit und anschließender Deinstallation,
 Leistungsgrenzen und vollständigen Dependency-Check. High/Critical blockieren (CVSS ≥ 7).
-Aktuell bestehen keine Sicherheitsausnahmen. Eine künftige Ausnahme benötigt dokumentierte
-Begründung, Verantwortlichen, Ablaufdatum und eine entsprechend begrenzte Scannerregel.
+Es bestehen keine Sicherheitsausnahmen. Jede Ausnahme bräuchte dokumentierte Begründung,
+Verantwortlichen, Ablaufdatum und eine entsprechend begrenzte Scannerregel.
 Pull Requests erhalten zusätzlich Dependency Review. Der NVD-API-Schlüssel ist ein CI-Secret;
 fehlgeschlagene oder unvollständige Scans zählen nicht als bestanden.
 
-Usability-Studien mit fünf Personen und rechtliche Gesamtbewertungen sind weiterhin offen.
+Usability-Studien mit fünf Personen und eine rechtliche Gesamtbewertung wurden nicht
+durchgeführt; sie gehören nicht zum Projektumfang.

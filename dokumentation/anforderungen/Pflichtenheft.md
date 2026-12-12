@@ -2,8 +2,8 @@
 title: "Pflichtenheft"
 subtitle: "Faktura — Desktop-Fakturierungsanwendung"
 author: "Lucas Strubel"
-date: "10.10.2026"
-version: "2.5"
+date: "12.12.2026"
+version: "2.6"
 lang: de-DE
 seitenumbruch: kapitel
 ---
@@ -20,6 +20,7 @@ seitenumbruch: kapitel
 | 2.3     | 21.07.2026 | Teil D: Oberflächenumbau nachgezogen — F-01 (Seitennavigation, fünf Bereiche) und F-06 (Belegliste ohne Typ-Spalte, dafür Suche) geändert, F-07 und F-17 ergänzt, neuer Abschnitt 4.7 mit F-18 bis F-23 (Übersicht, Detailbereich, Hintergrundausführung, Erscheinungsbild, Tastenkürzel, Leerzustände), Abnahmekriterien AC-D-07 bis AC-D-10 |
 | 2.4     | 24.09.2026 | Abschluss Version 3.0 — Teil A: F-19 (Storno auch versendeter Rechnungen), neuer Abschnitt 4.8 mit F-25 bis F-32 (Steuer je Steuersatz, Pflichtprofil, Aussteller-Snapshot, Zahlungseingang, Stornorechnung, E-Rechnung, Leistungsdatum, Datumsprüfung), Datenmodell und AC-A-08 bis AC-A-11. Teil B: F-03 (zwei Nachkommastellen). Teil C: F-17 (EU-USt-IdNr.), F-19/F-20. Teil D: F-06, F-14, F-19, F-22 angepasst, F-24/F-25 ergänzt. Teile A–D: Persistenz SQLite statt JSON, Diagramme auf Stand 3.0 |
 | 2.5 | 10.10.2026 | Review-Remediation 3.1.0-rc.1; historische Nachweise und offene Freigabeschranken getrennt |
+| 2.6 | 12.12.2026 | Abschluss 3.2.0: Nachtrag zum Netzwerk-Monitoring (Q-06); Portfolio-Abgrenzung ohne Ausblick |
 
 
 ## Einführung
@@ -1877,8 +1878,8 @@ XRechnung ist nicht implementiert. Lückenlose Nummernvergabe ist Projektinvaria
 keine pauschale Aussage über gesetzliche Anforderungen oder Compliance.
 Historische Beträge und unbekannte Einheiten werden erhalten; nicht reproduzierbares XML
 wird gesperrt. Details zu Snapshots, Migration, Einheiten, CSV und Rücksicherung stehen in
-[Betrieb 3.1](../projekt/Betrieb-3.1.md). Die v1.0-Abnahme bleibt ein historischer Nachweis.
-Aktuelle Ergebnisse, verbleibende Plattformprüfungen und offene Usability-Studien sind im
+[Betrieb und Upgrade](../projekt/Betrieb.md). Die v1.0-Abnahme bleibt ein historischer Nachweis.
+Ergebnisse, Plattformprüfungen und die nicht durchgeführte Usability-Studie sind im
 [Modultestbericht](../tests/Modultestbericht.md) ausgewiesen. Frühere JSON-Zeitmessungen
 belegen weder SQLite-Performance noch die Startzeit des gepackten Programms.
 
@@ -1922,7 +1923,8 @@ belegen weder SQLite-Performance noch die Startzeit des gepackten Programms.
 
 ### Portfolio-Abgrenzung
 
-Die Usability-Studie ist derzeit zurückgestellt, nicht bestanden. Der spezifizierte
-Netzwerk-Monitoring-Nachweis ist offen. Windows-Vorführung und spätere Erweiterungen
-sind im [Portfolio-Abschluss](../projekt/Portfolio-Abschluss.md) abgegrenzt.
+Die Usability-Studie wurde nicht durchgeführt, nicht bestanden. Der spezifizierte
+Netzwerk-Monitoring-Nachweis war offen; *Nachtrag 12.12.2026:* erbracht (NET-01,
+Modultestbericht Kapitel 11). Windows-Vorführung und Grenzen des Projekts sind im
+[Portfolio-Abschluss](../projekt/Portfolio-Abschluss.md) abgegrenzt.
 Die Anforderungen Q-04, Q-05, Q-09 und RC-08 bleiben unverändert.

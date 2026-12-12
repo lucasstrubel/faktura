@@ -43,7 +43,8 @@ $dokumente = @(
     'tests\Modultestbericht.md',
     'projekt\Projektuebersicht.md',
     'projekt\Fallstudie.md',
-    'projekt\Roadmap-4.0.md'
+    'projekt\Betrieb.md',
+    'projekt\Portfolio-Abschluss.md'
 )
 
 foreach ($relativ in $dokumente) {

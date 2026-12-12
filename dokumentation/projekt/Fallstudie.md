@@ -2,8 +2,8 @@
 title: "Fallstudie"
 subtitle: "Faktura — vom Hochschulprojekt zur auslieferbaren Fakturierungsanwendung"
 author: "Lucas Strubel"
-date: "18.10.2026"
-version: "1.4"
+date: "12.12.2026"
+version: "1.5"
 lang: de-DE
 numbersections: true
 ---
@@ -17,6 +17,7 @@ numbersections: true
 | 1.2 | 10.10.2026 | Review-Remediation 3.1.0-rc.1; historische Nachweise und offene Freigabeschranken getrennt |
 | 1.3 | 18.10.2026 | Ausblick: Skizze der Version 4.0 mit Desktop- und Web-Variante |
 | 1.4 | 18.10.2026 | Freigabe 3.1.0: Stand aktualisiert |
+| 1.5 | 12.12.2026 | Projektabschluss mit 3.2.0 (Java 25); Ausblick durch Grenzen des Projekts ersetzt, Skizze 4.0 entfernt |
 
 # Überblick
 
@@ -26,8 +27,8 @@ numbersections: true
 | **Ursprung** | Gestartet im Rahmen des Moduls *Software Engineering 1* an der TH Mannheim (Sommersemester 2026): 12 Studierende in vier Gruppen à drei, je Gruppe eine Komponente (A–D) |
 | **Rolle** | Version 1.0: Verwaltung des Repositorys und Verfassen sämtlicher Projektdokumente (Lastenheft, Pflichtenheft, Modultestplan und -bericht). Version 2.0 und 3.0: Neubau und Weiterentwicklung als Einzelentwickler |
 | **Umfang** | Java-Domänenmodell und Services, JavaFX/FXML-Oberfläche, sechs Flyway-Migrationen, automatisierte Regressionen und deutschsprachige Spezifikation |
-| **Technik** | Java 25 (bis 3.1.0: Java 21) · Spring Boot · JavaFX · SQLite + Flyway · PDFBox · Mustang (EN 16931) · Maven · JUnit 5 |
-| **Stand** | Version 3.1.0 veröffentlicht (Startzeit Q-04 eingehalten, Installer-Upgrade geprüft); Nachweise im Modultestbericht |
+| **Technik** | Java 25 · Spring Boot · JavaFX · SQLite + Flyway · PDFBox · Mustang (EN 16931) · Maven · JUnit 5 |
+| **Stand** | Abgeschlossen mit Version 3.2.0 (Java 25; Startzeit Q-04 eingehalten, lokale Datenhaltung Q-06 nachgewiesen, Installer-Upgrade geprüft); Nachweise im Modultestbericht |
 
 # Das Problem
 
@@ -218,25 +219,25 @@ Sprache der Fachlichkeit und ihrer Regularien.
 
 # Ergebnisse
 
-- **Historischer Stand 3.0: 201 automatisierte Tests**, kein Fehlschlag; zur Abnahme der Version 1.0 waren es 71.
+- **232 automatisierte Testausführungen** im Abschlussstand 3.2.0, kein Fehlschlag; mit
+  Version 3.0 waren es 201, zur Abnahme der Version 1.0 waren es 71.
 - **Abdeckungsschwelle im Build**: `verify` bricht unterhalb von 85 % Anweisungs- und 70 %
   Zweigabdeckung im nicht-grafischen Code ab. FXML-gebundene Ansichtsklassen sind
   ausgenommen, da ihre Dialogführung in eigenen GUI-freien Controller-Klassen liegt, die
   mitgezählt werden.
 - **SpotBugs: keine Befunde**, und zwar erzwungen statt berichtet und ignoriert.
 - **Performance wird am Produktionspfad geprüft.** SQLite-Suche, Belegliste, Dashboard,
-  50-Positionen-PDF und vollständiger ZIP-Export wurden lokal gemessen. Die drei gepackten
-  Starts des ersten Laufs überschritten die Fünf-Sekunden-Grenze; zuletzt waren es zwei von drei.
-  Damit ist die RC-Freigabe offen.
-  Die früheren JSON-Tests belegen diese Startzeit nicht. Messwerte und Runner stehen im
-  Modultestbericht, Kapitel 8.
+  50-Positionen-PDF und vollständiger ZIP-Export wurden lokal gemessen. Die gepackten
+  Starts überschritten zunächst die Fünf-Sekunden-Grenze; nach gezielten Maßnahmen startet
+  das Windows-Paket mit dem Referenzbestand in rund 3 Sekunden (Modultestbericht, Kapitel 9
+  und 10). Die früheren JSON-Tests belegen diese Startzeit nicht.
 - **Vollständige Nachvollziehbarkeit**: `Anforderungsabgleich.md` bildet jede Anforderung
-  auf den umsetzenden Code und vorhandene Nachweise ab. Usability braucht echte
-  Testpersonen; Netzwerk-Monitoring und externe Release-Prüfungen sind zusätzlich
-  noch offen. Implementierter Code allein belegt diese Anforderungen nicht.
-- **Veröffentlichung mit Freigabeschranken**: Ein Tag `v*` darf erst nach erfolgreichen
-  Qualitäts-, Sicherheits-, Performance-, Plattform- und Installerprüfungen veröffentlichen.
-  Für den aktuellen Kandidaten sind die externen Läufe noch offen.
+  auf den umsetzenden Code und die Nachweise ab. Die lokale Datenhaltung (Q-06) ist durch
+  Netzwerk-Monitoring belegt. Usability hätte echte Testpersonen gebraucht; diese Studie
+  wurde nicht durchgeführt, die Kriterien bleiben unbewiesen.
+- **Veröffentlichung mit Freigabeschranken**: Ein Tag `v*` veröffentlicht erst nach
+  erfolgreichen Qualitäts-, Sicherheits-, Performance-, Plattform- und Installerprüfungen,
+  einschließlich eines Upgrades der Vorversion mit Daten.
 
 # Was ich gelernt habe
 
@@ -319,22 +320,22 @@ Sichtbaren: die Anwendung starten und hinsehen. Leitplanken wiegen schwerer, wen
 schnell entsteht — ein schneller Beitragender ohne Testsuite ist nur ein schneller Weg,
 Dinge zu zerbrechen.
 
-# Ausblick
+# Grenzen des Projekts
 
-- **Usability-Tests mit fünf Personen** — derzeit bewusst zurückgestellt; Q-05/Q-09
-  bleiben ohne empirischen Nachweis. Diese Grenze wird in der Vorführung benannt.
-- **Steuerbefreiungen und Kleinunternehmerregelung (§ 19 UStG)** — heute werden 0-%-Positionen
+Das Projekt ist mit Version 3.2.0 abgeschlossen. Folgendes gehört bewusst nicht dazu:
+
+- **Usability-Tests mit fünf Personen** — nicht durchgeführt; Q-05/Q-09 bleiben ohne
+  empirischen Nachweis. Diese Grenze wird in der Vorführung benannt.
+- **Steuerbefreiungen und Kleinunternehmerregelung (§ 19 UStG)** — 0-%-Positionen werden
   ohne Befreiungsgrund ausgewiesen; für den Einsatz durch Kleinunternehmer fehlt der
   Pflichthinweis auf der Rechnung.
-- **Mahnwesen** — in Version 1.0 als Nichtziel geführt und der naheliegende nächste Schritt,
-  nachdem Zahlungsziele und Zahlungseingänge existieren.
-- **Installationspakete für Linux und macOS** — das JAR läuft bereits unter Windows, Linux und macOS (Apple Silicon); Intel-Macs bauen aus den Quellen. Nur der Installer ist
-  heute Windows-spezifisch.
-- **Zwei Betriebsarten: Desktop und Web (SaaS)** — aus einer Rückmeldung entstand der
-  Vorschlag, Faktura mandantenfähig ins Internet zu bringen. Weil die Fachpakete schon heute
-  ohne JavaFX auskommen, braucht das keine zweite Codebasis: Der Kern bleibt, hinzu kommen
-  eine Web-Oberfläche, Anmeldung und PostgreSQL mit getrennten Mandanten. Die Skizze steht in
-  der [Roadmap 4.0](Roadmap-4.0.md).
+- **Mahnwesen** — in Version 1.0 als Nichtziel geführt und nicht umgesetzt, obwohl
+  Zahlungsziele und Zahlungseingänge inzwischen existieren.
+- **Installationspakete für Linux und macOS** — das JAR läuft unter Windows, Linux und
+  macOS (Apple Silicon); Intel-Macs bauen aus den Quellen. Nur der Installer ist
+  Windows-spezifisch.
+- **Mehrbenutzer- oder Webbetrieb** — Faktura bleibt eine Einzelplatzanwendung mit
+  lokaler Datenhaltung.
 
 
 # Ergänzung 3.1.0-rc.1 (10.10.2026)
@@ -344,8 +345,8 @@ XRechnung ist nicht implementiert. Lückenlose Nummernvergabe ist Projektinvaria
 keine pauschale Aussage über gesetzliche Anforderungen oder Compliance.
 Historische Beträge und unbekannte Einheiten werden erhalten; nicht reproduzierbares XML
 wird gesperrt. Details zu Snapshots, Migration, Einheiten, CSV und Rücksicherung stehen in
-[Betrieb 3.1](../projekt/Betrieb-3.1.md). Die v1.0-Abnahme bleibt ein historischer Nachweis.
-Aktuelle Ergebnisse, verbleibende Plattformprüfungen und offene Usability-Studien sind im
+[Betrieb und Upgrade](../projekt/Betrieb.md). Die v1.0-Abnahme bleibt ein historischer Nachweis.
+Ergebnisse, Plattformprüfungen und die nicht durchgeführte Usability-Studie sind im
 [Modultestbericht](../tests/Modultestbericht.md) ausgewiesen. Frühere JSON-Zeitmessungen
 belegen weder SQLite-Performance noch die Startzeit des gepackten Programms.
 
@@ -356,8 +357,9 @@ Die Review-Remediation 3.1.0-rc.1 wurde zusätzlich mit OpenAI Codex erarbeitet:
 Code- und Dokumentationsprüfung, Umsetzung der vereinbarten Korrekturen, Regressionen,
 Messungen und Aufbereitung der Ergebnisse. Dies ist KI-unterstützte Entwicklungsarbeit;
 die bestehenden Aussagen zur ursprünglichen Claude-Phase beschreiben nicht allein
-die Herkunft des heutigen Codes. Persönliche Eigenleistung sollte anhand tatsächlich
-getroffener Entscheidungen und selbst nachvollzogener Beispiele erläutert werden.
+die Herkunft des heutigen Codes. Als Eigenleistung gelten die tatsächlich getroffenen
+Entscheidungen und die selbst nachvollzogenen Beispiele. Seit dem 12.12.2026 ist Codex
+nicht mehr beteiligt; der Abschluss mit Version 3.2.0 entstand nur mit Claude Code.
 
 Der Portfolio-Schwerpunkt liegt auf Datenintegrität, nachvollziehbaren Fehlerfällen und
 einer reproduzierbaren Vorführung. Zusätzliche Produktfunktionen und die derzeit nicht

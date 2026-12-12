@@ -6,7 +6,7 @@ gehören hierher, nicht in `CLAUDE.md`.
 
 ## Projekt
 
-**Faktura** — Desktop-Fakturierungsanwendung (Einzelplatz) von Lucas Strubel; gestartet im Modul Software Engineering 1 an der TH Mannheim (12 Studierende, vier Gruppen à drei, je eine Komponente A–D), danach als Einzelprojekt zu Produktqualität weiterentwickelt (Roadmap: `dokumentation/projekt/Projektuebersicht.md`). Öffentlich auf GitHub (`lucasstrubel/faktura`). Java 25 (LTS), JavaFX-GUI (FXML + AtlantaFX), Spring Boot, SQLite, Maven-Build. Alle Bezeichner, Kommentare und Spezifikationen sind auf **Deutsch** — neue Klassen, Methoden und Texte ebenfalls auf Deutsch benennen. Auch README, CHANGELOG und die gesamte Dokumentation sind deutsch. Javadoc-Kommentare referenzieren Anforderungs-IDs aus dem Pflichtenheft (z. B. `F-12`, `GR-02`, `C-F-06`); dieses Muster beibehalten. IDs gelten je Komponente A–D; komponentenübergreifende Verweise tragen den Präfix (`A-F-12`, `C-F-06`).
+**Faktura** — Desktop-Fakturierungsanwendung (Einzelplatz) von Lucas Strubel; gestartet im Modul Software Engineering 1 an der TH Mannheim (12 Studierende, vier Gruppen à drei, je eine Komponente A–D), danach als Einzelprojekt zu Produktqualität weiterentwickelt und mit Version 3.2.0 abgeschlossen (Projektverlauf: `dokumentation/projekt/Projektuebersicht.md`). Öffentlich auf GitHub (`lucasstrubel/faktura`). Java 25 (LTS), JavaFX-GUI (FXML + AtlantaFX), Spring Boot, SQLite, Maven-Build. Alle Bezeichner, Kommentare und Spezifikationen sind auf **Deutsch** — neue Klassen, Methoden und Texte ebenfalls auf Deutsch benennen. Auch README, CHANGELOG und die gesamte Dokumentation sind deutsch. Javadoc-Kommentare referenzieren Anforderungs-IDs aus dem Pflichtenheft (z. B. `F-12`, `GR-02`, `C-F-06`); dieses Muster beibehalten. IDs gelten je Komponente A–D; komponentenübergreifende Verweise tragen den Präfix (`A-F-12`, `C-F-06`).
 
 ## Build & Run
 
@@ -71,7 +71,7 @@ SQLite-Datenbank `faktura.db` im Datenverzeichnis (Standard `<user.home>/Faktura
 
 ## Dokumentation
 
-Unter `dokumentation/`: `anforderungen/` (Lastenheft, konsolidiertes Pflichtenheft mit Teilen A–D, Anforderungsabgleich), `tests/` (Modultestplan, -bericht), `projekt/` (Projektübersicht mit Roadmap, Fallstudie, Marp-Präsentation), `diagramme/` (PlantUML-Quellen, gerendert via `java -jar tools/plantuml.jar -Playout=smetana -charset UTF-8`, kein Graphviz nötig; das Jar ist nicht versioniert), `bilder/` (Screenshots aus fiktiven Demodaten), `pdf/` (versionierte PDF-Fassungen).
+Unter `dokumentation/`: `anforderungen/` (Lastenheft, konsolidiertes Pflichtenheft mit Teilen A–D, Anforderungsabgleich), `tests/` (Modultestplan, -bericht), `projekt/` (Projektübersicht mit Projektverlauf, Fallstudie, Betrieb und Upgrade, Portfolio-Abschluss, Marp-Präsentation), `diagramme/` (PlantUML-Quellen, gerendert via `java -jar tools/plantuml.jar -Playout=smetana -charset UTF-8`, kein Graphviz nötig; das Jar ist nicht versioniert), `bilder/` (Screenshots aus fiktiven Demodaten), `pdf/` (versionierte PDF-Fassungen).
 
 Die PDFs baut `tools/dokumentation-bauen.ps1` (pandoc + MiKTeX-XeLaTeX, Präsentation über `npx @marp-team/marp-cli`). Seitenlayout, Kopf-/Fußzeile und Schriften liegen zentral in `tools/pandoc/` (`standard.yaml`, `kopf.tex`, `kopfzeile.lua`); die Markdown-Dateien tragen im Front Matter nur Titel, Untertitel, Autor, Datum, Version und `lang` — kein LaTeX und kein `\newpage`, damit GitHub sie sauber darstellt. Neue Seiten beginnen automatisch vor jeder Überschrift der Ebene 1. Nach Doku-Änderungen PDFs neu bauen und mit einchecken.
 

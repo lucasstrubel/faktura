@@ -3,7 +3,7 @@ title: "Modultestbericht"
 subtitle: "Faktura — Desktop-Fakturierungsanwendung"
 author: "Lucas Strubel"
 date: "12.12.2026"
-version: "1.5"
+version: "1.6"
 lang: de-DE
 ---
 
@@ -17,12 +17,10 @@ Modultests des Gesamtsystems *Desktop-Fakturierungsanwendung* (Komponenten A–D
 Infrastruktur sowie Performance-Nachweise) gemäß Modultestplan v2.0. Es ist nach Prüfung und
 Freigabe durch den Modulverantwortlichen verbindlicher Nachweis des durchgeführten Modultests.
 
-**Aktueller Freigabestand (18.10.2026):** Version 3.1.0. Die Startzeit Q-04 ist mit der
-gebündelten Laufzeit nachgewiesen, das Upgrade des Installers mit Daten geprüft (Kapitel 9).
-Die historische Abnahme bleibt unten erhalten. Kapitel 8 trennt Regressionen von den damals
-offenen Leistungs-, Plattform-, Installations- und Sicherheitsnachweisen. Kapitel 10
-dokumentiert die lokale Prüfung des Wechsels auf Java 25 für die noch nicht freigegebene
-Version 3.2.0.
+**Abschließender Freigabestand (12.12.2026):** Version 3.2.0, die letzte Version des
+Projekts. Kapitel 10 prüft den Wechsel auf Java 25, Kapitel 11 den Abschluss: Sicherheitsscan,
+Netzwerk-Monitoring (Q-06), Plattformen, Installer und Upgrade von 3.1.0. Die historische
+Abnahme bleibt unten erhalten; Kapitel 8 und 9 dokumentieren den Stand von 3.1.0.
 
 ## Dokumentenhistorie
 
@@ -34,6 +32,7 @@ Version 3.2.0.
 | 1.3 | 18.10.2026 | Lucas Strubel | Kapitel 9: Startzeit Q-04 mit gebündelter Laufzeit nachgewiesen; Messmethode, Maßnahmen und verworfene Ansätze |
 | 1.4 | 18.10.2026 | Lucas Strubel | 9.8: Installer-Upgrade mit Daten (MSI-UPG-01); Freigabestand 3.1.0 |
 | 1.5 | 12.12.2026 | Lucas Strubel | Kapitel 10: Wechsel auf Java 25 (3.2.0); Regressionen, Startzeit im A/B-Vergleich, AOT-Cache untersucht |
+| 1.6 | 12.12.2026 | Lucas Strubel | Kapitel 11: Abschluss 3.2.0 (Sicherheitsscan, NET-01, Release-Prüfungen); Projekt abgeschlossen |
 
 
 ## 1. Einleitung
@@ -480,6 +479,7 @@ dem Referenzrechner eingehalten wird.
   derzeit zurückgestellt; die Kriterien bleiben unbewiesen. Eine rechtliche Gesamtbewertung
   ist nicht durchgeführt und gehört nicht zum Portfolio-Abschluss.
 - Der in Q-06 spezifizierte Netzwerk-Monitoring-Nachweis ist noch nicht dokumentiert.
+  *Nachtrag 12.12.2026:* durchgeführt und bestanden (NET-01, Kapitel 11).
 
 Es wurde kein Release veröffentlicht oder getaggt. Produktionsdatenbanken wurden nicht
 verändert; Migrationen, Sicherungen und Fehlerfälle liefen ausschließlich mit Testbeständen.
@@ -521,8 +521,8 @@ Der unabhängige manuelle Workflow `portfolio.yml` ist lokal vorbereitet; er ver
 nichts. MSI- und externe Plattformnachweise bleiben offen. Es wurde nichts gepusht,
 installiert, getaggt oder veröffentlicht.
 
-Die [Portfolio-Abgrenzung](../projekt/Portfolio-Abschluss.md) benennt zurückgestellte
-Usability, spätere Produktfunktionen sowie die verbleibenden Abschlussnachweise.
+Der [Portfolio-Abschluss](../projekt/Portfolio-Abschluss.md) nennt die Grenzen des
+Projekts und die Nachweise des Abschlussstands 3.2.0.
 
 ## 9. Startzeit Q-04 vor der Freigabe 3.1.0 (18.10.2026)
 
@@ -640,8 +640,7 @@ Läufe vom 18.10.2026 (`release.yml`, Zweig `release/3.1.0`, ohne Veröffentlich
 | 3.1.0-rc.1 → 3.1.0, Vorabversion zuerst entfernt | **bestanden**: Datenverzeichnis nach dem Entfernen vorhanden; 3.1.0 startet auf dem V6-Bestand ohne Migration; Prüfkunde erhalten; Deinstallation rückstandsfrei. |
 
 Für Nutzer der Vorabversion gilt deshalb der dokumentierte Weg über die Deinstallation
-(CHANGELOG, README, Betrieb 3.1). Künftige Vorabversionen behandelt die Roadmap 4.0
-(Phase 13).
+(CHANGELOG, README, Betrieb und Upgrade).
 
 ## 10. Wechsel auf Java 25 für 3.2.0 (12.12.2026)
 
@@ -694,15 +693,81 @@ Kopie des Anwendungsordners gelegt.
 | C nach Verschieben in einen anderen Pfad (mit Leerzeichen) | 3 | 1.532 ms | 1.539 ms | 1.572 ms |
 
 Anders als das CDS-Archiv unter Java 21 (9.4) bleibt der Cache nach dem Verschieben
-wirksam. Der Ansatz ist damit für den Installer tragfähig, aber noch nicht umgesetzt: Dafür
-müssen `tools/windows-paket-bauen.ps1` einen Trainingsstart mit Bildschirm ausführen und
-das MSI aus dem trainierten Anwendungsordner bauen; offen sind außerdem der erste Start auf
-einem leeren Bestand (Flyway-Klassen) und das Verhalten nach einem Laufzeit-Update.
+wirksam. Der Ansatz wurde nur untersucht und nicht in den Installer übernommen: Dafür
+müsste `tools/windows-paket-bauen.ps1` einen Trainingsstart mit Bildschirm ausführen und
+das MSI aus dem trainierten Anwendungsordner bauen; ungeprüft blieben außerdem der erste
+Start auf einem leeren Bestand (Flyway-Klassen) und das Verhalten nach einem
+Laufzeit-Update. Q-04 ist auch ohne Cache eingehalten (10.3).
 
-### 10.5 Offene Punkte
+### 10.5 Weitere Prüfungen
 
-- Installation, Start und Deinstallation des MSI (`tools/msi-pruefen.ps1`) sowie das Upgrade
-  von 3.1.0 (MSI-UPG-01) laufen ausschließlich auf einem disponiblen Windows-Runner und
-  stehen für 3.2.0 noch aus (`portfolio.yml` bzw. Release-Lauf).
-- Der JAR-Start unter Linux x64 und macOS arm64 mit Java 25 ist in `pruefungen.yml`
-  eingerichtet, aber noch nicht gelaufen.
+Installation, Start und Deinstallation des MSI, das Upgrade von 3.1.0 (MSI-UPG-01) und der
+JAR-Start unter Linux x64 und macOS arm64 laufen nur auf GitHub-Runnern; ihre Ergebnisse
+für 3.2.0 stehen in Kapitel 11.
+
+## 11. Abschluss mit Version 3.2.0 (12.12.2026)
+
+Version 3.2.0 ist die letzte Version des Projekts. Dieses Kapitel dokumentiert die Prüfungen
+vor ihrer Veröffentlichung.
+
+### 11.1 Sicherheitsscan
+
+Der vollständige Abhängigkeitsscan (OWASP Dependency-Check mit NVD-Schlüssel, Abbruch ab
+CVSS 7) meldete am 12.12.2026 für `sqlite-jdbc` 3.53.2.0 elf neu veröffentlichte CVEs der
+gebündelten SQLite-Bibliothek vor 3.54.0, vier davon mit CVSS 7,8 (CVE-2026-119373,
+CVE-2026-119374, CVE-2026-119379, CVE-2026-119586). Behoben durch `sqlite-jdbc` 3.55.0.0
+(SQLite 3.55.0); `verify` danach mit 232 Ausführungen, 0 Fehlschlägen, Abdeckung und
+SpotBugs ohne Befund. Es gibt keine Ausnahmen im Scan.
+
+### 11.2 Netzwerk-Monitoring (NET-01, Q-06)
+
+`tools/netzwerk-pruefen.ps1` überwacht drei Läufe mit JDK 25 doppelt: der JDK Flight
+Recorder zeichnet `jdk.SocketRead` und `jdk.SocketWrite` ohne Schwelle auf (jede
+TCP-Übertragung aus Java-Code), und das Skript fragt alle 100 ms die TCP-Verbindungen und
+UDP-Endpunkte des Prozesses beim Betriebssystem ab.
+
+| Lauf | Inhalt | Socket-Ereignisse | Verbindungen |
+|---|---|---:|---:|
+| Gegenprobe | Mini-Programm verbindet sich mit einem lokalen ServerSocket und schreibt | 2 | 4 |
+| Nutzungslauf | `PortfolioDemodaten` im Spring-Kontext: Kunden, Produkte, Rechnungen, Preisänderung, PDF, E-Rechnung (XML), Gesamtexport, Datensicherung | 0 | 0 |
+| Oberfläche | Start der Anwendung auf demselben Bestand bis zur Bereitschaft (Smoke-Modus) | 0 | 0 |
+
+Die Gegenprobe belegt, dass beide Messungen anschlagen; der erste Versuch mit 1,5 s
+Haltezeit blieb auf Betriebssystemseite ohne Befund, mit 3 s Haltezeit schlug sie in allen
+folgenden Wiederholungen an. Nutzungslauf und Oberfläche zeigen keine Netzwerkaktivität.
+**Q-06 ist damit nachgewiesen.** Nach der Durchsicht vor dem Pull Request baut das Skript
+JAR und Testklassen selbst, bricht bei fehlender oder unlesbarer JFR-Aufzeichnung ab und
+läuft unter Windows PowerShell 5.1 wie unter PowerShell 7; beide Wiederholungen
+bestanden mit denselben Zahlen.
+
+Grenzen der Methode: JFR erfasst nur übertragene TCP-Daten. Ein Verbindungsversuch ohne
+Nutzdaten oder ein einzelnes UDP-Paket fällt nur auf, wenn die Abfrage des
+Betriebssystems ihn trifft. Außerhalb der Messung liegen die Namensauflösung durch den
+Windows-Dienst (ohne Verbindung findet keine Übertragung statt) und der Mailversand über
+`mailto:`, der das lokale Mailprogramm öffnet. Protokolle:
+`target/netzwerk-pruefung/20261212-155632`, `…-160806` (PowerShell 5.1) und `…-160828`
+(PowerShell 7).
+
+### 11.3 Trockenlauf des Release-Workflows
+
+`release.yml` lief am 12.12.2026 per `workflow_dispatch` auf dem Abschlusszweig (Lauf
+48990260603, Commit 2f317e5). Ein solcher Lauf führt alle Freigabeprüfungen aus, veröffentlicht
+aber nichts. Alle Prüfungen bestanden:
+
+| Prüfung | Umgebung | Ergebnis |
+|---|---|---|
+| `verify` (Tests, JaCoCo, SpotBugs) | Ubuntu, Temurin 25.0.5 | bestanden |
+| Vollständiger Abhängigkeitsscan, Abbruch ab CVSS 7 | OWASP Dependency-Check mit NVD-Schlüssel | ohne Befund |
+| JAR-Start und XML-Prüfung im gepackten JAR | Windows, Ubuntu, macOS 26 (arm64) | bestanden |
+| Produktionsdaten, JavaFX-Regressionen, drei Starts mit Referenzbestand | Windows-Runner, 4 Prozessoren | bestanden; 4.356, 3.645 und 3.444 ms (CI-Grenze 8 s) |
+| MSI bauen, installieren, starten, deinstallieren | Windows-Runner, gebündelte Java-25-Laufzeit | bestanden; frische Datenbank auf Schema V6, SQLite 3.55 |
+| Upgrade mit Daten (MSI-UPG-01) | Installer 3.1.0 aus dem Release, darüber 3.2.0 | bestanden; eine Installation, Schema V6 → V6, Prüfkunde erhalten |
+
+Zwei Vorläufe scheiterten an der Infrastruktur, nicht am Stand. Im ersten lehnte der
+Download-Server den Maven-Wrapper-Download mit HTTP 429 ab; die Wiederholung lief durch. Im
+zweiten startete der macOS-Job nicht, weil GitHub das Runner-Image `macos-14` nicht mehr
+anbietet. Der Workflow nutzt seitdem `macos-latest`, also das jeweils aktuelle
+arm64-Image, passend zu den gebündelten `mac-aarch64`-Bibliotheken.
+
+Damit sind alle für 3.2.0 vorgesehenen Freigabeprüfungen bestanden. Die Veröffentlichung
+selbst erfolgt über den Tag `v3.2.0`, der dieselben Prüfungen erneut durchläuft.
