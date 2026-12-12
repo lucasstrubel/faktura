@@ -733,9 +733,17 @@ UDP-Endpunkte des Prozesses beim Betriebssystem ab.
 | Oberfläche | Start der Anwendung auf demselben Bestand bis zur Bereitschaft (Smoke-Modus) | 0 | 0 |
 
 Die Gegenprobe belegt, dass beide Messungen anschlagen; der erste Versuch mit 1,5 s
-Haltezeit blieb auf Betriebssystemseite ohne Befund, mit 3 s Haltezeit schlug sie in zwei
-Wiederholungen zuverlässig an. Nutzungslauf und Oberfläche zeigen keinerlei
-Netzwerkzugriff. **Q-06 ist damit nachgewiesen.** Außerhalb der Messung liegen die
-Namensauflösung durch den Windows-Dienst (ohne Verbindung findet keine Übertragung statt)
-und der Mailversand über `mailto:`, der das lokale Mailprogramm öffnet. Protokolle:
-`target/netzwerk-pruefung/20261212-155632`.
+Haltezeit blieb auf Betriebssystemseite ohne Befund, mit 3 s Haltezeit schlug sie in allen
+folgenden Wiederholungen an. Nutzungslauf und Oberfläche zeigen keine Netzwerkaktivität.
+**Q-06 ist damit nachgewiesen.** Nach der Durchsicht vor dem Pull Request baut das Skript
+JAR und Testklassen selbst, bricht bei fehlender oder unlesbarer JFR-Aufzeichnung ab und
+läuft unter Windows PowerShell 5.1 wie unter PowerShell 7; beide Wiederholungen
+bestanden mit denselben Zahlen.
+
+Grenzen der Methode: JFR erfasst nur übertragene TCP-Daten. Ein Verbindungsversuch ohne
+Nutzdaten oder ein einzelnes UDP-Paket fällt nur auf, wenn die Abfrage des
+Betriebssystems ihn trifft. Außerhalb der Messung liegen die Namensauflösung durch den
+Windows-Dienst (ohne Verbindung findet keine Übertragung statt) und der Mailversand über
+`mailto:`, der das lokale Mailprogramm öffnet. Protokolle:
+`target/netzwerk-pruefung/20261212-155632`, `…-160806` (PowerShell 5.1) und `…-160828`
+(PowerShell 7).

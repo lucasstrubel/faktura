@@ -13,7 +13,9 @@
    2. Start der Anwendung mit Oberfläche auf diesem Bestand (Smoke-Modus, Fenster erscheint kurz).
 
    Grenzen: Namensauflösung über den Windows-Dienst und der Mailversand über mailto: (lokales
-   Mailprogramm außerhalb der Anwendung) liegen außerhalb des gemessenen Prozesses. #>
+   Mailprogramm außerhalb der Anwendung) liegen außerhalb des gemessenen Prozesses. JFR erfasst
+   nur übertragene TCP-Daten; ein Verbindungsversuch ohne Nutzdaten oder ein einzelnes
+   UDP-Paket fällt nur auf, wenn die Abfrage des Betriebssystems ihn zufällig trifft. #>
 param([string]$Jar)
 $ErrorActionPreference = 'Stop'
 $wurzel = Split-Path -Parent $PSScriptRoot
@@ -22,8 +24,9 @@ try {
     $javaBin = Split-Path -Parent (Get-Command java).Source
     $jfr = Join-Path $javaBin 'jfr.exe'
     if (!(Test-Path -LiteralPath $jfr)) { throw 'JDK 25 mit jfr im PATH erforderlich' }
-    & ./mvnw.cmd --batch-mode --no-transfer-progress test-compile
-    if ($LASTEXITCODE -ne 0) { throw 'Testklassen konnten nicht kompiliert werden' }
+    # Baut JAR und Testklassen aus dem aktuellen Stand, damit kein veralteter Build gemessen wird.
+    & ./mvnw.cmd --batch-mode --no-transfer-progress package -DskipTests
+    if ($LASTEXITCODE -ne 0) { throw 'Build fehlgeschlagen' }
     if (!$Jar) {
         $version = ([xml](Get-Content pom.xml)).project.version
         $Jar = "target/faktura-$version.jar"
@@ -34,11 +37,13 @@ try {
 
     function Messe-Lauf([string]$name, [string[]]$argumente) {
         $aufzeichnung = Join-Path $basis "$name.jfr"
-        $jfrOption = "-XX:StartFlightRecording=filename=$aufzeichnung,settings=none," +
+        # Start-Process setzt die Argumente ungequotet zusammen: Pfade selbst in Anführungszeichen.
+        $jfrOption = "`"-XX:StartFlightRecording=filename=$aufzeichnung,settings=none," +
             '+jdk.SocketRead#enabled=true,+jdk.SocketRead#threshold=0ms,' +
-            '+jdk.SocketWrite#enabled=true,+jdk.SocketWrite#threshold=0ms'
+            '+jdk.SocketWrite#enabled=true,+jdk.SocketWrite#threshold=0ms"'
         $prozess = Start-Process java -ArgumentList (@($jfrOption) + $argumente) -PassThru -NoNewWindow `
             -RedirectStandardOutput (Join-Path $basis "$name.out.log") -RedirectStandardError (Join-Path $basis "$name.err.log")
+        $null = $prozess.Handle   # Windows PowerShell 5.1 liefert sonst keinen ExitCode
         $verbindungen = [Collections.Generic.HashSet[string]]::new()
         $uhr = [Diagnostics.Stopwatch]::StartNew()
         while (!$prozess.HasExited) {
@@ -48,13 +53,16 @@ try {
             foreach ($v in @(Get-NetUDPEndpoint -OwningProcess $prozess.Id -ErrorAction SilentlyContinue)) {
                 [void]$verbindungen.Add("UDP $($v.LocalAddress):$($v.LocalPort)")
             }
-            if ($uhr.Elapsed.TotalSeconds -gt 300) { $prozess.Kill($true); throw "$name endet nicht" }
+            if ($uhr.Elapsed.TotalSeconds -gt 300) { Stop-Process -Id $prozess.Id -Force; throw "$name endet nicht" }
             Start-Sleep -Milliseconds 100
         }
         $prozess.WaitForExit()
         if ($prozess.ExitCode -ne 0) { throw "$name fehlgeschlagen (Exitcode $($prozess.ExitCode))" }
-        $ereignisse = @(& $jfr print --events 'jdk.SocketRead,jdk.SocketWrite' $aufzeichnung |
-            Select-String -Pattern '^jdk\.Socket(Read|Write)')
+        # Ohne lesbare Aufzeichnung wäre "0 Ereignisse" kein Befund, sondern eine fehlende Messung.
+        if (!(Test-Path -LiteralPath $aufzeichnung)) { throw "$name hat keine JFR-Aufzeichnung geschrieben" }
+        $ausgabe = @(& $jfr print --events 'jdk.SocketRead,jdk.SocketWrite' $aufzeichnung)
+        if ($LASTEXITCODE -ne 0) { throw "JFR-Aufzeichnung von $name nicht lesbar" }
+        $ereignisse = @($ausgabe | Select-String -Pattern '^jdk\.Socket(Read|Write)')
         [pscustomobject]@{
             Lauf = $name
             SocketEreignisse = $ereignisse.Count
@@ -64,7 +72,8 @@ try {
     }
 
     $probe = Join-Path $basis 'Netzprobe.java'
-    Set-Content -LiteralPath $probe -Encoding utf8 -Value @'
+    # Ohne BOM: Windows PowerShell 5.1 schriebe mit -Encoding utf8 eines, das javac ablehnt.
+    $quelle = @'
 import java.io.DataInputStream;
 import java.net.InetAddress;
 import java.net.ServerSocket;
@@ -83,8 +92,9 @@ public class Netzprobe {
     }
 }
 '@
+    [IO.File]::WriteAllText($probe, $quelle, [Text.UTF8Encoding]::new($false))
     $ergebnisse = @()
-    $ergebnisse += Messe-Lauf 'gegenprobe' @($probe)
+    $ergebnisse += Messe-Lauf 'gegenprobe' @("`"$probe`"")
     if ($ergebnisse[0].SocketEreignisse -eq 0 -or $ergebnisse[0].Verbindungen -eq 0) {
         throw "Gegenprobe ohne Befund: Die Messung erkennt keine Übertragung ($($ergebnisse[0].SocketEreignisse) Ereignisse, $($ergebnisse[0].Verbindungen) Verbindungen)"
     }

@@ -71,9 +71,9 @@ Rechnung als PDF, mit Steuernummer im Briefkopf und Umsatzsteuer je Steuersatz:
 
 **[3.2.0](https://github.com/lucasstrubel/faktura/releases/tag/v3.2.0) ist die letzte
 Version; das Projekt ist abgeschlossen.** Auch mit großem Datenbestand (5.000 Kunden,
-5.000 Produkte, 1.000 Belege) startet das Windows-Paket in unter 3 Sekunden und hält damit
-die Vorgabe von 5 Sekunden ein (Q-04). Ein Netzwerk-Monitoring belegt, dass im Betrieb keine
-Daten das Gerät verlassen (Q-06). Nachweise stehen im
+5.000 Produkte, 1.000 Belege) startet das Windows-Paket in rund 3 Sekunden und hält damit
+die Vorgabe von 5 Sekunden ein (Q-04). Ein Netzwerk-Monitoring zeigte in einem vollständigen
+Nutzungslauf keine Netzwerkaktivität (Q-06). Nachweise stehen im
 [Testbericht](dokumentation/tests/Modultestbericht.md), Kapitel 9 bis 11; die Windows-Demo
 und ihre Vorbereitung im [Portfolio-Abschluss](dokumentation/projekt/Portfolio-Abschluss.md).
 Eine Usability-Studie mit Testpersonen wurde nicht durchgeführt.
@@ -182,7 +182,7 @@ Die vollständige Software-Engineering-Dokumentation liegt unter
 | Dokument | Inhalt | PDF |
 |----------|--------|-----|
 | [Lastenheft](dokumentation/anforderungen/Lastenheft.md) | Anforderungen aus Sicht des Auftraggebers (Version 1.0) | [PDF](dokumentation/pdf/Lastenheft.pdf) |
-| [Pflichtenheft](dokumentation/anforderungen/Pflichtenheft.md) | Systemanforderungen, Teile A–D, mit Ergänzungen bis 3.1.0-rc.1 | [PDF](dokumentation/pdf/Pflichtenheft.pdf) |
+| [Pflichtenheft](dokumentation/anforderungen/Pflichtenheft.md) | Systemanforderungen, Teile A–D, mit Ergänzungen bis 3.2.0 | [PDF](dokumentation/pdf/Pflichtenheft.pdf) |
 | [Anforderungsabgleich](dokumentation/anforderungen/Anforderungsabgleich.md) | Traceability-Matrix Anforderung ↔ Code ↔ Test | [PDF](dokumentation/pdf/Anforderungsabgleich.pdf) |
 | [Modultestplan](dokumentation/tests/Modultestplan.md) | Testfälle der Version 1.0 und aller Ergänzungen | [PDF](dokumentation/pdf/Modultestplan.pdf) |
 | [Modultestbericht](dokumentation/tests/Modultestbericht.md) | Tests und Nachweise von der Abnahme 1.0 bis zum Abschluss mit 3.2.0 | [PDF](dokumentation/pdf/Modultestbericht.pdf) |
