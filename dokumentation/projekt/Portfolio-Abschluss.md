@@ -25,7 +25,7 @@ nachträglich als bestanden umgedeutet.
 | MSI-Installation / Deinstallation | Bestanden | Release-Workflow: MSI gebaut, auf disponiblem Windows-Runner installiert, gestartet (Readiness-Marker) und deinstalliert (Testbericht 11.3) |
 | Startzeit höchstens 5 Sekunden | Bestanden | Windows-Paket mit gebündelter Laufzeit und Referenzbestand: 3.1.0 mit Java 21 im Median 3.052 ms, 3.2.0 mit Java 25 im Median 2.794 ms (Testbericht 9.5 und 10.3); CI weiterhin Regressionswächter (8 s) |
 | Installer-Upgrade mit Daten | Bestanden | 3.0.0 → 3.1.0 und 3.1.0 → 3.2.0 direkt; MSI-UPG-01 im Release-Workflow (Testbericht 9.8 und 11.3) |
-| Linux-/macOS-JAR | Bestanden | Dasselbe JAR startet in CI unter Windows, Ubuntu und macOS 14 und besteht dort die XML- und Migrationsprüfung (Testbericht 11.3) |
+| Linux-/macOS-JAR | Bestanden | Dasselbe JAR startet in CI unter Windows, Ubuntu und macOS (arm64) und besteht dort die XML- und Migrationsprüfung (Testbericht 11.3) |
 | Lokale Datenhaltung (Q-06) | Bestanden | Netzwerk-Monitoring NET-01: keine Socket-Übertragung und keine Verbindung im Nutzungslauf (Testbericht 11.2) |
 | Usability mit mindestens fünf Personen | Nicht durchgeführt | Q-05/Q-09 bleiben ohne empirischen Nachweis; keine erfundenen Ergebnisse |
 | Steuerbefreiungen/Kleinunternehmer, Mahnwesen, native Linux-/macOS-Pakete | Nicht umgesetzt | Nicht Teil des abgeschlossenen Projekts |
