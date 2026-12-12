@@ -6,7 +6,7 @@
 
     <groupId>de.lucasstrubel</groupId>
     <artifactId>faktura</artifactId>
-    <version>3.1.0</version>
+    <version>3.2.0</version>
     <packaging>jar</packaging>
 
     <name>Faktura — Desktop-Fakturierungsanwendung</name>
@@ -34,12 +34,15 @@
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <maven.compiler.release>21</maven.compiler.release>
+        <maven.compiler.release>25</maven.compiler.release>
         <spring-boot.version>4.1.1</spring-boot.version>
-        <javafx.version>21.0.11</javafx.version>
+        <javafx.version>25.0.5.1</javafx.version>
         <pdfbox.version>3.0.8</pdfbox.version>
         <ikonli.version>12.3.1</ikonli.version>
         <mustang.version>2.24.0</mustang.version>
+        <!-- Leerer Vorgabewert: JaCoCo (prepare-agent) belegt argLine mit dem
+             Agenten; ohne JaCoCo (-Djacoco.skip) bliebe @{argLine} sonst stehen -->
+        <argLine></argLine>
     </properties>
 
     <dependencyManagement>
@@ -282,7 +285,26 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
-                <version>3.2.5</version>
+                <version>3.6.1</version>
+                <configuration>
+                    <!-- JavaFX und sqlite-jdbc laden native Bibliotheken; ab Java 24
+                         warnt die JVM sonst bei jedem Lauf (JEP 472) -->
+                    <argLine>@{argLine} --enable-native-access=ALL-UNNAMED</argLine>
+                </configuration>
+            </plugin>
+            <!-- Native-Zugriff auch beim Start über java -jar freigeben (JEP 472);
+                 repackage übernimmt das Manifest ins Fat-JAR -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <version>3.5.1</version>
+                <configuration>
+                    <archive>
+                        <manifestEntries>
+                            <Enable-Native-Access>ALL-UNNAMED</Enable-Native-Access>
+                        </manifestEntries>
+                    </archive>
+                </configuration>
             </plugin>
             <!-- Testabdeckung: Bericht unter target/site/jacoco (Phase "verify") -->
             <plugin>
@@ -369,7 +391,7 @@
                     </execution>
                 </executions>
             </plugin>
-            <!-- Ausführbares Fat-JAR: java -jar target/faktura-3.1.0.jar -->
+            <!-- Ausführbares Fat-JAR: java -jar target/faktura-3.2.0.jar -->
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>

@@ -1,7 +1,7 @@
 ﻿<# Prüft ein portables Windows-Paket mit gebündelter Laufzeit, ohne Installation. #>
 param([Parameter(Mandatory=$true)][string]$Jar)
 $ErrorActionPreference = 'Stop'
-if (!(Get-Command jpackage -ErrorAction SilentlyContinue)) { throw 'JDK 21 mit jpackage im PATH erforderlich; eine reine Java-Laufzeit reicht nicht' }
+if (!(Get-Command jpackage -ErrorAction SilentlyContinue)) { throw 'JDK 25 mit jpackage im PATH erforderlich; eine reine Java-Laufzeit reicht nicht' }
 $jarPfad = (Resolve-Path -LiteralPath $Jar).Path
 $basis = Join-Path (Get-Location) ('target/windows-paket-' + [guid]::NewGuid())
 & (Join-Path $PSScriptRoot 'windows-paket-bauen.ps1') -Jar $jarPfad -Typ app-image -Ziel $basis

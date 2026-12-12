@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/lucasstrubel/faktura/actions/workflows/ci.yml/badge.svg)](https://github.com/lucasstrubel/faktura/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/lucasstrubel/faktura?label=Release)](https://github.com/lucasstrubel/faktura/releases/latest)
-[![Java 21](https://img.shields.io/badge/Java-21-007396?logo=openjdk&logoColor=white)](https://adoptium.net/temurin/releases/?version=21)
+[![Java 25](https://img.shields.io/badge/Java-25-007396?logo=openjdk&logoColor=white)](https://adoptium.net/temurin/releases/?version=25)
 [![Lizenz: MIT](https://img.shields.io/badge/Lizenz-MIT-green.svg)](LICENSE)
 [![Mit KI-Unterstützung entwickelt](https://img.shields.io/badge/KI--Unterstützung-Claude%20%2B%20Codex-D97757)](dokumentation/projekt/Fallstudie.md)
 
@@ -81,17 +81,18 @@ Der nächste Schritt ist in der [Roadmap 4.0](dokumentation/projekt/Roadmap-4.0.
 
 **Download:** unter [Releases](https://github.com/lucasstrubel/faktura/releases).
 [3.1.0](https://github.com/lucasstrubel/faktura/releases/tag/v3.1.0) enthält einen Windows-Installer (MSI mit gebündelter
-Java-Laufzeit) und ein plattformübergreifendes JAR, das Java 21 voraussetzt. Dasselbe JAR
+Java-Laufzeit) und ein plattformübergreifendes JAR, das Java 21 voraussetzt (ab 3.2.0:
+Java 25). Dasselbe JAR
 wurde in CI unter Windows, Linux x64 (Ubuntu) und macOS arm64 gestartet und geprüft; die
 Portfolio-Demo ist auf Windows ausgerichtet. Der Installer aktualisiert 3.0.0 direkt; wer die
 Vorabversion 3.1.0-rc.1 installiert hat, deinstalliert sie zuerst (die Daten bleiben erhalten,
 siehe [Änderungsprotokoll](CHANGELOG.md)).
 
-**Selbst bauen mit JDK 21:** `./mvnw.cmd verify` unter Windows ausführen. Das gebaute JAR
+**Selbst bauen mit JDK 25:** `./mvnw.cmd verify` unter Windows ausführen. Das gebaute JAR
 starten:
 
 ```bash
-java -jar target/faktura-3.1.0.jar
+java -jar target/faktura-3.2.0.jar
 ```
 
 Die Daten liegen unter `<Benutzerverzeichnis>/Faktura/daten`. Ein anderes Verzeichnis
@@ -106,8 +107,8 @@ Anschrift und Steuernummer oder USt-IdNr. stehen auf jedem Beleg.
 
 ## Aus dem Quellcode bauen
 
-Voraussetzung ist nur ein **JDK 21 oder neuer** (etwa
-[Temurin 21](https://adoptium.net/temurin/releases/?version=21)). Maven lädt der
+Voraussetzung ist nur ein **JDK 25 oder neuer** (etwa
+[Temurin 25](https://adoptium.net/temurin/releases/?version=25)). Maven lädt der
 enthaltene Maven-Wrapper selbst, JavaFX kommt als gewöhnliche Maven-Abhängigkeit.
 
 ```bash
@@ -118,7 +119,7 @@ cd faktura
 ./mvnw verify      # Tests + Abdeckungsschwelle + SpotBugs (wie die CI)
 ./mvnw package     # ausführbares JAR unter target/
 
-java -jar target/faktura-3.1.0.jar
+java -jar target/faktura-3.2.0.jar
 ```
 
 Unter Windows ohne Git Bash `mvnw.cmd` statt `./mvnw` verwenden. Der Release-Workflow
@@ -129,7 +130,7 @@ wird erst durch einen Versions-Tag.
 
 ## Technik
 
-Java 21 · Spring Boot · JavaFX + AtlantaFX + Ikonli · SQLite + Spring JDBC + Flyway ·
+Java 25 · Spring Boot · JavaFX + AtlantaFX + Ikonli · SQLite + Spring JDBC + Flyway ·
 Apache PDFBox · Mustang (EN 16931) · Jackson · SLF4J/Logback · Maven · JUnit 5 ·
 JaCoCo (Build bricht unter der Abdeckungsschwelle ab) · SpotBugs · GitHub Actions ·
 jpackage

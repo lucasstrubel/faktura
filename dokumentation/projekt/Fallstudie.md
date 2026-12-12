@@ -26,7 +26,7 @@ numbersections: true
 | **Ursprung** | Gestartet im Rahmen des Moduls *Software Engineering 1* an der TH Mannheim (Sommersemester 2026): 12 Studierende in vier Gruppen à drei, je Gruppe eine Komponente (A–D) |
 | **Rolle** | Version 1.0: Verwaltung des Repositorys und Verfassen sämtlicher Projektdokumente (Lastenheft, Pflichtenheft, Modultestplan und -bericht). Version 2.0 und 3.0: Neubau und Weiterentwicklung als Einzelentwickler |
 | **Umfang** | Java-Domänenmodell und Services, JavaFX/FXML-Oberfläche, sechs Flyway-Migrationen, automatisierte Regressionen und deutschsprachige Spezifikation |
-| **Technik** | Java 21 · Spring Boot · JavaFX · SQLite + Flyway · PDFBox · Mustang (EN 16931) · Maven · JUnit 5 |
+| **Technik** | Java 25 · Spring Boot · JavaFX · SQLite + Flyway · PDFBox · Mustang (EN 16931) · Maven · JUnit 5 |
 | **Stand** | Version 3.1.0 veröffentlicht (Startzeit Q-04 eingehalten, Installer-Upgrade geprüft); Nachweise im Modultestbericht |
 
 # Das Problem
@@ -201,7 +201,7 @@ daneben.
 
 | Ebene | Wahl | Begründung |
 |--|---|--------|
-| Sprache | **Java 21** | LTS-Version; Records für die Wertetypen (`Summen`, `Kennzahlen`, `Steuerzeile`, …), Textblöcke für lesbares SQL |
+| Sprache | **Java 25** | LTS-Version (bis 3.1.0: Java 21); Records für die Wertetypen (`Summen`, `Kennzahlen`, `Steuerzeile`, …), Textblöcke für lesbares SQL |
 | Verdrahtung | **Spring Boot** | Nicht wegen des Webservers, sondern wegen IoC-Container, deklarativem `@Transactional` und Ereignissystem. Transaktionsgebundene Ereignisse sind genau das, was die Nummernvergabe brauchte |
 | Oberfläche | **JavaFX + AtlantaFX + Ikonli** | Lokaler Betrieb ist das Produktversprechen, also Desktop-Toolkit statt Browser. AtlantaFX liefert Theme-*Variablen*, dadurch trägt der Dunkelmodus ohne zweites Stylesheet |
 | Datenhaltung | **SQLite + Spring JDBC + Flyway** | Ein Benutzer, keine Installation, eine Datei zum Sichern. PostgreSQL brächte einen zu betreibenden Dienst ohne Gegenwert. Flyway macht Schemaänderungen prüfbar; JDBC statt JPA, weil das Schema klein und explizites SQL leichter nachvollziehbar ist |

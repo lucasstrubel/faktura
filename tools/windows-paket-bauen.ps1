@@ -4,16 +4,19 @@
    (Anwendungs-JAR + lib/) statt der verschachtelten Fat-JAR-Struktur; Klassen
    laden dann direkt aus gewöhnlichen JARs. Gemessen auf dem Referenzrechner
    spart das gegenüber 3.1.0-rc.1 rund 0,9 Sekunden je Start. CDS-Archive
-   bringen mit Java 21 hier nichts Verwertbares: Ein Anwendungsarchiv bindet sich
+   brachten mit Java 21 hier nichts Verwertbares: Ein Anwendungsarchiv bindet sich
    an den absoluten Installationspfad, das Archiv der JDK-Klassen spart nicht
-   messbar (Modultestbericht 8.3). #>
+   messbar (Modultestbericht 8.3); der AOT-Cache aus Java 25 ist noch nicht gemessen.
+
+   Native-Zugriff: JavaFX und sqlite-jdbc laden native Bibliotheken; ohne
+   --enable-native-access warnt die Laufzeit ab Java 24 bei jedem Start (JEP 472). #>
 param(
     [Parameter(Mandatory=$true)][string]$Jar,
     [Parameter(Mandatory=$true)][ValidateSet('msi', 'app-image')][string]$Typ,
     [Parameter(Mandatory=$true)][string]$Ziel
 )
 $ErrorActionPreference = 'Stop'
-if (!(Get-Command jpackage -ErrorAction SilentlyContinue)) { throw 'JDK 21 mit jpackage im PATH erforderlich; eine reine Java-Laufzeit reicht nicht' }
+if (!(Get-Command jpackage -ErrorAction SilentlyContinue)) { throw 'JDK 25 mit jpackage im PATH erforderlich; eine reine Java-Laufzeit reicht nicht' }
 $jarPfad = (Resolve-Path -LiteralPath $Jar).Path
 $eingabe = Join-Path ([IO.Path]::GetTempPath()) ('faktura-paketeingabe-' + [guid]::NewGuid())
 try {
@@ -31,6 +34,7 @@ try {
         '--vendor', 'Lucas Strubel',
         '--description', 'Faktura - Desktop-Fakturierungsanwendung',
         '--input', $eingabe, '--main-jar', $hauptJar,
+        '--java-options', '--enable-native-access=ALL-UNNAMED',
         '--icon', 'installer/faktura.ico',
         '--dest', $Ziel
     )

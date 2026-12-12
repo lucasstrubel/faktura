@@ -7,7 +7,7 @@ in `CLAUDE.md`.
 
 ## Projekt
 
-**Faktura** — Desktop-Fakturierungsanwendung (Einzelplatz) von Lucas Strubel; gestartet im Modul Software Engineering 1 an der TH Mannheim (12 Studierende, vier Gruppen à drei, je eine Komponente A–D), danach als Einzelprojekt zu Produktqualität weiterentwickelt (Roadmap: `dokumentation/projekt/Projektuebersicht.md`). Öffentlich auf GitHub (`lucasstrubel/faktura`). Java 21, JavaFX-GUI (FXML + AtlantaFX), Spring Boot, SQLite, Maven-Build. Alle Bezeichner, Kommentare und Spezifikationen sind auf **Deutsch** — neue Klassen, Methoden und Texte ebenfalls auf Deutsch benennen. Auch README, CHANGELOG und die gesamte Dokumentation sind deutsch. Javadoc-Kommentare referenzieren Anforderungs-IDs aus dem Pflichtenheft (z. B. `F-12`, `GR-02`, `C-F-06`); dieses Muster beibehalten. IDs gelten je Komponente A–D; komponentenübergreifende Verweise tragen den Präfix (`A-F-12`, `C-F-06`).
+**Faktura** — Desktop-Fakturierungsanwendung (Einzelplatz) von Lucas Strubel; gestartet im Modul Software Engineering 1 an der TH Mannheim (12 Studierende, vier Gruppen à drei, je eine Komponente A–D), danach als Einzelprojekt zu Produktqualität weiterentwickelt (Roadmap: `dokumentation/projekt/Projektuebersicht.md`). Öffentlich auf GitHub (`lucasstrubel/faktura`). Java 25 (LTS), JavaFX-GUI (FXML + AtlantaFX), Spring Boot, SQLite, Maven-Build. Alle Bezeichner, Kommentare und Spezifikationen sind auf **Deutsch** — neue Klassen, Methoden und Texte ebenfalls auf Deutsch benennen. Auch README, CHANGELOG und die gesamte Dokumentation sind deutsch. Javadoc-Kommentare referenzieren Anforderungs-IDs aus dem Pflichtenheft (z. B. `F-12`, `GR-02`, `C-F-06`); dieses Muster beibehalten. IDs gelten je Komponente A–D; komponentenübergreifende Verweise tragen den Präfix (`A-F-12`, `C-F-06`).
 
 ## Build & Run
 
@@ -18,7 +18,7 @@ in `CLAUDE.md`.
 ./mvnw test -Dtest=KundenVerwaltungTest#testMethode   # Einzelne Testmethode
 ./mvnw verify                                         # Tests + JaCoCo + SpotBugs (wie CI)
 ./mvnw package                                        # Fat-JAR (spring-boot-maven-plugin repackage)
-java -jar target/faktura-3.1.0.jar                    # Anwendung starten
+java -jar target/faktura-3.2.0.jar                    # Anwendung starten
 ```
 
 Unter Windows ohne Git Bash `mvnw.cmd` statt `./mvnw` (in PowerShell `.\mvnw.cmd`, Systemeigenschaften in Anführungszeichen: `"-Dtest=KundenVerwaltungTest"`). `verify` ist das CI-Gate und bricht ab bei SpotBugs-Befunden (Ausnahmen in `spotbugs-exclude.xml`) oder unterschrittener JaCoCo-Schwelle (Bundle: 85 % Instruktionen, 70 % Zweige). Die Schwelle liegt bewusst knapp unter dem Ist-Stand — wer die Abdeckung hebt, zieht sie im `pom.xml` nach. FX-gebundene Klassen (`gui/*Ansicht*`, `*Dialog*`, `Bausteine`, `FxMeldung`, `HintergrundAufgaben`, `Tastenkuerzel`, `FxAnwendung` …) sind ausgenommen; Dialogführung und Logik gehören deshalb in GUI-freie `*Controller`-Klassen, die ohne JavaFX-Laufzeit testbar sind und mitgezählt werden.

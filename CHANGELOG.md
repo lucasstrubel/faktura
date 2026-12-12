@@ -4,6 +4,15 @@ Alle nennenswerten Änderungen an Faktura. Das Format folgt
 [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die Versionierung
 [Semantic Versioning](https://semver.org/lang/de/).
 
+## [3.2.0] — unveröffentlicht
+
+- **Java 25 (LTS) statt Java 21:** Kompilierziel, CI und die im Windows-Installer gebündelte
+  Laufzeit stehen auf Java 25, JavaFX auf der LTS-Linie 25. Für Installer-Nutzer ändert sich
+  nichts; **wer das plattformübergreifende JAR direkt startet, braucht ab 3.2.0 Java 25.**
+- JavaFX und sqlite-jdbc laden native Bibliotheken; JAR-Manifest, Installer und Testlauf
+  geben den Zugriff ausdrücklich frei, damit Java 25 beim Start nicht warnt (JEP 472).
+- Build: maven-surefire-plugin 3.6.1, maven-jar-plugin 3.5.1 ausdrücklich festgelegt.
+
 ## [3.1.0] — 2026-10-18
 
 Endgültige Fassung der Version 3.1; enthält alle Änderungen aus 3.1.0-rc.1 (unten).
