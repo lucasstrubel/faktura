@@ -28,7 +28,8 @@ bleiben die oben genannten Zurückstellungen.
 
 ## Reproduzierbare Vorbereitung
 
-Voraussetzungen: Windows x64, JDK 21 (mit `java` und `jpackage` im PATH), Maven-Wrapper.
+Voraussetzungen: Windows x64, JDK 25 (für den Stand 3.1.0: JDK 21; jeweils mit `java` und
+`jpackage` im PATH), Maven-Wrapper.
 Im Projektverzeichnis:
 
 ```powershell

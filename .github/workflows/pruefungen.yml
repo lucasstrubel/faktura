@@ -48,7 +48,7 @@ jobs:
         shell: pwsh
         run: |
           $jar = (Get-ChildItem paket/*.jar).FullName
-          java '-Dloader.main=de.lucasstrubel.faktura.dokumente.PaketXmlPruefung' '-Dloader.path=paket/testklassen' "-Dfaktura.daten-verzeichnis=$env:RUNNER_TEMP/xml-pruefung" -cp $jar org.springframework.boot.loader.launch.PropertiesLauncher "$env:RUNNER_TEMP/xml-pruefung/rechnung.xml"
+          java --enable-native-access=ALL-UNNAMED '-Dloader.main=de.lucasstrubel.faktura.dokumente.PaketXmlPruefung' '-Dloader.path=paket/testklassen' "-Dfaktura.daten-verzeichnis=$env:RUNNER_TEMP/xml-pruefung" -cp $jar org.springframework.boot.loader.launch.PropertiesLauncher "$env:RUNNER_TEMP/xml-pruefung/rechnung.xml"
           if ($LASTEXITCODE -ne 0) { throw 'Gepackte XML-Validierung fehlgeschlagen' }
       - name: JavaFX Smoke-Test desselben JAR
         shell: pwsh

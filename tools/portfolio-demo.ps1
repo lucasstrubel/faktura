@@ -10,7 +10,7 @@ try {
     $jar = Join-Path $wurzel "target/faktura-$version.jar"
     if (!(Test-Path -LiteralPath $jar)) { throw 'Zuerst ./mvnw.cmd verify ausführen' }
     $basis = Join-Path $wurzel ('target/portfolio-demo-' + [guid]::NewGuid())
-    & java '-Dloader.main=de.lucasstrubel.faktura.PortfolioDemodaten' '-Dloader.path=target/test-classes' "-Dfaktura.daten-verzeichnis=$basis/daten" -cp $jar org.springframework.boot.loader.launch.PropertiesLauncher $basis
+    & java --enable-native-access=ALL-UNNAMED '-Dloader.main=de.lucasstrubel.faktura.PortfolioDemodaten' '-Dloader.path=target/test-classes' "-Dfaktura.daten-verzeichnis=$basis/daten" -cp $jar org.springframework.boot.loader.launch.PropertiesLauncher $basis
     if ($LASTEXITCODE -ne 0) { throw 'Demovorbereitung fehlgeschlagen' }
     Set-Content -LiteralPath target/portfolio-demo-pfad.txt -Value $basis
     Write-Host "Demobestand und Beispielausgaben: $basis"
