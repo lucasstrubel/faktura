@@ -747,3 +747,27 @@ Windows-Dienst (ohne Verbindung findet keine Übertragung statt) und der Mailver
 `mailto:`, der das lokale Mailprogramm öffnet. Protokolle:
 `target/netzwerk-pruefung/20261212-155632`, `…-160806` (PowerShell 5.1) und `…-160828`
 (PowerShell 7).
+
+### 11.3 Trockenlauf des Release-Workflows
+
+`release.yml` lief am 12.12.2026 per `workflow_dispatch` auf dem Abschlusszweig (Lauf
+48990260603, Commit 2f317e5). Ein solcher Lauf führt alle Freigabeprüfungen aus, veröffentlicht
+aber nichts. Alle Prüfungen bestanden:
+
+| Prüfung | Umgebung | Ergebnis |
+|---|---|---|
+| `verify` (Tests, JaCoCo, SpotBugs) | Ubuntu, Temurin 25.0.5 | bestanden |
+| Vollständiger Abhängigkeitsscan, Abbruch ab CVSS 7 | OWASP Dependency-Check mit NVD-Schlüssel | ohne Befund |
+| JAR-Start und XML-Prüfung im gepackten JAR | Windows, Ubuntu, macOS 26 (arm64) | bestanden |
+| Produktionsdaten, JavaFX-Regressionen, drei Starts mit Referenzbestand | Windows-Runner, 4 Prozessoren | bestanden; 4.356, 3.645 und 3.444 ms (CI-Grenze 8 s) |
+| MSI bauen, installieren, starten, deinstallieren | Windows-Runner, gebündelte Java-25-Laufzeit | bestanden; frische Datenbank auf Schema V6, SQLite 3.55 |
+| Upgrade mit Daten (MSI-UPG-01) | Installer 3.1.0 aus dem Release, darüber 3.2.0 | bestanden; eine Installation, Schema V6 → V6, Prüfkunde erhalten |
+
+Zwei Vorläufe scheiterten an der Infrastruktur, nicht am Stand. Im ersten lehnte der
+Download-Server den Maven-Wrapper-Download mit HTTP 429 ab; die Wiederholung lief durch. Im
+zweiten startete der macOS-Job nicht, weil GitHub das Runner-Image `macos-14` nicht mehr
+anbietet. Der Workflow nutzt seitdem `macos-latest`, also das jeweils aktuelle
+arm64-Image, passend zu den gebündelten `mac-aarch64`-Bibliotheken.
+
+Damit sind alle für 3.2.0 vorgesehenen Freigabeprüfungen bestanden. Die Veröffentlichung
+selbst erfolgt über den Tag `v3.2.0`, der dieselben Prüfungen erneut durchläuft.
