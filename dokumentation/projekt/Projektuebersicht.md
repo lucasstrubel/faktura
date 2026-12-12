@@ -2,8 +2,8 @@
 title: "Projektübersicht"
 subtitle: "Faktura — Desktop-Fakturierungsanwendung"
 author: "Lucas Strubel"
-date: "18.10.2026"
-version: "3.3"
+date: "12.12.2026"
+version: "3.4"
 lang: de-DE
 numbersections: true
 ---
@@ -18,6 +18,7 @@ numbersections: true
 | 3.1 | 10.10.2026 | Review-Remediation 3.1.0-rc.1; historische Nachweise und offene Freigabeschranken getrennt |
 | 3.2 | 18.10.2026 | Skizze der Version 4.0 (Desktop und Web/SaaS) in die Roadmap aufgenommen |
 | 3.3 | 18.10.2026 | Abschluss der Version 3.1.0 |
+| 3.4 | 12.12.2026 | Projektabschluss mit Version 3.2.0; Skizze der Version 4.0 entfernt, da nicht weiterverfolgt |
 
 # Projektübersicht
 
@@ -47,8 +48,9 @@ Programmoberfläche). Lucas Strubel verwaltete das gemeinsame Repository und ver
 sämtliche Projektdokumente — Lastenheft, die Pflichtenheft-Teile A–D, Modultestplan und
 Modultestbericht.
 
-Seit Projektabschluss wird Faktura von Lucas Strubel als Einzelprojekt weiterentwickelt
-mit dem Ziel, die Anwendung auf Produktqualität zu heben (siehe Roadmap).
+Nach dem Hochschulprojekt hat Lucas Strubel Faktura als Einzelprojekt weiterentwickelt,
+mit dem Ziel, die Anwendung auf Produktqualität zu heben (siehe Projektverlauf). Das
+Projekt ist mit Version 3.2.0 abgeschlossen.
 
 # Projektziele
 
@@ -62,14 +64,13 @@ mit dem Ziel, die Anwendung auf Produktqualität zu heben (siehe Roadmap).
 
 ## Nicht-Ziele (Version 1.0)
 
-Die folgenden Punkte waren **explizit nicht** Teil der Version 1.0; einzelne davon
-sind Gegenstand der Weiterentwicklung (Kapitel „Roadmap der Weiterentwicklung“):
+Die folgenden Punkte waren **explizit nicht** Teil der Version 1.0; einer davon wurde in
+der Weiterentwicklung umgesetzt (Kapitel „Projektverlauf der Weiterentwicklung“):
 
-- Mehrbenutzer- oder Netzwerkfähigkeit (gleichzeitiger Zugriff mehrerer Nutzer) → *für
-  Version 4.0 als Betriebsart Web geplant*
+- Mehrbenutzer- oder Netzwerkfähigkeit (gleichzeitiger Zugriff mehrerer Nutzer)
 - Vollständiges Buchhaltungsmodul (keine Bilanzierung)
 - Webshop-Anbindung (z. B. WooCommerce, Gambio Connectoren)
-- Mobile Clients oder Web-Applikation → *Web-Applikation für Version 4.0 geplant*
+- Mobile Clients oder Web-Applikation
 - Unterstützung von E-Rechnungsformaten (EN 16931 CII) → *in Version 2.0 umgesetzt*
 - Mahnwesen und automatisiertes Forderungsmanagement
 - Garantierter kommerzieller Support oder Service Level Agreements (SLAs)
@@ -112,7 +113,7 @@ Jede Entwicklungsphase korrespondiert mit ihrer jeweiligen Testphase im Rahmen d
 V-Modells. Ergebnis: alle Muss-Anforderungen implementiert, 71/71 Modultestfälle
 bestanden (siehe *Modultestbericht.md*), Anwendung abgenommen und präsentiert.
 
-# Roadmap der Weiterentwicklung
+# Projektverlauf der Weiterentwicklung
 
 ## Abgeschlossen: Version 2.0 (Phasen 1–7)
 
@@ -175,30 +176,32 @@ und die Anwendung mit realistischen Demodaten durchgespielt. Ergebnis:
 ## Abgeschlossen: Version 3.1.0 (18.10.2026)
 
 Version 3.1 entstand aus einem externen Review (Vorabversion 3.1.0-rc.1, Details in der
-Ergänzung unten und in [Betrieb 3.1](Betrieb-3.1.md)). Die endgültige Freigabe hing an der
+Ergänzung unten und in [Betrieb und Upgrade](Betrieb.md)). Die endgültige Freigabe hing an der
 Startzeit: Mit 5.000 Kunden, 5.000 Produkten und 1.000 Belegen startet das Windows-Paket
 jetzt in 3,5–3,7 statt 4,5–5,8 Sekunden (Q-04). Dazu kommen ein Installer im entpackten
 Spring-Boot-Layout, ein Start ohne Flyway bei aktuellem Schema, die Übersicht im
 Hintergrund und eine Upgrade-Prüfung des Installers mit Daten in jedem Release
 ([Modultestbericht](../tests/Modultestbericht.md), Kapitel 9).
 
-## Geplant: Version 4.0 — Desktop und Web (Skizze)
+## Abgeschlossen: Version 3.2.0 (12.12.2026) — Projektabschluss
 
-Aus einer Rückmeldung zum Projekt entstand der Vorschlag, Faktura mandantenfähig im Internet
-anzubieten. Version 4.0 soll deshalb zwei Betriebsarten aus einer Codebasis bieten: die
-bisherige Desktop-Anwendung und eine Web-Variante mit Anmeldung und strikt getrennten
-Mandanten. Der fachliche Kern mit allen Belegregeln bleibt für beide derselbe. Die Phasen 13
-bis 19 setzen auf der Freigabe von 3.1.0 auf und begleiten die Module Software Engineering 2,
-Webbasierte Systeme und Datenmanagement. Zielbild, Phasen, offene Entscheidungen und Risiken
-stehen in der [Roadmap 4.0](Roadmap-4.0.md); verbindlich werden sie erst mit der Fortschreibung
-von Lastenheft und Pflichtenheft (Phase 14).
+Version 3.2.0 hebt Laufzeit und Abhängigkeiten auf Java 25 (LTS) und JavaFX 25; der
+Installer bringt die neue Laufzeit mit, das Windows-Paket startet damit rund 0,26 s
+schneller. Ein Sicherheitsscan führte zu sqlite-jdbc 3.55.0.0, und der in Q-06 geforderte
+Nachweis durch Netzwerk-Monitoring wurde erbracht (NET-01). Die Fachlogik ist gegenüber
+3.1.0 unverändert ([Modultestbericht](../tests/Modultestbericht.md), Kapitel 10 und 11).
 
-## Bewusst zurückgestellt / spätere Erweiterungen
+Mit dieser Version ist das Projekt abgeschlossen; eine Weiterentwicklung ist nicht
+vorgesehen.
 
-- Usability-Test mit fünf Personen (Q-05/Q-09, AC-11): derzeit nicht realisierbar; empirischer Nachweis bleibt aus
+## Grenzen des Projekts
+
+Nicht umgesetzt und nicht Teil des abgeschlossenen Projekts:
+
+- Usability-Test mit fünf Personen (Q-05/Q-09, AC-11): nicht durchgeführt; der empirische Nachweis fehlt
 - Steuerbefreiungen und Kleinunternehmerregelung (§ 19 UStG) mit Pflichthinweis
 - Mahnwesen
-- Installationspakete für Linux und macOS
+- Installationspakete für Linux und macOS (dort läuft das plattformübergreifende JAR)
 
 # Risikomanagement
 
@@ -216,16 +219,16 @@ XRechnung ist nicht implementiert. Lückenlose Nummernvergabe ist Projektinvaria
 keine pauschale Aussage über gesetzliche Anforderungen oder Compliance.
 Historische Beträge und unbekannte Einheiten werden erhalten; nicht reproduzierbares XML
 wird gesperrt. Details zu Snapshots, Migration, Einheiten, CSV und Rücksicherung stehen in
-[Betrieb 3.1](../projekt/Betrieb-3.1.md). Die v1.0-Abnahme bleibt ein historischer Nachweis.
-Aktuelle Ergebnisse, verbleibende Plattformprüfungen und offene Usability-Studien sind im
+[Betrieb und Upgrade](../projekt/Betrieb.md). Die v1.0-Abnahme bleibt ein historischer Nachweis.
+Ergebnisse, Plattformprüfungen und die nicht durchgeführte Usability-Studie sind im
 [Modultestbericht](../tests/Modultestbericht.md) ausgewiesen. Frühere JSON-Zeitmessungen
 belegen weder SQLite-Performance noch die Startzeit des gepackten Programms.
 
 
 ## Portfolio-Abschluss statt weiterer Funktionsausbau
 
-Die nächste Abschlussrunde konzentriert sich auf eine reproduzierbare Windows-Demo,
-konsistente Nachweise und verständliche Darstellung der eigenen und KI-unterstützten
-Arbeit. Kein zusätzlicher Funktionsausbau ist dafür erforderlich. Vorgehen, Demo-Drehbuch,
-Prüfbefehle und offene Grenzen stehen im [Portfolio-Abschluss](Portfolio-Abschluss.md).
-Die vollständige RC-Freigabe bleibt separat und aktuell offen.
+Die Abschlussrunde konzentrierte sich auf eine reproduzierbare Windows-Demo, konsistente
+Nachweise und eine verständliche Darstellung der eigenen und KI-unterstützten Arbeit,
+ohne zusätzlichen Funktionsausbau. Vorgehen, Demo-Drehbuch, Prüfbefehle und Grenzen
+stehen im [Portfolio-Abschluss](Portfolio-Abschluss.md). Die Freigabe folgte mit 3.1.0;
+der Projektabschluss mit 3.2.0.

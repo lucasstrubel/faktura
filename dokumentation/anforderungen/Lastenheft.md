@@ -2,8 +2,8 @@
 title: "Lastenheft"
 subtitle: "Faktura — Desktop-Fakturierungsanwendung"
 author: "Lucas Strubel"
-date: "10.10.2026"
-version: "1.5"
+date: "12.12.2026"
+version: "1.6"
 lang: de-DE
 ---
 
@@ -27,6 +27,7 @@ lang: de-DE
 | 1.3     | 09.06.2026 | Überarbeitung nach Feedback |
 | 1.4     | 24.09.2026 | Redaktionell: Teamzusammensetzung, Belegnummern-Beispiele mit Jahresangabe, Hinweis auf den Stand; Anforderungen unverändert |
 | 1.5 | 10.10.2026 | Review-Remediation 3.1.0-rc.1; historische Nachweise und offene Freigabeschranken getrennt |
+| 1.6 | 12.12.2026 | Redaktionell zum Projektabschluss (3.2.0): Verweis auf „Betrieb und Upgrade“; Anforderungen unverändert |
 
 ## 1. Einleitung und Zielbestimmung
 
@@ -386,7 +387,7 @@ XRechnung ist nicht implementiert. Lückenlose Nummernvergabe ist Projektinvaria
 keine pauschale Aussage über gesetzliche Anforderungen oder Compliance.
 Historische Beträge und unbekannte Einheiten werden erhalten; nicht reproduzierbares XML
 wird gesperrt. Details zu Snapshots, Migration, Einheiten, CSV und Rücksicherung stehen in
-[Betrieb 3.1](../projekt/Betrieb-3.1.md). Die v1.0-Abnahme bleibt ein historischer Nachweis.
-Aktuelle Ergebnisse, verbleibende Plattformprüfungen und offene Usability-Studien sind im
+[Betrieb und Upgrade](../projekt/Betrieb.md). Die v1.0-Abnahme bleibt ein historischer Nachweis.
+Ergebnisse, Plattformprüfungen und die nicht durchgeführte Usability-Studie sind im
 [Modultestbericht](../tests/Modultestbericht.md) ausgewiesen. Frühere JSON-Zeitmessungen
 belegen weder SQLite-Performance noch die Startzeit des gepackten Programms.

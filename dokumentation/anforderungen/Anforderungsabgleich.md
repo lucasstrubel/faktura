@@ -2,8 +2,8 @@
 title: "Anforderungsabgleich und Traceability-Matrix"
 subtitle: "Faktura — Desktop-Fakturierungsanwendung"
 author: "Lucas Strubel"
-date: "18.10.2026"
-version: "2.3"
+date: "12.12.2026"
+version: "2.4"
 lang: de-DE
 ---
 
@@ -16,6 +16,7 @@ lang: de-DE
 | 2.1 | 10.10.2026 | Review-Remediation 3.1.0-rc.1; historische Nachweise und offene Freigabeschranken getrennt |
 | 2.2 | 18.10.2026 | Q-04 mit gebündelter Laufzeit nachgewiesen |
 | 2.3 | 18.10.2026 | Installer-Upgrade mit Daten (MSI-UPG-01) |
+| 2.4 | 12.12.2026 | Abschluss 3.2.0: Q-06 durch Netzwerk-Monitoring nachgewiesen (NET-01) |
 
 # Zweck
 
@@ -68,7 +69,7 @@ belegt; **organisatorisch** — nur durch einen Nachweis außerhalb des Codes be
 | Q-03 | PDF ≤ 2 s, 50 Positionen | `PdfBoxPdfExporter` | `ProduktionsPerformanceTest` PERF-01 | lokal und im RC-Job bestanden |
 | Q-04 | Gepackter Start ≤ 5 s | Fenster plus erster FX-Ereigniszyklus; Paket im entpackten Spring-Boot-Layout, Start ohne Flyway bei aktuellem Schema (`Schemastand`), Übersicht im Hintergrund | `tools/paket-pruefen.ps1 -Starter`, drei frische Starts mit gebündelter Laufzeit; `SchemastandTest` SST-01–05, `StartphasenTest` SP-01–02 | erfüllt (18.10.2026: 3,7 / 3,7 / 3,5 s; Modultestbericht 9.5) |
 | Q-05 | Ersterstellung Rechnung < 10 min (≥ 5 Personen) | Wizard `RechnungsWizardController` | Usability-Test | zurückgestellt; Studie nicht durchgeführt |
-| Q-06 | 100 % lokale Datenhaltung | SQLite-Datenbank im Benutzerverzeichnis; Mailversand nur über den lokalen Standard-Client (IF-03) | `FakturaApplicationTest` KTX-02, KTX-06; Code-Inspektion | implementiert; Netzwerk-Monitoring offen |
+| Q-06 | 100 % lokale Datenhaltung | SQLite-Datenbank im Benutzerverzeichnis; Mailversand nur über den lokalen Standard-Client (IF-03) | `FakturaApplicationTest` KTX-02, KTX-06; Code-Inspektion; Netzwerk-Monitoring NET-01 | nachgewiesen |
 | Q-07 | Unveränderlichkeit versendeter Rechnungen | `Dokument.pruefeAenderbar`, Stornorechnung statt Änderung | `DokumentzyklusTest` TC-08, DZ-01 | erfüllt |
 | Q-08 | Vollständiger ZIP-Export ≤ 30 s | `GesamtExport`, eine Lesetransaktion | `ProduktionsPerformanceTest` PERF-01; REM-06 | lokal bestanden; RC-Job offen |
 | Q-09 | Pflichtfeldhinweis (≥ 80 % Korrektur) | `ValidierungsException`, `FxMeldung`, Wizard-Validierung | `OberflaechenControllerTest` TC-03 bis TC-05; `ValidierungTest` VAL-01; Usability-Test | erfüllt (Code), zurückgestellt (Usability) |
@@ -122,11 +123,12 @@ Folgende Punkte sind nicht durch Code oder automatisierte Tests abdeckbar:
 
 Die Abschlusspräsentation und Abnahme der Version 1.0 (M-07) sind im Rahmen des Moduls
 Software Engineering 1 erfolgt. Diese historische Abnahme ersetzt keine aktuellen
-RC-Nachweise. Offene Leistungs-, Plattform-, Installations- und Sicherheitsnachweise
-stehen im Testbericht. Das spezifizierte Netzwerk-Monitoring für Q-06 ist noch nicht
-dokumentiert. Die Usability-Studie ist derzeit zurückgestellt; Q-05 und der empirische
-Anteil von Q-09 bleiben unbewiesen. Der [Portfolio-Abschluss](../projekt/Portfolio-Abschluss.md)
-trennt Vorführung, offene Nachweise und spätere Erweiterungen; RC-08 bleibt unverändert.
+RC-Nachweise. Leistungs-, Plattform-, Installations- und Sicherheitsnachweise stehen im
+Testbericht (Kapitel 8 bis 11). Q-06 ist durch das spezifizierte Netzwerk-Monitoring
+nachgewiesen (NET-01, Testbericht Kapitel 11). Die Usability-Studie wurde nicht
+durchgeführt; Q-05 und der empirische Anteil von Q-09 bleiben unbewiesen. Der
+[Portfolio-Abschluss](../projekt/Portfolio-Abschluss.md) trennt Vorführung, Nachweise und
+Grenzen des Projekts; RC-08 bleibt unverändert.
 
 
 # Ergänzung 3.1.0-rc.1 (10.10.2026)
@@ -136,8 +138,8 @@ XRechnung ist nicht implementiert. Lückenlose Nummernvergabe ist Projektinvaria
 keine pauschale Aussage über gesetzliche Anforderungen oder Compliance.
 Historische Beträge und unbekannte Einheiten werden erhalten; nicht reproduzierbares XML
 wird gesperrt. Details zu Snapshots, Migration, Einheiten, CSV und Rücksicherung stehen in
-[Betrieb 3.1](../projekt/Betrieb-3.1.md). Die v1.0-Abnahme bleibt ein historischer Nachweis.
-Aktuelle Ergebnisse, verbleibende Plattformprüfungen und offene Usability-Studien sind im
+[Betrieb und Upgrade](../projekt/Betrieb.md). Die v1.0-Abnahme bleibt ein historischer Nachweis.
+Ergebnisse, Plattformprüfungen und die nicht durchgeführte Usability-Studie sind im
 [Modultestbericht](../tests/Modultestbericht.md) ausgewiesen. Frühere JSON-Zeitmessungen
 belegen weder SQLite-Performance noch die Startzeit des gepackten Programms.
 

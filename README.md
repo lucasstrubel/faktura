@@ -67,26 +67,25 @@ Rechnung als PDF, mit Steuernummer im Briefkopf und Umsatzsteuer je Steuersatz:
 
 *Alle gezeigten Daten sind erfundene Demodaten.*
 
-## Aktueller Stand und Portfolio-Demo
+## Stand: abgeschlossen mit Version 3.2.0
 
-**[3.1.0](https://github.com/lucasstrubel/faktura/releases/tag/v3.1.0) ist die aktuelle
-Version.** Auch mit großem Datenbestand (5.000 Kunden, 5.000 Produkte, 1.000 Belege) startet
-das Windows-Paket in 3,5–3,7 Sekunden und hält damit die Vorgabe von 5 Sekunden ein (Q-04,
-[Testbericht Kapitel 9](dokumentation/tests/Modultestbericht.md)). Die Windows-Demo und ihre
-Vorbereitung stehen im [Portfolio-Abschluss](dokumentation/projekt/Portfolio-Abschluss.md).
-Usability ist ausdrücklich zurückgestellt; Details stehen im aktuellen Testbericht.
-Der nächste Schritt ist in der [Roadmap 4.0](dokumentation/projekt/Roadmap-4.0.md) skizziert.
+**[3.2.0](https://github.com/lucasstrubel/faktura/releases/tag/v3.2.0) ist die letzte
+Version; das Projekt ist abgeschlossen.** Auch mit großem Datenbestand (5.000 Kunden,
+5.000 Produkte, 1.000 Belege) startet das Windows-Paket in unter 3 Sekunden und hält damit
+die Vorgabe von 5 Sekunden ein (Q-04). Ein Netzwerk-Monitoring belegt, dass im Betrieb keine
+Daten das Gerät verlassen (Q-06). Nachweise stehen im
+[Testbericht](dokumentation/tests/Modultestbericht.md), Kapitel 9 bis 11; die Windows-Demo
+und ihre Vorbereitung im [Portfolio-Abschluss](dokumentation/projekt/Portfolio-Abschluss.md).
+Eine Usability-Studie mit Testpersonen wurde nicht durchgeführt.
 
 ## Download und Start
 
 **Download:** unter [Releases](https://github.com/lucasstrubel/faktura/releases).
-[3.1.0](https://github.com/lucasstrubel/faktura/releases/tag/v3.1.0) enthält einen Windows-Installer (MSI mit gebündelter
-Java-Laufzeit) und ein plattformübergreifendes JAR, das Java 21 voraussetzt (ab 3.2.0:
-Java 25). Dasselbe JAR
-wurde in CI unter Windows, Linux x64 (Ubuntu) und macOS arm64 gestartet und geprüft; die
-Portfolio-Demo ist auf Windows ausgerichtet. Der Installer aktualisiert 3.0.0 direkt; wer die
-Vorabversion 3.1.0-rc.1 installiert hat, deinstalliert sie zuerst (die Daten bleiben erhalten,
-siehe [Änderungsprotokoll](CHANGELOG.md)).
+[3.2.0](https://github.com/lucasstrubel/faktura/releases/tag/v3.2.0) enthält einen
+Windows-Installer (MSI mit gebündelter Java-Laufzeit) und ein plattformübergreifendes JAR,
+das Java 25 voraussetzt. Dasselbe JAR wurde in CI unter Windows, Linux x64 (Ubuntu) und
+macOS arm64 gestartet und geprüft; die Portfolio-Demo ist auf Windows ausgerichtet. Der
+Installer aktualisiert 3.1.0 und 3.0.0 direkt (siehe [Betrieb und Upgrade](dokumentation/projekt/Betrieb.md)).
 
 **Selbst bauen mit JDK 25:** `./mvnw.cmd verify` unter Windows ausführen. Das gebaute JAR
 starten:
@@ -99,7 +98,7 @@ Die Daten liegen unter `<Benutzerverzeichnis>/Faktura/daten`. Ein anderes Verzei
 lässt sich beim Start angeben:
 
 ```bash
-java -jar faktura-3.1.0.jar --faktura.daten-verzeichnis=/pfad/zu/daten
+java -jar faktura-3.2.0.jar --faktura.daten-verzeichnis=/pfad/zu/daten
 ```
 
 Vor der ersten Rechnung unter **Einstellungen** das Firmenprofil hinterlegen — Name,
@@ -126,7 +125,7 @@ Unter Windows ohne Git Bash `mvnw.cmd` statt `./mvnw` verwenden. Der Release-Wor
 verlangt erfolgreiche Plattform-, MSI-, Leistungs- und Sicherheitsprüfungen; veröffentlicht
 wird erst durch einen Versions-Tag.
 
-[Upgrade, historische XML-Einschränkungen, CSV-Format und Wiederherstellung](dokumentation/projekt/Betrieb-3.1.md).
+[Upgrade, historische XML-Einschränkungen, CSV-Format und Wiederherstellung](dokumentation/projekt/Betrieb.md).
 
 ## Technik
 
@@ -160,9 +159,10 @@ Tests: [`src/test/java/de/lucasstrubel/faktura/`](src/test/java/de/lucasstrubel/
 
 ## Qualität
 
-- **Version 3.1.0:** Regressionen für historische Beträge, Einheiten, Preise, Daten, XML,
-  CSV und Sicherungen; Startzeit- und Installer-Upgrade-Nachweise. Ergebnisse im
-  [Testbericht](dokumentation/tests/Modultestbericht.md); v1.0 bleibt historisch dokumentiert.
+- **Versionen 3.1.0 und 3.2.0:** Regressionen für historische Beträge, Einheiten, Preise,
+  Daten, XML, CSV und Sicherungen; Startzeit-, Installer-Upgrade- und Netzwerk-Nachweise.
+  Ergebnisse im [Testbericht](dokumentation/tests/Modultestbericht.md); v1.0 bleibt
+  historisch dokumentiert.
 - **Abdeckungsschwelle im Build:** 85 % Anweisungen, 70 % Zweige im nicht-grafischen Code
 - **SpotBugs:** Build-Schranke mit begründeten, klassen-/methodenspezifischen Ausnahmen
 - **Performance:** separater SQLite-Messlauf mit 5.000 Kunden, 5.000 Produkten und
@@ -185,40 +185,38 @@ Die vollständige Software-Engineering-Dokumentation liegt unter
 | [Pflichtenheft](dokumentation/anforderungen/Pflichtenheft.md) | Systemanforderungen, Teile A–D, mit Ergänzungen bis 3.1.0-rc.1 | [PDF](dokumentation/pdf/Pflichtenheft.pdf) |
 | [Anforderungsabgleich](dokumentation/anforderungen/Anforderungsabgleich.md) | Traceability-Matrix Anforderung ↔ Code ↔ Test | [PDF](dokumentation/pdf/Anforderungsabgleich.pdf) |
 | [Modultestplan](dokumentation/tests/Modultestplan.md) | Testfälle der Version 1.0 und aller Ergänzungen | [PDF](dokumentation/pdf/Modultestplan.pdf) |
-| [Modultestbericht](dokumentation/tests/Modultestbericht.md) | Historische Tests und Nachweise bis 3.1.0, Prüfung des Wechsels auf Java 25 | [PDF](dokumentation/pdf/Modultestbericht.pdf) |
-| [Projektübersicht](dokumentation/projekt/Projektuebersicht.md) | Ziele, Verlauf, Roadmap, offene Punkte | [PDF](dokumentation/pdf/Projektuebersicht.pdf) |
+| [Modultestbericht](dokumentation/tests/Modultestbericht.md) | Tests und Nachweise von der Abnahme 1.0 bis zum Abschluss mit 3.2.0 | [PDF](dokumentation/pdf/Modultestbericht.pdf) |
+| [Projektübersicht](dokumentation/projekt/Projektuebersicht.md) | Ziele, Projektverlauf, Abschluss und Grenzen | [PDF](dokumentation/pdf/Projektuebersicht.pdf) |
 | [Fallstudie](dokumentation/projekt/Fallstudie.md) | Entscheidungen und Erkenntnisse der Weiterentwicklung | [PDF](dokumentation/pdf/Fallstudie.pdf) |
-| [Roadmap 4.0](dokumentation/projekt/Roadmap-4.0.md) | Skizze: Desktop und Web (SaaS) aus einer Codebasis | [PDF](dokumentation/pdf/Roadmap-4.0.pdf) |
-| [Abschlusspräsentation](dokumentation/projekt/Praesentation.md) | Foliensatz der Abnahme im Modul SE1 (historischer Stand 1.0) | [PDF](dokumentation/pdf/Praesentation.pdf) |
+| [Betrieb und Upgrade](dokumentation/projekt/Betrieb.md) | Installation, Upgrade, historische Belege, Export, Sicherung und Wiederherstellung | [PDF](dokumentation/pdf/Betrieb.pdf) |
+| [Portfolio-Abschluss](dokumentation/projekt/Portfolio-Abschluss.md) | Nachweise und Grenzen, reproduzierbare Windows-Demo, Drehbuch | [PDF](dokumentation/pdf/Portfolio-Abschluss.pdf) |
+| [Abschlusspräsentation](dokumentation/projekt/Praesentation.md) | Foliensatz der Abnahme im Modul SE1 (Stand 1.0) mit Folien zu 3.1.0 und 3.2.0 | [PDF](dokumentation/pdf/Praesentation.pdf) |
 
 Die UML-Diagramme (PlantUML-Quellen und PNG) liegen unter
 [`dokumentation/diagramme/`](dokumentation/diagramme/). Die PDFs erzeugt
 `tools/dokumentation-bauen.ps1` mit pandoc und XeLaTeX (Präsentation mit Marp).
 
-## Roadmap
+## Projektverlauf
 
-Erledigt:
+Umgesetzt nach der Abnahme der Version 1.0:
 
-- [x] **Qualitäts-Baseline** — Validierung, Logging, CI mit Abdeckung und statischer Analyse
-- [x] **Spring Boot** — IoC-Container statt manueller Verdrahtung, Ereignisse für die Oberfläche
-- [x] **SQLite** — Spring JDBC und Flyway hinter den bestehenden Repository-Schnittstellen
-- [x] **JavaFX** — vollständiger Neubau der Oberfläche mit Seitennavigation, Übersicht, Dunkelmodus
-- [x] **E-Rechnung** — EN 16931 (ZUGFeRD-CII), Firmenprofil, Datensicherung
-- [x] **Auslieferungsautomation** — Installer- und JAR-Workflows implementiert; aktuelle RC-Ausführung noch offen
-- [x] **Fachliche Schutzregeln** — transaktionale Nummernvergabe, Stornorechnung, Zahlungseingang,
-      Steuer je Steuersatz, Aussteller-Snapshot
+- **Qualitäts-Baseline** — Validierung, Logging, CI mit Abdeckung und statischer Analyse
+- **Spring Boot** — IoC-Container statt manueller Verdrahtung, Ereignisse für die Oberfläche
+- **SQLite** — Spring JDBC und Flyway hinter den bestehenden Repository-Schnittstellen
+- **JavaFX** — vollständiger Neubau der Oberfläche mit Seitennavigation, Übersicht, Dunkelmodus
+- **E-Rechnung** — EN 16931 (ZUGFeRD-CII), Firmenprofil, Datensicherung
+- **Fachliche Schutzregeln** — transaktionale Nummernvergabe, Stornorechnung, Zahlungseingang,
+  Steuer je Steuersatz, Aussteller-Snapshot
+- **Auslieferung** — Windows-Installer und plattformübergreifendes JAR; jedes Release prüft
+  Plattformen, Installer, Upgrade mit Daten, Leistung und Sicherheit
+- **Abschluss mit 3.2.0** — Java 25, Netzwerk-Monitoring für die lokale Datenhaltung
 
-Geplant (Skizze, siehe [Roadmap 4.0](dokumentation/projekt/Roadmap-4.0.md)):
+Grenzen des abgeschlossenen Projekts (nicht umgesetzt):
 
-- [ ] **Zwei Betriebsarten** — neben der Desktop-Anwendung eine Web-Variante mit Anmeldung
-      und getrennten Mandanten, auf demselben fachlichen Kern
-
-Bewusst zurückgestellt bzw. spätere Erweiterungen:
-
-- [ ] Usability-Test mit fünf Personen (derzeit nicht realisierbar; Q-05/Q-09 nicht empirisch nachgewiesen)
-- [ ] Steuerbefreiungen und Kleinunternehmerregelung (§ 19 UStG) mit Pflichthinweis
-- [ ] Mahnwesen
-- [ ] Installationspakete für Linux und macOS
+- Usability-Test mit fünf Personen (Q-05/Q-09 nicht empirisch nachgewiesen)
+- Steuerbefreiungen und Kleinunternehmerregelung (§ 19 UStG) mit Pflichthinweis
+- Mahnwesen
+- Installationspakete für Linux und macOS (dort läuft das plattformübergreifende JAR)
 
 ## Mit KI-Unterstützung entwickelt
 

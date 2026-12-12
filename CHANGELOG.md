@@ -4,7 +4,9 @@ Alle nennenswerten Änderungen an Faktura. Das Format folgt
 [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die Versionierung
 [Semantic Versioning](https://semver.org/lang/de/).
 
-## [3.2.0] — unveröffentlicht
+## [3.2.0] — 2026-12-12
+
+Abschlussversion: Mit 3.2.0 ist das Projekt abgeschlossen.
 
 - **Java 25 (LTS) statt Java 21:** Kompilierziel, CI und die im Windows-Installer gebündelte
   Laufzeit stehen auf Java 25, JavaFX auf der LTS-Linie 25. Für Installer-Nutzer ändert sich
@@ -13,6 +15,15 @@ Alle nennenswerten Änderungen an Faktura. Das Format folgt
   geben den Zugriff ausdrücklich frei, damit Java 25 beim Start nicht warnt (JEP 472).
 - Build: Maven-Wrapper auf Maven 3.9.16 (Maven 3.9.9 warnte selbst unter Java 25),
   maven-surefire-plugin 3.6.1, maven-jar-plugin 3.5.1 ausdrücklich festgelegt.
+- **Sicherheit:** sqlite-jdbc 3.55.0.0 (SQLite 3.55.0) behebt die SQLite-Schwachstellen vor
+  3.54.0, vier davon mit CVSS 7,8, die der OWASP-Scan gemeldet hatte.
+- **Netzwerk-Monitoring (Q-06):** neues Prüfskript `tools/netzwerk-pruefen.ps1` (Testfall
+  NET-01). Es zeichnet einen Nutzungslauf und einen Start der Oberfläche mit JFR-Socket-Ereignissen
+  und Verbindungsabfragen des Betriebssystems auf. Beide Läufe zeigten keine Netzwerkaktivität,
+  die Gegenprobe schlug an.
+- Dokumentation abgeschlossen: Die Skizze für Version 4.0 ist entfernt, und Zukunftsformulierungen
+  sind durch die endgültigen Grenzen des Projekts ersetzt. `Betrieb-3.1.md` heißt jetzt
+  `Betrieb.md` (Stand 3.2.0). Betrieb und Portfolio-Abschluss liegen zusätzlich als PDF vor.
 
 ## [3.1.0] — 2026-10-18
 
