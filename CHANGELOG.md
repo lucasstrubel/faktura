@@ -11,7 +11,8 @@ Alle nennenswerten Änderungen an Faktura. Das Format folgt
   nichts; **wer das plattformübergreifende JAR direkt startet, braucht ab 3.2.0 Java 25.**
 - JavaFX und sqlite-jdbc laden native Bibliotheken; JAR-Manifest, Installer und Testlauf
   geben den Zugriff ausdrücklich frei, damit Java 25 beim Start nicht warnt (JEP 472).
-- Build: maven-surefire-plugin 3.6.1, maven-jar-plugin 3.5.1 ausdrücklich festgelegt.
+- Build: Maven-Wrapper auf Maven 3.9.16 (Maven 3.9.9 warnte selbst unter Java 25),
+  maven-surefire-plugin 3.6.1, maven-jar-plugin 3.5.1 ausdrücklich festgelegt.
 
 ## [3.1.0] — 2026-10-18
 

@@ -6,8 +6,8 @@ rem uebergebenen Argumenten auf. Es ist keine lokale Maven-Installation noetig.
 rem ---------------------------------------------------------------------------
 setlocal
 
-set "MAVEN_VERSION=3.9.9"
-set "MAVEN_SHA512=8beac8d11ef208f1e2a8df0682b9448a9a363d2ad13ca74af43705549e72e74c9378823bf689287801cbbfc2f6ea9596201d19ccacfdfb682ee8a2ff4c4418ba"
+set "MAVEN_VERSION=3.9.16"
+set "MAVEN_SHA512=ed41650d42485cfc243fad22158caf9cbb5dc408ce7a09ddb94dd42a019de929ca43065bfa450612cf12bf78b5cafa3884b96c090de326ff590448c933454af3"
 set "WRAPPER_DIR=%USERPROFILE%\.m2\wrapper\dists"
 set "MAVEN_HOME=%WRAPPER_DIR%\apache-maven-%MAVEN_VERSION%"
 
