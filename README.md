@@ -185,7 +185,7 @@ Die vollständige Software-Engineering-Dokumentation liegt unter
 | [Pflichtenheft](dokumentation/anforderungen/Pflichtenheft.md) | Systemanforderungen, Teile A–D, mit Ergänzungen bis 3.1.0-rc.1 | [PDF](dokumentation/pdf/Pflichtenheft.pdf) |
 | [Anforderungsabgleich](dokumentation/anforderungen/Anforderungsabgleich.md) | Traceability-Matrix Anforderung ↔ Code ↔ Test | [PDF](dokumentation/pdf/Anforderungsabgleich.pdf) |
 | [Modultestplan](dokumentation/tests/Modultestplan.md) | Testfälle der Version 1.0 und aller Ergänzungen | [PDF](dokumentation/pdf/Modultestplan.pdf) |
-| [Modultestbericht](dokumentation/tests/Modultestbericht.md) | Historische Tests und Nachweise bis 3.1.0 | [PDF](dokumentation/pdf/Modultestbericht.pdf) |
+| [Modultestbericht](dokumentation/tests/Modultestbericht.md) | Historische Tests und Nachweise bis 3.1.0, Prüfung des Wechsels auf Java 25 | [PDF](dokumentation/pdf/Modultestbericht.pdf) |
 | [Projektübersicht](dokumentation/projekt/Projektuebersicht.md) | Ziele, Verlauf, Roadmap, offene Punkte | [PDF](dokumentation/pdf/Projektuebersicht.pdf) |
 | [Fallstudie](dokumentation/projekt/Fallstudie.md) | Entscheidungen und Erkenntnisse der Weiterentwicklung | [PDF](dokumentation/pdf/Fallstudie.pdf) |
 | [Roadmap 4.0](dokumentation/projekt/Roadmap-4.0.md) | Skizze: Desktop und Web (SaaS) aus einer Codebasis | [PDF](dokumentation/pdf/Roadmap-4.0.pdf) |

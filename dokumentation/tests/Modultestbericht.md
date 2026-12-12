@@ -2,8 +2,8 @@
 title: "Modultestbericht"
 subtitle: "Faktura — Desktop-Fakturierungsanwendung"
 author: "Lucas Strubel"
-date: "18.10.2026"
-version: "1.4"
+date: "12.12.2026"
+version: "1.5"
 lang: de-DE
 ---
 
@@ -20,7 +20,9 @@ Freigabe durch den Modulverantwortlichen verbindlicher Nachweis des durchgeführ
 **Aktueller Freigabestand (18.10.2026):** Version 3.1.0. Die Startzeit Q-04 ist mit der
 gebündelten Laufzeit nachgewiesen, das Upgrade des Installers mit Daten geprüft (Kapitel 9).
 Die historische Abnahme bleibt unten erhalten. Kapitel 8 trennt Regressionen von den damals
-offenen Leistungs-, Plattform-, Installations- und Sicherheitsnachweisen.
+offenen Leistungs-, Plattform-, Installations- und Sicherheitsnachweisen. Kapitel 10
+dokumentiert die lokale Prüfung des Wechsels auf Java 25 für die noch nicht freigegebene
+Version 3.2.0.
 
 ## Dokumentenhistorie
 
@@ -31,6 +33,7 @@ offenen Leistungs-, Plattform-, Installations- und Sicherheitsnachweisen.
 | 1.2 | 10.10.2026 | Lucas Strubel | Review-Remediation 3.1.0-rc.1; historische Nachweise und offene Freigabeschranken getrennt |
 | 1.3 | 18.10.2026 | Lucas Strubel | Kapitel 9: Startzeit Q-04 mit gebündelter Laufzeit nachgewiesen; Messmethode, Maßnahmen und verworfene Ansätze |
 | 1.4 | 18.10.2026 | Lucas Strubel | 9.8: Installer-Upgrade mit Daten (MSI-UPG-01); Freigabestand 3.1.0 |
+| 1.5 | 12.12.2026 | Lucas Strubel | Kapitel 10: Wechsel auf Java 25 (3.2.0); Regressionen, Startzeit im A/B-Vergleich, AOT-Cache untersucht |
 
 
 ## 1. Einleitung
@@ -639,3 +642,67 @@ Läufe vom 18.10.2026 (`release.yml`, Zweig `release/3.1.0`, ohne Veröffentlich
 Für Nutzer der Vorabversion gilt deshalb der dokumentierte Weg über die Deinstallation
 (CHANGELOG, README, Betrieb 3.1). Künftige Vorabversionen behandelt die Roadmap 4.0
 (Phase 13).
+
+## 10. Wechsel auf Java 25 für 3.2.0 (12.12.2026)
+
+### 10.1 Gegenstand und Umgebung
+
+Geprüft wird der Wechsel von Java 21 auf Java 25 (LTS): Kompilierziel 25, JavaFX 25.0.5.1,
+im Paket gebündelte Laufzeit Temurin 25.0.5.1+2, Maven 3.9.16. Native Zugriffe von JavaFX
+und sqlite-jdbc sind über `Enable-Native-Access` im JAR-Manifest, `--java-options` im Paket
+und die Surefire-`argLine` freigegeben (JEP 472). Rechner wie in 8.1, am Netzteil.
+Fachlogik und Schema sind unverändert (Schemastand V6).
+
+### 10.2 Regressionen
+
+| Prüfung | Ergebnis |
+|---|---|
+| `mvnw.cmd verify` mit JDK 25 | 232 Ausführungen, 0 Fehlschläge, 5 übersprungen (GUI- und Produktionsleistungstests nur auf Schalter); Abdeckungsschwellen erfüllt, SpotBugs ohne Befund |
+| `GuiRegressionTest` mit `-Dfaktura.gui.tests=true` | 4 von 4 bestanden |
+| `ProduktionsPerformanceTest` mit `-Dfaktura.performance=true` | bestanden: Kundensuche 38 ms, Produktsuche 21 ms, Belegliste 69 ms, Übersicht 51 ms, PDF mit 50 Positionen 288 ms, Gesamtexport 285 ms (Grenzen unverändert) |
+| Fat-JAR im Smoke-Modus (`java -jar`) | Bereitschaftsmarker erreicht, Exitcode 0; keine Warnungen zu Native-Zugriff oder `sun.misc.Unsafe` |
+| Anwendungsordner aus `tools/windows-paket-bauen.ps1` (app-image) | `--enable-native-access` in der Starterkonfiguration; Bereitschaftsmarker erreicht, stderr nur mit dem bekannten JavaFX-Hinweis zum Klassenpfad |
+
+### 10.3 Startzeit Q-04 im A/B-Vergleich
+
+Methode wie in Kapitel 9: Referenzbestand aus 8.3, `tools/paket-pruefen.ps1 -Starter` mit
+jeweils frischem Datenverzeichnis. A ist der administrativ entpackte Installer 3.1.0
+(Temurin 21.0.12.1), B der Anwendungsordner 3.2.0 (Temurin 25.0.5.1). Je Paket ein nicht
+gewerteter Aufwärmstart, danach drei abwechselnde Serien zu je drei Starts:
+
+| Paket | Starts | Minimum | Median | Maximum |
+|---|---:|---:|---:|---:|
+| A: 3.1.0, Java 21 | 9 | 2.936 ms | 3.052 ms | 3.165 ms |
+| B: 3.2.0, Java 25 | 9 | 2.724 ms | 2.794 ms | 2.922 ms |
+
+Java 25 startet rund 0,26 s schneller; Q-04 (≤ 5.000 ms) bleibt eingehalten. Die absoluten
+Werte liegen unter denen aus 9.5, weil der Rechnerzustand zwischen Messtagen streut;
+aussagekräftig ist der Vergleich innerhalb derselben Serie.
+
+### 10.4 AOT-Cache (JEP 483/514/515) untersucht
+
+Ein Trainingsstart mit `-XX:AOTCacheOutput` erzeugt den Cache; die Starterkonfiguration
+nutzt ihn danach über `-XX:AOTCache=$APPDIR\faktura.aot`. Der zweite Schritt der
+Cache-Erzeugung startet einen Kindprozess `java.exe`, den jpackage aus der gebündelten
+Laufzeit entfernt; für die Messung wurde `java.exe` aus demselben Temurin-Build in eine
+Kopie des Anwendungsordners gelegt.
+
+| Paket | Starts | Minimum | Median | Maximum |
+|---|---:|---:|---:|---:|
+| B: ohne AOT-Cache | 9 | 2.691 ms | 2.748 ms | 2.806 ms |
+| C: mit AOT-Cache (62,6 MB) | 9 | 1.508 ms | 1.536 ms | 1.576 ms |
+| C nach Verschieben in einen anderen Pfad (mit Leerzeichen) | 3 | 1.532 ms | 1.539 ms | 1.572 ms |
+
+Anders als das CDS-Archiv unter Java 21 (9.4) bleibt der Cache nach dem Verschieben
+wirksam. Der Ansatz ist damit für den Installer tragfähig, aber noch nicht umgesetzt: Dafür
+müssen `tools/windows-paket-bauen.ps1` einen Trainingsstart mit Bildschirm ausführen und
+das MSI aus dem trainierten Anwendungsordner bauen; offen sind außerdem der erste Start auf
+einem leeren Bestand (Flyway-Klassen) und das Verhalten nach einem Laufzeit-Update.
+
+### 10.5 Offene Punkte
+
+- Installation, Start und Deinstallation des MSI (`tools/msi-pruefen.ps1`) sowie das Upgrade
+  von 3.1.0 (MSI-UPG-01) laufen ausschließlich auf einem disponiblen Windows-Runner und
+  stehen für 3.2.0 noch aus (`portfolio.yml` bzw. Release-Lauf).
+- Der JAR-Start unter Linux x64 und macOS arm64 mit Java 25 ist in `pruefungen.yml`
+  eingerichtet, aber noch nicht gelaufen.
