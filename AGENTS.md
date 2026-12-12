@@ -1,9 +1,8 @@
 # AGENTS.md
 
-Gemeinsame Arbeitsregeln für alle, die in diesem Repository arbeiten — Menschen und
-Coding-Agenten (Claude Code, Codex). Claude Code liest sie über `CLAUDE.md`, das diese
-Datei einbindet; Codex liest sie direkt. Änderungen an den Regeln gehören hierher, nicht
-in `CLAUDE.md`.
+Arbeitsregeln für alle, die in diesem Repository arbeiten — Menschen und Coding-Agenten.
+Claude Code liest sie über `CLAUDE.md`, das diese Datei einbindet. Änderungen an den Regeln
+gehören hierher, nicht in `CLAUDE.md`.
 
 ## Projekt
 
@@ -96,31 +95,26 @@ Geänderte Dokumentationsquellen: zugehörige PDFs mit `tools/dokumentation-baue
 und nur die tatsächlich geänderten PDFs einchecken. Datenbanken, Logs und echte Kundendaten
 nie einchecken; Entwicklungsdaten über `--faktura.daten-verzeichnis=<pfad>` isolieren.
 
-## Zusammenarbeit von Claude Code und Codex
+## Arbeit mit Claude Code
 
-Zwei Coding-Agenten arbeiten im Auftrag von Lucas Strubel an diesem Repository: Claude Code
-und Codex. Beide halten sich an dieses Dokument.
+Claude Code arbeitet im Auftrag von Lucas Strubel im Haupt-Checkout an diesem Repository und
+hält sich an dieses Dokument. Von Oktober bis Dezember 2026 war Codex (OpenAI) als zweiter
+Agent beteiligt; seit dem 12.12.2026 arbeitet Claude Code wieder allein.
 
-- **Eine Arbeitskopie, ein Schreiber.** Claude Code arbeitet im Haupt-Checkout. Codex arbeitet
-  in einem eigenen Git-Worktree auf einem Zweig `codex/<thema>`. Kein Agent ändert Dateien in
-  der Arbeitskopie des anderen oder setzt dessen Zweig zurück. Die Codex-Sandbox darf nicht in
-  das gemeinsame `.git`-Verzeichnis schreiben: Claude Code legt den Zweig im Codex-Worktree an
-  und committet dort nach dem Review; Codex ändert nur Dateien und committet nicht.
 - **Nie direkt auf `main`.** Jede Änderung: Zweig → Pull Request → grüne CI → Merge.
   Pushes, Merges, Tags und Releases, Secrets und Repository-Einstellungen nur mit
   ausdrücklicher Freigabe von Lucas. Gepusht wird ausschließlich zum GitHub-Remote
   `github`; weitere lokale Remote-Regeln stehen in nicht versionierten Dateien und gelten
   genauso.
-- **Gegenseitige Prüfung.** Jede Änderung prüft vor dem Merge der jeweils andere Agent:
-  Claude Code prüft Codex-Zweige, Codex prüft Claude-Zweige (`codex review --base main`)
-  und kommentiert Pull Requests auf GitHub. Befunde werden vor dem Umsetzen am Code
-  nachgeprüft; verworfene Befunde stehen mit Begründung im Pull Request.
-- **Übergabe.** Ein Auftrag an den anderen Agenten nennt Ziel, betroffene Dateien,
-  Akzeptanzkriterien und erwartete Tests (mit Test-ID). Der Ergebnisbericht nennt geänderte
-  Dateien, das Ergebnis von `verify` und offene Punkte. Was nicht ausgeführt werden konnte
-  (z. B. GUI-Tests ohne Bildschirm, Netzwerkzugriff in der Sandbox), wird als offen
-  gemeldet, nie als bestanden.
-- **Gleiche Qualitätsgrenze.** Für beide gilt `verify` grün vor dem Pull Request, neue Tests
-  mit ID im `@DisplayName` und im Modultestplan, Doku und PDFs nachgezogen.
+- **Review vor dem Pull Request.** Jede Änderung wird vor dem Pull Request als Ganzes gegen
+  `main` geprüft (in Claude Code mit `/code-review`), nicht nur Datei für Datei beim
+  Schreiben. Befunde werden vor dem Umsetzen am Code nachgeprüft; verworfene Befunde stehen
+  mit Begründung im Pull Request. Gemergt wird erst nach Durchsicht durch Lucas.
+- **Ergebnisbericht.** Der Bericht an Lucas nennt geänderte Dateien, das Ergebnis von
+  `verify` und offene Punkte. Was nicht ausgeführt werden konnte (z. B. GUI-Tests ohne
+  Bildschirm, MSI-Prüfungen, die nur auf einem CI-Runner laufen), wird als offen gemeldet,
+  nie als bestanden.
+- **Qualitätsgrenze.** `verify` grün vor dem Pull Request, neue Tests mit ID im
+  `@DisplayName` und im Modultestplan, Doku und PDFs nachgezogen.
 - **Unklare Aufträge** nicht mit Annahmen füllen: offene Fragen im Ergebnisbericht stellen
   statt sie stillschweigend zu entscheiden.

@@ -1,16 +1,13 @@
 # CLAUDE.md
 
-Leitfaden für Claude Code. Die gemeinsamen Projektregeln für alle Agenten — Projekt, Build,
-Architektur, fachliche Invarianten, Codestil, Pull Requests und die Zusammenarbeit mit
-Codex — stehen in `AGENTS.md`:
+Leitfaden für Claude Code. Die Projektregeln — Projekt, Build, Architektur, fachliche
+Invarianten, Codestil, Pull Requests und die Arbeitsweise — stehen in `AGENTS.md`:
 
 @AGENTS.md
 
 ## Nur für Claude Code
 
-- **Codex als zweiter Agent:** CLI `codex` (npm-Paket `@openai/codex`, angemeldet mit
-  ChatGPT). Review eines Zweigs mit `/codex-review`, Aufträge an Codex mit `/codex-aufgabe`
-  (lokale Befehle unter `.claude/commands/`). Codex-Ergebnisse sind Vorschläge: am Code
-  nachprüfen und `verify` selbst ausführen, bevor sie übernommen werden.
+- **Review:** vor jedem Pull Request `/code-review` auf den Zweig gegen `main`; jeden Befund
+  am Code nachprüfen, bevor er umgesetzt oder verworfen wird.
 - **Fenster auf Lucas' Desktop:** GUI-Tests (`-Dfaktura.gui.tests=true`) und App-Starts
   vorher ankündigen.
