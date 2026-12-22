@@ -2,8 +2,8 @@
 title: "Projektübersicht"
 subtitle: "Faktura — Desktop-Fakturierungsanwendung"
 author: "Lucas Strubel"
-date: "12.12.2026"
-version: "3.4"
+date: "22.12.2026"
+version: "3.5"
 lang: de-DE
 numbersections: true
 ---
@@ -19,6 +19,7 @@ numbersections: true
 | 3.2 | 18.10.2026 | Skizze der Version 4.0 (Desktop und Web/SaaS) in die Roadmap aufgenommen |
 | 3.3 | 18.10.2026 | Abschluss der Version 3.1.0 |
 | 3.4 | 12.12.2026 | Projektabschluss mit Version 3.2.0; Skizze der Version 4.0 entfernt, da nicht weiterverfolgt |
+| 3.5 | 22.12.2026 | Grenzen um E-Mail-Anhang (IF-03) und ganzzahlige Mengen ergänzt; Ablauf von Abnahme und Präsentation sowie KI als Partner dargestellt |
 
 # Projektübersicht
 
@@ -45,8 +46,11 @@ Pflichtenheft über Implementierung und Modultest bis zur Abschlusspräsentation
 Das Projektteam bestand aus 12 Studierenden in vier Gruppen zu je drei Personen; jede
 Gruppe verantwortete eine der Komponenten A–D (Dokumentenzyklus, Produkte, Kunden,
 Programmoberfläche). Lucas Strubel verwaltete das gemeinsame Repository und verfasste
-sämtliche Projektdokumente — Lastenheft, die Pflichtenheft-Teile A–D, Modultestplan und
-Modultestbericht.
+die Projektdokumente — Lastenheft, die Pflichtenheft-Teile A–D, Modultestplan und
+Modultestbericht —, mit KI als Partner für Entwürfe (siehe Fallstudie).
+
+Das Team reichte alle Unterlagen beim Modulverantwortlichen ein; sie wurden angenommen. Die
+Abschlusspräsentation im Juli 2026 war der letzte Teil des Projekts.
 
 Nach dem Hochschulprojekt hat Lucas Strubel Faktura als Einzelprojekt weiterentwickelt,
 mit dem Ziel, die Anwendung auf Produktqualität zu heben (siehe Projektverlauf). Das
@@ -111,7 +115,8 @@ relevant:
 
 Jede Entwicklungsphase korrespondiert mit ihrer jeweiligen Testphase im Rahmen des
 V-Modells. Ergebnis: alle Muss-Anforderungen implementiert, 71/71 Modultestfälle
-bestanden (siehe *Modultestbericht.md*), Anwendung abgenommen und präsentiert.
+bestanden (siehe *Modultestbericht.md*), Unterlagen abgenommen, Anwendung anschließend
+präsentiert. Die Usability-Kriterien wurden dabei nicht mit Testpersonen geprüft.
 
 # Projektverlauf der Weiterentwicklung
 
@@ -201,6 +206,8 @@ Nicht umgesetzt und nicht Teil des abgeschlossenen Projekts:
 - Usability-Test mit fünf Personen (Q-05/Q-09, AC-11): nicht durchgeführt; der empirische Nachweis fehlt
 - Steuerbefreiungen und Kleinunternehmerregelung (§ 19 UStG) mit Pflichthinweis
 - Mahnwesen
+- Mengen mit Nachkommastellen (Positionen nehmen nur ganze Zahlen an)
+- Automatischer PDF-Anhang beim E-Mail-Versand (IF-03): Das Mailprogramm öffnet sich mit Betreff und Dateipfad
 - Installationspakete für Linux und macOS (dort läuft das plattformübergreifende JAR)
 
 # Risikomanagement

@@ -2,7 +2,7 @@
 title: "Betrieb und Upgrade"
 subtitle: "Faktura — Desktop-Fakturierungsanwendung"
 author: "Lucas Strubel"
-date: "12.12.2026"
+date: "22.12.2026"
 version: "3.2.0"
 lang: de-DE
 ---
@@ -20,7 +20,7 @@ entstanden mit 3.1.0-rc.1.
   bringt die Java-25-Laufzeit mit. Das Schema steht bereits auf V6, eine Migration entfällt.
 - **Von 3.0.0:** Ebenso direkt. Beim ersten Start sichert Faktura den Bestand
   (`daten/sicherungen/vor-upgrade-<UUID>.zip`), prüft die Migration an einer Kopie und hebt
-  das Schema dann auf V6 (siehe unten).
+  das Schema dann auf V6 (siehe unten). Geprüft am 22.12.2026 (Modultestbericht 11.3).
 - **Von 3.1.0-rc.1:** Diese Vorabversion trägt im Installer die Version 3.1.0. Wer sie noch
   installiert hat, deinstalliert sie zuerst unter „Einstellungen › Apps“; die Daten liegen im
   Benutzerordner (`Faktura/daten`) und bleiben dabei erhalten.

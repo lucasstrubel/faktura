@@ -2,14 +2,14 @@
 title: "Portfolio-Abschluss und Vorführung"
 subtitle: "Faktura — Desktop-Fakturierungsanwendung"
 author: "Lucas Strubel"
-date: "12.12.2026"
+date: "22.12.2026"
 version: "3.2.0"
 lang: de-DE
 ---
 
 # Portfolio-Abschluss und Vorführung
 
-Stand: 12.12.2026. Ziel ist ein nachvollziehbares studentisches Softwareprojekt mit
+Stand: 22.12.2026. Ziel ist ein nachvollziehbares studentisches Softwareprojekt mit
 reproduzierbarer Windows-Demo. Grundlage ist die Version 3.2.0, mit der das Projekt
 abgeschlossen ist. Bestehende Anforderungen und historische Ergebnisse werden nicht
 nachträglich als bestanden umgedeutet.
@@ -24,11 +24,11 @@ nachträglich als bestanden umgedeutet.
 | Abhängigkeitsscan | Bestanden | Mit NVD-Schlüssel, Abbruch ab CVSS 7; für 3.2.0 nach Aktualisierung auf sqlite-jdbc 3.55.0.0 (Testbericht 11.1 und 11.3) |
 | MSI-Installation / Deinstallation | Bestanden | Release-Workflow: MSI gebaut, auf disponiblem Windows-Runner installiert, gestartet (Readiness-Marker) und deinstalliert (Testbericht 11.3) |
 | Startzeit höchstens 5 Sekunden | Bestanden | Windows-Paket mit gebündelter Laufzeit und Referenzbestand: 3.1.0 mit Java 21 im Median 3.052 ms, 3.2.0 mit Java 25 im Median 2.794 ms (Testbericht 9.5 und 10.3); CI weiterhin Regressionswächter (8 s) |
-| Installer-Upgrade mit Daten | Bestanden | 3.0.0 → 3.1.0 und 3.1.0 → 3.2.0 direkt; MSI-UPG-01 im Release-Workflow (Testbericht 9.8 und 11.3) |
+| Installer-Upgrade mit Daten | Bestanden | 3.0.0 → 3.1.0, 3.1.0 → 3.2.0 und 3.0.0 → 3.2.0 direkt; MSI-UPG-01 im Release-Workflow (Testbericht 9.8 und 11.3) |
 | Linux-/macOS-JAR | Bestanden | Dasselbe JAR startet in CI unter Windows, Ubuntu und macOS (arm64) und besteht dort die XML- und Migrationsprüfung (Testbericht 11.3) |
 | Lokale Datenhaltung (Q-06) | Bestanden | Netzwerk-Monitoring NET-01: keine Socket-Übertragung und keine Verbindung im Nutzungslauf (Testbericht 11.2) |
 | Usability mit mindestens fünf Personen | Nicht durchgeführt | Q-05/Q-09 bleiben ohne empirischen Nachweis; keine erfundenen Ergebnisse |
-| Steuerbefreiungen/Kleinunternehmer, Mahnwesen, native Linux-/macOS-Pakete | Nicht umgesetzt | Nicht Teil des abgeschlossenen Projekts |
+| Steuerbefreiungen/Kleinunternehmer, Mahnwesen, Mengen mit Nachkommastellen, automatischer E-Mail-Anhang, native Linux-/macOS-Pakete | Nicht umgesetzt | Nicht Teil des abgeschlossenen Projekts |
 | Rechtliche Gesamtbewertung | Außerhalb des Projekts | Keine pauschale Compliance- oder Produktivfreigabe |
 
 Die vorgesehenen Sicherheits-, Windows-Installations-, Upgrade-, Plattform- und
@@ -105,8 +105,9 @@ Upgrade-Prüfung laufen zusätzlich im Release-Workflow, zuletzt für 3.2.0.
 
 ## Eigenleistung und KI-Unterstützung
 
-Die Herkunft aus dem Teamprojekt, die eigene Weiterentwicklung sowie die Unterstützung
-durch Claude Code und (von Oktober bis Dezember 2026) Codex werden getrennt dargestellt.
+KI war durchgehend ein Partner: im Teamprojekt bei Entwürfen der Dokumente und bei
+Code-Gerüsten, in der eigenen Weiterentwicklung mit Claude Code und (von Oktober bis
+Dezember 2026) Codex.
 Als eigene Leistung gelten nur persönlich getroffene oder nachvollzogene Entscheidungen.
 Anhand konkreten Codes lässt sich erläutern:
 

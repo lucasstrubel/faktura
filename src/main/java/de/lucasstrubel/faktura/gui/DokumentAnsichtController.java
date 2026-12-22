@@ -506,7 +506,7 @@ public class DokumentAnsichtController {
         }
     }
 
-    /** Strukturierte E-Rechnung nach EN 16931 als CII-XML (Roadmap E-Rechnungspflicht). */
+    /** Strukturierte E-Rechnung nach EN 16931 als CII-XML (A-F-30). */
     @FXML
     private void exportiereERechnung() {
         Dokument dokument = auswahl();

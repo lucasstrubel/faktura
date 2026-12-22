@@ -2,8 +2,8 @@
 title: "Modultestplan"
 subtitle: "Faktura — Desktop-Fakturierungsanwendung"
 author: "Lucas Strubel"
-date: "12.12.2026"
-version: "3.4"
+date: "22.12.2026"
+version: "3.5"
 lang: de-DE
 ---
 
@@ -28,6 +28,7 @@ Performance-Nachweise).
 | 3.2 | 18.10.2026 | Lucas Strubel | Startzeit Q-04: Abschnitte 3.17 (`StartphasenTest`) und 3.18 (`SchemastandTest`); Startmessung mit gebündelter Laufzeit |
 | 3.3 | 18.10.2026 | Lucas Strubel | MSI-UPG-01: Upgrade-Prüfung des Installers mit Daten |
 | 3.4 | 12.12.2026 | Lucas Strubel | NET-01: Netzwerk-Monitoring für Q-06 (`tools/netzwerk-pruefen.ps1`) |
+| 3.5 | 22.12.2026 | Lucas Strubel | Abschnitt 4.3: Testumfang der Version 3.2.0 (195 Testmethoden, 232 Ausführungen) |
 
 
 ## 1. Einleitung
@@ -44,9 +45,10 @@ mit JUnit 5 umgesetzte Testfälle. Quelle der Wahrheit sind die Testklassen unte
 `src/test/java/de/lucasstrubel/faktura/…`.
 
 > **Stand:** Kapitel 2 beschreibt den Testumfang der Abnahme von **Version 1.0**
-> (71 Testfälle, 06/2026) und bleibt als Beleg unverändert. Die mit den Versionen 2.0 und
-> 3.0 ergänzten Testfälle sind in Kapitel 3 aufgeführt; die Suite umfasst heute
-> 164 Testmethoden mit 201 Ausführungen.
+> (71 Testfälle, 06/2026) und bleibt als Beleg unverändert. Die ab
+> Version 2.0 ergänzten Testfälle stehen in Kapitel 3 und im Abschnitt „RC-Regressionen und
+> Freigabeläufe“; im Abschlussstand 3.2.0 umfasst die Suite 195 Testmethoden mit
+> 232 Ausführungen (Abschnitt 4.3).
 
 ### 1.2 Rahmenbedingungen
 Die folgenden Testfälle sind deterministisch (feste Ein-/Ausgaben) und mit JUnit 5
@@ -212,7 +214,7 @@ Querschnittliche Dienste, die von allen Komponenten genutzt werden. Der `Ereigni
 ## 3. Ergänzte Testfälle ab Version 2.0
 
 Kapitel 2 beschreibt den Testumfang der Abnahme von Version 1.0 und bleibt als
-Beleg unverändert. Die folgenden Testfälle kamen mit den Versionen 2.0 und 3.0 hinzu;
+Beleg unverändert. Die folgenden Testfälle kamen mit den Versionen 2.0 bis 3.1 hinzu;
 die Beschreibung entspricht dem `@DisplayName` der Testmethode. Anforderungs-IDs mit
 Präfix (z. B. `A-F-29`) verweisen auf die Weiterentwicklung im Pflichtenheft v2.1–v2.4.
 
@@ -471,6 +473,44 @@ Damit sind **71 Testfälle** über alle vier Komponenten, die gemeinsame Infrast
 Performance-Nachweise spezifiziert. Sie decken die funktionalen Kernregeln, die zentralen
 Geschäftsregeln (GR-01…GR-06) sowie die Qualitäts-/Performanceanforderungen (Q-02, Q-03,
 Q-04, Q-08, Q-09) ab.
+
+### 4.3 Stand Version 3.2.0 (Abschluss)
+
+`GuiRegressionTest` und `ProduktionsPerformanceTest` (zusammen fünf Ausführungen) laufen nur
+auf Schalter; `verify` weist sie als übersprungen aus, der Release-Workflow führt sie
+zusätzlich aus.
+
+| Testklasse | Bereich | Testmethoden | Ausführungen |
+|------------|---------|-------------:|-------------:|
+| `dokumente/DokumentCsvExportTest` | A – Dokumentenzyklus | 1 | 1 |
+| `dokumente/DokumentzyklusTest` | A – Dokumentenzyklus | 23 | 23 |
+| `dokumente/ERechnungExportTest` | A – Dokumentenzyklus | 11 | 11 |
+| `dokumente/JdbcDokumentRepositoryTest` | A – Dokumentenzyklus | 7 | 7 |
+| `dokumente/JsonDokumentRepositoryTest` | A – Dokumentenzyklus | 1 | 1 |
+| `dokumente/KennzahlenDienstTest` | A – Dokumentenzyklus | 7 | 7 |
+| `dokumente/KlassenpfadSchemaFactoryTest` | A – Dokumentenzyklus | 1 | 1 |
+| `dokumente/NummernkreisIntegritaetTest` | A – Dokumentenzyklus | 3 | 3 |
+| `dokumente/PdfBoxPdfExporterTest` | A – Dokumentenzyklus | 9 | 9 |
+| `dokumente/PdfLayoutRegressionTest` | A – Dokumentenzyklus | 2 | 2 |
+| `dokumente/RemediationTest` | A – Dokumentenzyklus | 12 | 12 |
+| `produkte/ProduktVerwaltungTest` | B – Produktverwaltung | 16 | 16 |
+| `kunden/KundenVerwaltungTest` | C – Kundenverwaltung | 20 | 20 |
+| `gui/DokumentListenControllerTest` | D – Programmoberfläche | 6 | 6 |
+| `gui/OberflaechenControllerTest` | D – Programmoberfläche | 17 | 17 |
+| `gui/TabellenFormatTest` | D – Programmoberfläche | 2 | 16 |
+| `gui/GuiRegressionTest` | D – Programmoberfläche | 4 | 4 |
+| `gemeinsam/CsvTest` | Gemeinsame Infrastruktur | 3 | 3 |
+| `gemeinsam/DatensicherungTest` | Gemeinsame Infrastruktur | 2 | 2 |
+| `gemeinsam/EreignisBusTest` | Gemeinsame Infrastruktur | 3 | 3 |
+| `gemeinsam/JsonPersistenzTest` | Gemeinsame Infrastruktur | 3 | 3 |
+| `gemeinsam/SchemastandTest` | Gemeinsame Infrastruktur | 5 | 5 |
+| `gemeinsam/ValidierungTest` | Gemeinsame Infrastruktur | 15 | 38 |
+| `firma/FirmenprofilServiceTest` | Firmenprofil | 9 | 9 |
+| `FakturaApplicationTest` | Anwendung/Querschnitt | 6 | 6 |
+| `StartphasenTest` | Anwendung/Querschnitt | 2 | 2 |
+| `PerformanceTest` | Anwendung/Querschnitt | 4 | 4 |
+| `ProduktionsPerformanceTest` | Anwendung/Querschnitt | 1 | 1 |
+| **Summe** | | **195** | **232** |
 
 ## 5. Abkürzungen
 | Abkürzung | Bedeutung |

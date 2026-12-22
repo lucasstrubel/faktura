@@ -4,7 +4,7 @@
 [![Release](https://img.shields.io/github/v/release/lucasstrubel/faktura?label=Release)](https://github.com/lucasstrubel/faktura/releases/latest)
 [![Java 25](https://img.shields.io/badge/Java-25-007396?logo=openjdk&logoColor=white)](https://adoptium.net/temurin/releases/?version=25)
 [![Lizenz: MIT](https://img.shields.io/badge/Lizenz-MIT-green.svg)](LICENSE)
-[![Mit KI-Unterstützung entwickelt](https://img.shields.io/badge/KI--Unterstützung-Claude%20%2B%20Codex-D97757)](dokumentation/projekt/Fallstudie.md)
+[![KI als Partner](https://img.shields.io/badge/KI--Partner-Claude%20%2B%20Codex-D97757)](dokumentation/projekt/Fallstudie.md)
 
 **Schlanke Desktop-Fakturierung für Freiberufler und Kleinstunternehmen — vollständig lokal,
 ohne Cloud, ohne Abo.**
@@ -18,9 +18,10 @@ Bestätigung rechtlicher Compliance.
 > **Herkunft:** Faktura ist im Rahmen des Moduls **Software Engineering 1** an der
 > **TH Mannheim** gestartet (Sommersemester 2026). 12 Studierende in vier Gruppen zu je
 > drei Personen haben den vollständigen V-Modell-Prozess durchlaufen — Lastenheft,
-> Pflichtenheft, Entwurf, Modultest, Abnahme —, jede Gruppe mit einer der vier Komponenten.
-> Ich habe dabei das Repository verwaltet und sämtliche Projektdokumente verfasst. Seit
-> Projektabschluss entwickle ich Faktura allein zu einer auslieferbaren Anwendung weiter.
+> Pflichtenheft, Entwurf, Modultest, Abnahme und Abschlusspräsentation —, jede Gruppe mit
+> einer der vier Komponenten. Ich habe dabei das Repository verwaltet und die
+> Projektdokumente verfasst, mit KI als Partner. Nach dem Modul habe ich Faktura allein zu
+> einer auslieferbaren Anwendung weiterentwickelt und mit Version 3.2.0 abgeschlossen.
 
 📄 **[Fallstudie lesen](dokumentation/projekt/Fallstudie.md)** ([PDF](dokumentation/pdf/Fallstudie.pdf))
 — das Compliance-Problem hinter der Fachlichkeit, die fünf Entscheidungen, die es tragen,
@@ -170,9 +171,9 @@ Tests: [`src/test/java/de/lucasstrubel/faktura/`](src/test/java/de/lucasstrubel/
   Suche/Listen (≤ 1 s), 50-Positionen-PDF (≤ 2 s), Gesamt-ZIP (≤ 30 s).
 - **Installer:** jedes Release installiert, startet und entfernt das MSI auf einem
   Windows-Runner und prüft das Upgrade von der letzten endgültigen Version mit Daten.
-- **Nachvollziehbarkeit:** jede Anforderung ist im
-  [Anforderungsabgleich](dokumentation/anforderungen/Anforderungsabgleich.md) auf Code und
-  Testfall abgebildet
+- **Nachvollziehbarkeit:** der
+  [Anforderungsabgleich](dokumentation/anforderungen/Anforderungsabgleich.md) bildet die
+  Anforderungen auf Code und Nachweis ab und benennt, wo ein Nachweis fehlt
 
 ## Dokumentation
 
@@ -190,7 +191,7 @@ Die vollständige Software-Engineering-Dokumentation liegt unter
 | [Fallstudie](dokumentation/projekt/Fallstudie.md) | Entscheidungen und Erkenntnisse der Weiterentwicklung | [PDF](dokumentation/pdf/Fallstudie.pdf) |
 | [Betrieb und Upgrade](dokumentation/projekt/Betrieb.md) | Installation, Upgrade, historische Belege, Export, Sicherung und Wiederherstellung | [PDF](dokumentation/pdf/Betrieb.pdf) |
 | [Portfolio-Abschluss](dokumentation/projekt/Portfolio-Abschluss.md) | Nachweise und Grenzen, reproduzierbare Windows-Demo, Drehbuch | [PDF](dokumentation/pdf/Portfolio-Abschluss.pdf) |
-| [Abschlusspräsentation](dokumentation/projekt/Praesentation.md) | Foliensatz der Abnahme im Modul SE1 (Stand 1.0) mit Folien zu 3.1.0 und 3.2.0 | [PDF](dokumentation/pdf/Praesentation.pdf) |
+| [Abschlusspräsentation](dokumentation/projekt/Praesentation.md) | Foliensatz vom Abschluss des Moduls SE1 (Stand 1.0) mit Folien zu 3.1.0 und 3.2.0 | [PDF](dokumentation/pdf/Praesentation.pdf) |
 
 Die UML-Diagramme (PlantUML-Quellen und PNG) liegen unter
 [`dokumentation/diagramme/`](dokumentation/diagramme/). Die PDFs erzeugt
@@ -216,29 +217,35 @@ Grenzen des abgeschlossenen Projekts (nicht umgesetzt):
 - Usability-Test mit fünf Personen (Q-05/Q-09 nicht empirisch nachgewiesen)
 - Steuerbefreiungen und Kleinunternehmerregelung (§ 19 UStG) mit Pflichthinweis
 - Mahnwesen
+- Mengen mit Nachkommastellen: Positionen nehmen nur ganze Zahlen an, 1,5 Stunden lassen sich
+  nicht als solche abrechnen
+- Automatischer PDF-Anhang beim E-Mail-Versand (IF-03): Das Mailprogramm öffnet sich mit
+  Betreff und Dateipfad, das PDF hängt man selbst an
 - Installationspakete für Linux und macOS (dort läuft das plattformübergreifende JAR)
 
-## Mit KI-Unterstützung entwickelt
+## KI als Partner
 
-Faktura ist mit [Claude Code](https://claude.com/claude-code) als Werkzeug entstanden, und es
-erscheint mir redlicher, das zu sagen, als es offen zu lassen. Das Werkzeug hat die
-mechanische Masse übernommen — paketweite Umbauten, Repository- und Service-Gerüste,
-Testgerüste, PlantUML-Quellen, Entwürfe der Spezifikationen, die systematische Fehlersuche.
+KI war bei Faktura von Anfang an ein Partner, auch schon im Hochschulprojekt. Für Version 1.0
+lieferte sie Entwürfe für Lastenheft, Pflichtenheft, Modultestplan und Traceability-Matrix
+sowie Code-Gerüste, CSV-Export, Testgerüste und PlantUML-Quellen; die
+[Abschlusspräsentation](dokumentation/projekt/Praesentation.md) hat dafür eine eigene Folie.
+
+Ab Version 2.0 habe ich mit [Claude Code](https://claude.com/claude-code) gearbeitet, für das
+Review zu 3.1.0 zusätzlich mit **OpenAI Codex**. Beide haben die mechanische Masse übernommen:
+paketweite Umbauten, Repository- und Service-Gerüste, Tests, die systematische Fehlersuche.
 Die Entscheidungen lagen bei mir: welche Regeln Invarianten sind, dass die Nummernvergabe in
 die Transaktion gehört, was aus Version 1.0 bleibt und was verschwindet, und ob eine Änderung
 wirklich fertig war. Jede Änderung musste dieselben Hürden nehmen — Tests,
 Abdeckungsschwelle, SpotBugs —, und alles Sichtbare wurde durch Starten und Hinsehen geprüft.
 
-Die anschließende Review-Remediation, Regressionen und Portfolio-Aufbereitung wurden
-zusätzlich mit **OpenAI Codex** erarbeitet. Automatisiert erzeugte Änderungen sind keine
-alleinige menschliche Implementierungsleistung; entscheidend ist, die übernommenen
-Regeln, Tests und Grenzen selbst nachvollziehen und erklären zu können.
-
 Wo das gut funktioniert hat und wo nachgebessert werden musste, beschreibt die
-[Fallstudie](dokumentation/projekt/Fallstudie.md#arbeiten-mit-claude-code).
+[Fallstudie](dokumentation/projekt/Fallstudie.md#ki-als-partner).
 
 ## Lizenz
 
-Entwickelt von **Lucas Strubel**, veröffentlicht unter der [MIT-Lizenz](LICENSE). Die
-eingebettete Schrift Liberation Sans steht unter der SIL Open Font License
+Weiterentwickelt und veröffentlicht von **Lucas Strubel** unter der [MIT-Lizenz](LICENSE).
+Version 1.0 entstand im Team; das Projektteam hat der Veröffentlichung unter dieser Lizenz
+zugestimmt. Die Namen der übrigen Beteiligten sind bewusst nirgends genannt.
+
+Die eingebettete Schrift Liberation Sans steht unter der SIL Open Font License
 ([Lizenztext](src/main/resources/schrift/LICENSE-LiberationSans.txt)).

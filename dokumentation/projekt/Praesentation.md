@@ -127,7 +127,7 @@ style: |
 
 ### Schlanke, lokal betriebene Fakturierung für Kleinstunternehmen
 
-> Abschlusspräsentation im Modul Software Engineering 1, TH Mannheim (07/2026) — historischer Stand der Version 1.0 (Swing, JSON, manuelle DI). Abschlussstand 3.2.0: siehe die letzten Folien und die Fallstudie.
+> Abschlusspräsentation im Modul Software Engineering 1, TH Mannheim (07/2026), letzter Teil des Projekts nach Abgabe und Abnahme der Unterlagen — historischer Stand der Version 1.0 (Swing, JSON, manuelle DI). Abschlussstand 3.2.0: siehe die letzten Folien und die Fallstudie.
 
 ---
 
@@ -359,15 +359,16 @@ Vorbereitung und Drei-Minuten-Drehbuch: Portfolio-Abschluss.md
 
 - Startzeit, Sicherheit, Plattformen, MSI und Upgrade: im Release geprüft
 - Usability mit fünf Personen: nicht durchgeführt, nicht nachgewiesen
-- Nicht umgesetzt: Mahnwesen, Steuerbefreiungen, native Linux-/macOS-Pakete
+- Nicht umgesetzt: Mahnwesen, Steuerbefreiungen, Mengen mit Nachkommastellen, automatischer E-Mail-Anhang, native Linux-/macOS-Pakete
 - Keine rechtliche Gesamtbewertung, keine Produktivfreigabe
 
 ---
 
-## Eigenleistung und KI-Unterstützung
+## Eigenleistung und KI als Partner
 
 - Ursprung: SE1-Teamprojekt; anschließende individuelle Weiterentwicklung
-- Claude: Unterstützung bei Code, Dokumentation und Umbauten
+- Version 1.0: KI-Entwürfe für Dokumente, Tests und Code-Gerüste (siehe Folie zum KI-Einsatz)
+- Ab 2.0 Claude Code: Code, Dokumentation und Umbauten
 - Codex (10–12/2026): Review, Remediation, Regressionen und Portfolio-Aufbereitung
 - Eigene Verantwortung: übernommene Regeln verstehen und erläutern
 
