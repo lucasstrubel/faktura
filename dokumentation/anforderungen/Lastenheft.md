@@ -2,8 +2,8 @@
 title: "Lastenheft"
 subtitle: "Faktura — Desktop-Fakturierungsanwendung"
 author: "Lucas Strubel"
-date: "12.12.2026"
-version: "1.6"
+date: "22.12.2026"
+version: "1.7"
 lang: de-DE
 ---
 
@@ -28,6 +28,7 @@ lang: de-DE
 | 1.4     | 24.09.2026 | Redaktionell: Teamzusammensetzung, Belegnummern-Beispiele mit Jahresangabe, Hinweis auf den Stand; Anforderungen unverändert |
 | 1.5 | 10.10.2026 | Review-Remediation 3.1.0-rc.1; historische Nachweise und offene Freigabeschranken getrennt |
 | 1.6 | 12.12.2026 | Redaktionell zum Projektabschluss (3.2.0): Verweis auf „Betrieb und Upgrade“; Anforderungen unverändert |
+| 1.7 | 22.12.2026 | Nachtrag zum tatsächlichen Ablauf der Abnahme (Kapitel 7.2); Anforderungen unverändert |
 
 ## 1. Einleitung und Zielbestimmung
 
@@ -340,6 +341,13 @@ Das Projekt gilt als abgenommen, wenn:
 - die Qualitätsanforderungen **Q-01 bis Q-09** durch entsprechende Tests bestätigt sind,
 - die Abschlusspräsentation gemäß Project Charter (Meilenstein **M-07**) durch den Auftraggeber abgenommen wurde,
 - die Traceability-Matrix (Anforderung ↔ Testfall) vollständig vorliegt.
+
+*Nachtrag 22.12.2026, tatsächlicher Ablauf:* Das Team reichte alle Projektunterlagen (Stand
+Juni 2026) beim Modulverantwortlichen ein; sie wurden angenommen. Die Abschlusspräsentation
+(M-07) folgte im Juli 2026 als letzter Teil des Projekts. Die Abnahme erfolgte damit, ohne dass
+alle oben genannten Bedingungen nachgewiesen waren: Die Kriterien mit Testpersonen (Q-05, Q-09,
+AC-11) wurden nie geprüft, das Netzwerk-Monitoring zu Q-06 und die Startzeit Q-04 wurden erst
+in der Weiterentwicklung nachgewiesen.
 
 ---
 

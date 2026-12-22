@@ -4,6 +4,23 @@ Alle nennenswerten Änderungen an Faktura. Das Format folgt
 [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die Versionierung
 [Semantic Versioning](https://semver.org/lang/de/).
 
+## Dokumentation nach 3.2.0 — 2026-12-22
+
+Nur Dokumentation und Kommentare; die Anwendung und das Release 3.2.0 sind unverändert.
+
+- Anforderungsabgleich auf den Abschlussstand gebracht (Q-01 bis Q-05, Q-08, Q-09), fehlende
+  Einträge für A-F-33, D-F-19, D-F-21, D-F-23, IF-02, IF-03 und RC-01 bis RC-08 ergänzt.
+- Pflichtenheft an das Verhalten der Anwendung angeglichen: A-F-33 (Einheiten) spezifiziert,
+  Belegstatus, RC-05, RC-08, IF-03 und Reihenfolge der Löschbestätigung richtiggestellt.
+- Modultestplan: Testumfang der Version 3.2.0 (195 Testmethoden, 232 Ausführungen).
+- KI als Partner einheitlich dargestellt, auch für das Hochschulprojekt.
+- Ablauf der Abnahme klargestellt: Unterlagen eingereicht und angenommen, danach die
+  Abschlusspräsentation; die Usability-Kriterien wurden nicht geprüft.
+- Grenzen ergänzt: nur ganzzahlige Mengen, kein automatischer E-Mail-Anhang.
+- Bildschirmfotos neu aus 3.2.0 aufgenommen, Demodaten ausschließlich über die Anwendung erzeugt.
+- Direktes Installer-Upgrade 3.0.0 → 3.2.0 mit Daten geprüft und bestanden (MSI-UPG-01).
+- Lizenzhinweis: Zustimmung des Projektteams zur Veröffentlichung vermerkt.
+
 ## [3.2.0] — 2026-12-12
 
 Abschlussversion: Mit 3.2.0 ist das Projekt abgeschlossen.
@@ -142,7 +159,7 @@ und den Abschluss vom September 2026.
 - Anschriften mit Komma in der Straße verschoben die PLZ in der E-Rechnung
 - Überlappende Hintergrundvorgänge meldeten „Bereit“, obwohl noch einer lief
 
-## [2.0.0] — 2026-07-19
+## 2.0.0 — 2026-07-19
 
 Weiterentwicklung als Einzelprojekt.
 
@@ -155,10 +172,14 @@ Weiterentwicklung als Einzelprojekt.
 - Windows-Installer (jpackage) und Release-Workflow
 - Continuous Integration mit JaCoCo und SpotBugs, strengere Eingabevalidierung, Logging
 
-## [1.0.0] — 2026-06-24
+## 1.0.0 — 2026-06-24
 
-Abnahme des Hochschulprojekts im Modul Software Engineering 1 (TH Mannheim): Kunden- und
+Stand der eingereichten und angenommenen Unterlagen im Modul Software Engineering 1
+(TH Mannheim); die Abschlusspräsentation folgte im Juli 2026. Kunden- und
 Produktverwaltung, Dokumentenzyklus mit PDF-Export, geführte Rechnungserstellung,
 Swing-Oberfläche, JSON-Ablage; 71 von 71 Modultestfällen bestanden.
 
+[3.2.0]: https://github.com/lucasstrubel/faktura/releases/tag/v3.2.0
+[3.1.0]: https://github.com/lucasstrubel/faktura/releases/tag/v3.1.0
+[3.1.0-rc.1]: https://github.com/lucasstrubel/faktura/releases/tag/v3.1.0-rc.1
 [3.0.0]: https://github.com/lucasstrubel/faktura/releases/tag/v3.0.0

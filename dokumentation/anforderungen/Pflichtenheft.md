@@ -2,8 +2,8 @@
 title: "Pflichtenheft"
 subtitle: "Faktura — Desktop-Fakturierungsanwendung"
 author: "Lucas Strubel"
-date: "12.12.2026"
-version: "2.6"
+date: "22.12.2026"
+version: "2.7"
 lang: de-DE
 seitenumbruch: kapitel
 ---
@@ -21,6 +21,7 @@ seitenumbruch: kapitel
 | 2.4     | 24.09.2026 | Abschluss Version 3.0 — Teil A: F-19 (Storno auch versendeter Rechnungen), neuer Abschnitt 4.8 mit F-25 bis F-32 (Steuer je Steuersatz, Pflichtprofil, Aussteller-Snapshot, Zahlungseingang, Stornorechnung, E-Rechnung, Leistungsdatum, Datumsprüfung), Datenmodell und AC-A-08 bis AC-A-11. Teil B: F-03 (zwei Nachkommastellen). Teil C: F-17 (EU-USt-IdNr.), F-19/F-20. Teil D: F-06, F-14, F-19, F-22 angepasst, F-24/F-25 ergänzt. Teile A–D: Persistenz SQLite statt JSON, Diagramme auf Stand 3.0 |
 | 2.5 | 10.10.2026 | Review-Remediation 3.1.0-rc.1; historische Nachweise und offene Freigabeschranken getrennt |
 | 2.6 | 12.12.2026 | Abschluss 3.2.0: Nachtrag zum Netzwerk-Monitoring (Q-06); Portfolio-Abgrenzung ohne Ausblick |
+| 2.7 | 22.12.2026 | Angleichung an das Verhalten von 3.2.0, ohne Codeänderung — Teil A: F-33 (Einheiten) ergänzt, Belegstatus der Nicht-Rechnungen, Einheit und Betragssnapshot im Datenmodell, IF-03 ohne automatischen Anhang. Teile B und C: Löschbestätigung vor der Referenzprüfung. Teil D: Leistungsdatum im Wizard-Modell, AC-D-01 mit fünf Bereichen. RC-05 (unbekannte Einheit ohne Hinweistext) und RC-08 (JDK 25) |
 
 
 ## Einführung
@@ -214,7 +215,7 @@ Die folgenden Anforderungen gehen über das Lastenheft hinaus. Sie schließen L�
 bei Ausstellerdaten, Zahlungszustand, Stornierung und strukturiertem Export bestehen.
 Dies ist kein Nachweis vollständiger rechtlicher Konformität. Die Funktionen sind durch die
 Testfälle DZ-01 bis DZ-10, ERE-01 bis ERE-08, PDF-01 bis PDF-06, FP-01 bis FP-09 und
-KZ-06 belegt (Modultestplan, Kapitel 3).
+KZ-06 belegt (Modultestplan, Kapitel 3), F-33 durch REM-05, REM-09, REM-10 und ERE-10.
 
 **F-25 (Umsatzsteuer je Steuersatz):** Das System MUSS die Umsatzsteuer eines Belegs je
 Steuersatz berechnen — die Nettosumme aller Positionen eines Satzes, einmal mit dem Satz
@@ -262,6 +263,12 @@ Rechnung aus einem Lieferschein erzeugt wird, DANN MUSS das Lieferdatum als Leis
 und ein Angebots-Gültigkeitsdatum vor dem Angebotsdatum ablehnen und das Feld benennen
 (Q-09).
 
+**F-33 (Einheiten-Snapshot, ab Version 3.1):** WENN ein Beleg erstellt wird, DANN MUSS das
+System je Position die Einheit des Produkts samt UN/ECE-Code als unveränderlichen Snapshot
+ablegen; Produkte ohne Einheit ergeben „Stück“ (`C62`). Eine Rechnung mit einer Position ohne
+Code DARF NICHT als E-Rechnung ausgegeben werden; der PDF-Export bleibt möglich. Einzelheiten
+regelt RC-03.
+
 ## 5. Nicht-funktionale Anforderungen
 
 **NF-PERF-01 (aus Q-03):** Das System MUSS die Erstellung und den PDF-Export eines beliebigen
@@ -275,7 +282,8 @@ Korrekturvorgänge über neue Belege.
 **NF-USE-01 (aus Q-05):** Die geführte Erstellung einer vollständigen Rechnung an einen
 bestehenden Kunden MUSS von einer erstmaligen Anwender:in OHNE EXTERNE HILFE IN WENIGER ALS
 10 MINUTEN im ersten Versuch abgeschlossen werden können (Nachweis durch Usability-Test mit
-mind. 5 Testpersonen).
+mind. 5 Testpersonen). *Abgrenzung:* Q-05 schließt das Anlegen des Kunden ein; geprüft wurde
+keine der beiden Fassungen.
 
 **NF-USE-02 (aus Q-09):** Das System MUSS fehlende Pflichtangaben in den Belegformularen so
 markieren und benennen, dass mindestens 80 % der Testpersonen die fehlende Eingabe ohne
@@ -306,10 +314,12 @@ bereits als Java-Typen angegeben.
 #### `enum DokumentStatus`
 `{ ENTWURF, OFFEN, VERSENDET, STORNIERT }`
 
-Bedeutung und Übergänge: `ENTWURF` = Beleg in Erstellung (Initialstatus); `OFFEN` =
-gespeichert und gültig; `VERSENDET` = an den Kunden übergeben (ab dann unveränderlich, F-24);
-`STORNIERT` = storniert. Zulässige Übergänge: `ENTWURF → OFFEN` (beim Speichern),
-`OFFEN → VERSENDET` (Markierung „versendet“), `OFFEN → STORNIERT` und
+Bedeutung und Übergänge: `ENTWURF` = Initialstatus, den Angebote, Auftragsbestätigungen und
+Lieferscheine auch gespeichert bis zum Versand behalten; `OFFEN` = gespeicherte, gültige
+Rechnung; `VERSENDET` = an den Kunden übergeben (ab dann unveränderlich, F-24);
+`STORNIERT` = storniert. Zulässige Übergänge: `ENTWURF → OFFEN` (beim Speichern
+einer Rechnung), `ENTWURF → VERSENDET` (übrige Belege) und `OFFEN → VERSENDET` (Rechnungen)
+durch die Markierung „versendet“, `OFFEN → STORNIERT` und
 `VERSENDET → STORNIERT` (Stornierung, F-19, F-29). Der Zahlungseingang (F-28) ist
 bewusst **kein** Status, sondern ein eigenes Datum: Er ändert den Beleginhalt nicht und
 darf deshalb auch bei `VERSENDET` erfasst werden.
@@ -323,6 +333,7 @@ darf deshalb auch bei `VERSENDET` erfasst werden.
 | einzelpreisNetto  | `BigDecimal`  | Snapshot Netto-Einzelpreis (Scale 2) |
 | steuersatz        | `BigDecimal`  | Snapshot Steuersatz, z. B. `0.19` |
 | positionssummeNetto | `BigDecimal` | `einzelpreisNetto * menge` (Scale 2) |
+| einheit, einheitCode | `String` (optional, `null`) | Snapshot der Einheit und ihres UN/ECE-Codes (F-33) |
 
 #### Abstrakte Klasse `Dokument`
 | Attribut       | Java-Typ                   | Beschreibung |
@@ -338,6 +349,7 @@ darf deshalb auch bei `VERSENDET` erfasst werden.
 | summeNetto     | `BigDecimal`               | Summe aller Positionssummen (Scale 2) |
 | summeSteuer    | `BigDecimal`               | Summe der je Steuersatz gerundeten Steuerbeträge (Scale 2, F-25) |
 | summeBrutto    | `BigDecimal`               | `summeNetto + summeSteuer` (Scale 2) |
+| betragssnapshot | `Betragssnapshot`         | Summen, Steuerzeilen und Berechnungsart, wie beim Erstellen festgelegt (RC-02) |
 
 #### Spezialisierungen (erben von `Dokument`)
 | Klasse                 | Zusätzliche Attribute (Java-Typ) |
@@ -375,6 +387,8 @@ Anwender:in ERMÖGLICHT, einen Beleg direkt zu drucken (optional).
 
 **IF-03:** Das System SOLLTE eine Schnittstelle zum Standard-E-Mail-Client bereitstellen, die
 es der Anwender:in ERMÖGLICHT, einen Beleg als PDF-Anhang zu versenden (optional).
+*Umsetzung:* Das Mailprogramm öffnet sich mit Betreff und dem Pfad des erzeugten PDF; ein
+automatischer Anhang ist über `mailto:` nicht möglich.
 
 **IF-04:** Das System MUSS eine Export-Schnittstelle bereitstellen, die es der Anwender:in
 ERMÖGLICHT, die Belegdaten in einem offenen Format (CSV) in das lokale Dateisystem zu
@@ -803,13 +817,12 @@ Kopplung).
 ![UML-Sequenzdiagramm „Produkt löschen mit Löschsperre“ (Komponente B)](../diagramme/sequenz_produkt_loeschen.png)
 
 **Beschreibung zu Abbildung 2:** Das Sequenzdiagramm stellt den Ablauf *Produkt löschen*
-dar. Die Anwender:in löst über die GUI (Komponente D) `loescheProdukt(produktnummer)` am
-`ProduktVerwaltungsService` aus. Dieser prüft zuerst über
+dar. Nach der Bestätigungsabfrage (F-08) ruft die GUI (Komponente D) `loescheProdukt(produktnummer)` am
+`ProduktVerwaltungsService` auf. Dieser prüft zuerst über
 `ProduktReferenzPruefung.istProduktReferenziert(produktnummer)` (Komponente A), ob das Produkt
 in Dokumentpositionen verwendet wird. Liefert die Prüfung `true`, wird der Löschvorgang
-abgelehnt und ein Hinweis an die GUI zurückgegeben (F-09). Liefert sie `false`, fordert
-das System die Bestätigung der Anwender:in an (F-08) und löscht das Produkt anschließend
-über `ProduktRepository.loesche(produktnummer)` dauerhaft aus dem lokalen Datenbestand.
+abgelehnt und ein Hinweis an die GUI zurückgegeben (F-09). Liefert sie `false`, löscht das
+System das Produkt über `ProduktRepository.loesche(produktnummer)` dauerhaft aus dem lokalen Datenbestand.
 
 ---
 
@@ -1176,13 +1189,13 @@ hält somit keinen „Container“ von Entitäten. Dokumente (Komponente A) refe
 ### 7.2 Sequenzdiagramm
 
 **Beschreibung zu Abbildung 2:** Das Sequenzdiagramm stellt den Ablauf *Kunde löschen*
-dar. Die Anwender:in löst über die GUI (Komponente D) `loescheKunde(kundennummer)` am
-`KundenVerwaltungsService` aus. Dieser ermittelt zuerst über
+dar. Nach der Bestätigungsabfrage (F-08) ruft die GUI (Komponente D) `loescheKunde(kundennummer)` am
+`KundenVerwaltungsService` auf. Dieser ermittelt zuerst über
 `KundenReferenzPruefung.anzahlVerknuepfterDokumente(kundennummer)` (Komponente A) die Anzahl
 der Dokumente, die den Kunden referenzieren. Ist die Anzahl größer als 0, wird der
 Löschvorgang abgelehnt und ein Hinweis mit der Anzahl der verknüpften Dokumente an die
-GUI zurückgegeben (F-09, GR-04). Ist die Anzahl 0, löscht das System den Kunden nach
-Bestätigung der Anwender:in (F-08) über `KundenRepository.loesche(kundennummer)` dauerhaft
+GUI zurückgegeben (F-09, GR-04). Ist die Anzahl 0, löscht das System den Kunden
+über `KundenRepository.loesche(kundennummer)` dauerhaft
 aus dem lokalen Datenbestand und meldet die Änderung über den `EreignisBus`
 (`melde(DatenBereich.KUNDEN)`) an die abonnierte Kundenansicht der Komponente D.
 
@@ -1478,7 +1491,7 @@ Datenbestand gemäß Q-01 (gemeinsam mit den Diensten der Komponenten B und C).
 **NF-USE-01 (aus Q-05):** Die geführte Erstellung einer vollständigen Rechnung an einen
 bestehenden Kunden MUSS von einer erstmaligen Anwender:in OHNE EXTERNE HILFE IN WENIGER
 ALS 10 MINUTEN im ersten Versuch abgeschlossen werden können (Nachweis durch
-Usability-Test mit mind. 5 Testpersonen).
+Usability-Test mit mind. 5 Testpersonen). *Abgrenzung:* wie A-NF-USE-01.
 
 **NF-USE-02 (aus Q-09):** Das System MUSS fehlende Pflichtangaben in den Formularen der
 Kunden-, Produkt- und Dokumentenerstellung so markieren und benennen, dass mindestens
@@ -1515,6 +1528,7 @@ bereits als Java-Typen angegeben.
 | kundenNr        | `String` (optional, `null`) | gewählter Kunde (Schritt 1) |
 | positionen      | `List<PositionsEingabe>`   | erfasste Positionen (Schritt 2) |
 | rechnungsdatum  | `LocalDate`                | vorbelegt mit Tagesdatum (Schritt 3) |
+| leistungsdatum  | `LocalDate` (optional, `null`) | leer = Rechnungsdatum (Schritt 3, A-F-31) |
 | zahlungsziel    | `LocalDate` (optional, `null`) | leer = Standard-Zahlungsziel der Komponente A (GR-06) |
 
 #### Klasse `PositionsEingabe`
@@ -1633,7 +1647,7 @@ vergebenen Rechnungsnummer an und schließt den Wizard.
 
 **AC-D-01 (zu F-01, F-02, NF-PERF-01)** — *Programmstart und Navigation*\
 Vorbedingung: Datenbestand mit 5.000 Kunden und 5.000 Produkten (Q-01).\
-Aktion: Anwender:in startet die Anwendung und wechselt nacheinander in alle drei Module.\
+Aktion: Anwender:in startet die Anwendung und wechselt nacheinander in alle fünf Bereiche.\
 Erwartet: Das Hauptfenster ist in ≤ 5 Sekunden bedienbereit (Q-04); jede Modulansicht
 wird angezeigt; bei ungespeicherten Formulareingaben erscheint eine Nachfrage.
 
@@ -1904,7 +1918,8 @@ belegen weder SQLite-Performance noch die Startzeit des gepackten Programms.
   Einheiten MÜSSEN dem Beleg entsprechen. Fehler oder ungeklärte Historie sperren XML;
   bestehende Zieldateien bleiben erhalten. XRechnung ist nicht implementiert.
 - **RC-05 PDF:** Gespeicherte Summen sind maßgeblich. Fehlende Steueraufschlüsselungen
-  und historische Einheiten MÜSSEN sichtbar gekennzeichnet werden. Gemessene Zahlenkolumnen
+  MÜSSEN sichtbar gekennzeichnet werden; eine unbekannte historische Einheit entfällt ohne
+  Hinweistext, damit ein erneut gedruckter Beleg unverändert bleibt (GR-02). Gemessene Zahlenkolumnen
   halten mindestens 8 pt Abstand; bei Platzmangel werden Positionen gestapelt. Texte
   umbrechen; Tabellenköpfe wiederholen sich auf Folgeseiten.
 - **RC-06 Export und Sicherung:** Alle Geschäftsfelder MÜSSEN im versionierten CSV-ZIP aus
@@ -1916,9 +1931,10 @@ belegen weder SQLite-Performance noch die Startzeit des gepackten Programms.
   Ungespeicherte Firmenprofiländerungen bleiben bei Navigation erhalten. Schließen bietet
   Speichern, Verwerfen und Abbrechen; Validierungs- oder Speicherfehler verhindern das Schließen.
 - **RC-08 Freigabe:** Produktionspfade, drei gepackte Starts, dasselbe JAR auf Windows x64,
-  Linux x64 und macOS arm64 sowie ein installierter MSI-Start sind mit JDK 21 zu prüfen.
+  Linux x64 und macOS arm64 sowie ein installierter MSI-Start sind mit dem JDK
+  des Kompilierziels zu prüfen (3.1.x: JDK 21, ab 3.2.0: JDK 25).
   Die bestehenden Zeitgrenzen bleiben bindend. Vollständiger Sicherheitsscan und
-  Qualitätsgates MÜSSEN erfolgreich sein. Noch offene Nachweise stehen im Testbericht.
+  Qualitätsgates MÜSSEN erfolgreich sein. Die Nachweise stehen im Testbericht.
 
 
 ### Portfolio-Abgrenzung
@@ -1927,4 +1943,4 @@ Die Usability-Studie wurde nicht durchgeführt, nicht bestanden. Der spezifizier
 Netzwerk-Monitoring-Nachweis war offen; *Nachtrag 12.12.2026:* erbracht (NET-01,
 Modultestbericht Kapitel 11). Windows-Vorführung und Grenzen des Projekts sind im
 [Portfolio-Abschluss](../projekt/Portfolio-Abschluss.md) abgegrenzt.
-Die Anforderungen Q-04, Q-05, Q-09 und RC-08 bleiben unverändert.
+Die Anforderungen Q-04, Q-05 und Q-09 bleiben unverändert.

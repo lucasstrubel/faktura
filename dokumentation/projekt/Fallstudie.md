@@ -2,8 +2,8 @@
 title: "Fallstudie"
 subtitle: "Faktura — vom Hochschulprojekt zur auslieferbaren Fakturierungsanwendung"
 author: "Lucas Strubel"
-date: "12.12.2026"
-version: "1.5"
+date: "22.12.2026"
+version: "1.6"
 lang: de-DE
 numbersections: true
 ---
@@ -18,6 +18,7 @@ numbersections: true
 | 1.3 | 18.10.2026 | Ausblick: Skizze der Version 4.0 mit Desktop- und Web-Variante |
 | 1.4 | 18.10.2026 | Freigabe 3.1.0: Stand aktualisiert |
 | 1.5 | 12.12.2026 | Projektabschluss mit 3.2.0 (Java 25); Ausblick durch Grenzen des Projekts ersetzt, Skizze 4.0 entfernt |
+| 1.6 | 22.12.2026 | Vorgehen um 3.1 und 3.2 ergänzt; Testzahlen präzisiert; überholte Freigabeformulierungen entfernt; Rolle der KI ab Version 1.0 dargestellt; Mengen und E-Mail-Anhang als Grenzen |
 
 # Überblick
 
@@ -25,7 +26,7 @@ numbersections: true
 |--|--------|
 | **Gegenstand** | Faktura — lokal betriebene Fakturierungsanwendung für Freiberufler und Kleinstunternehmen |
 | **Ursprung** | Gestartet im Rahmen des Moduls *Software Engineering 1* an der TH Mannheim (Sommersemester 2026): 12 Studierende in vier Gruppen à drei, je Gruppe eine Komponente (A–D) |
-| **Rolle** | Version 1.0: Verwaltung des Repositorys und Verfassen sämtlicher Projektdokumente (Lastenheft, Pflichtenheft, Modultestplan und -bericht). Version 2.0 und 3.0: Neubau und Weiterentwicklung als Einzelentwickler |
+| **Rolle** | Version 1.0: Verwaltung des Repositorys und Verfassen der Projektdokumente (Lastenheft, Pflichtenheft, Modultestplan und -bericht), mit KI als Partner. Ab Version 2.0: Neubau und Weiterentwicklung als Einzelentwickler |
 | **Umfang** | Java-Domänenmodell und Services, JavaFX/FXML-Oberfläche, sechs Flyway-Migrationen, automatisierte Regressionen und deutschsprachige Spezifikation |
 | **Technik** | Java 25 · Spring Boot · JavaFX · SQLite + Flyway · PDFBox · Mustang (EN 16931) · Maven · JUnit 5 |
 | **Stand** | Abgeschlossen mit Version 3.2.0 (Java 25; Startzeit Q-04 eingehalten, lokale Datenhaltung Q-06 nachgewiesen, Installer-Upgrade geprüft); Nachweise im Modultestbericht |
@@ -185,13 +186,16 @@ WAL-Seitendatei hängen.
 
 # Vorgehen
 
-Zwölf Phasen in zwei Releases; die CI prüft jeden Push mit demselben Befehl wie lokal:
+Zwölf Phasen bis Version 3.0, danach zwei Versionen zur Absicherung und zum Abschluss; die CI
+prüft mit demselben Befehl wie lokal:
 
 | Release | Phasen | Inhalt |
 |--|--|----------|
 | **2.0** | 1–7 | Qualitäts-Baseline (Validierung, Logging, CI, JaCoCo, SpotBugs) · Spring-IoC · SQLite + Flyway hinter den bestehenden Repository-Schnittstellen · vollständiger JavaFX-Neubau · Firmenprofil · E-Rechnung EN 16931 · MSI-Installer (jpackage) mit Tag-gesteuertem Release-Workflow |
 | **3.0** | 8–11 | Transaktionale Nummernvergabe · Hintergrundausführung und sitzungsgebundene Zwischendateien · Datensicherung über `VACUUM INTO` · Belegausgabe als eigene Komponente · neue Oberfläche (Seitennavigation, Übersicht, Master-Detail, Statusabzeichen, Dunkelmodus) · Abdeckungsschwelle als Abbruchkriterium |
 | **3.0** | 12 | Abschluss: systematische Fehlersuche über alle Komponenten, Steuer je Steuersatz, Steuernummer und Pflichtprofil, Aussteller-Snapshot, Zahlungseingang, Stornorechnung, eingebettete PDF-Schrift, plattformübergreifendes JAR, Oberflächendurchlauf mit Demodaten, Dokumentation auf Stand 3.0 |
+| **3.1** | — | Korrekturen aus einem Review: Betrags- und Einheitensnapshots, Schema- und Schematron-Prüfung der E-Rechnung, atomare Sicherung mit Upgradeprobe, Startzeit unter 5 Sekunden, Installer-Upgrade mit Daten im Release |
+| **3.2** | — | Abschluss: Java 25, Sicherheitsaktualisierung von sqlite-jdbc, Netzwerk-Monitoring für die lokale Datenhaltung |
 
 Die Reihenfolge war bewusst gewählt: Die Qualitäts-Baseline kam *zuerst*, damit jeder
 folgende strukturelle Eingriff — Austausch der Persistenzschicht, Ersetzen des gesamten
@@ -219,7 +223,8 @@ Sprache der Fachlichkeit und ihrer Regularien.
 
 # Ergebnisse
 
-- **232 automatisierte Testausführungen** im Abschlussstand 3.2.0, kein Fehlschlag; mit
+- **232 automatisierte Testausführungen** im Abschlussstand 3.2.0, kein Fehlschlag (fünf
+  davon, Oberfläche und Produktionsleistung, laufen nur auf Schalter und im Release); mit
   Version 3.0 waren es 201, zur Abnahme der Version 1.0 waren es 71.
 - **Abdeckungsschwelle im Build**: `verify` bricht unterhalb von 85 % Anweisungs- und 70 %
   Zweigabdeckung im nicht-grafischen Code ab. FXML-gebundene Ansichtsklassen sind
@@ -292,10 +297,19 @@ entstanden. Spezifikationen brauchen dieselbe Prüfung auf Aktualität wie Code 
 Dokument ein historischer Beleg ist, sollte es das offen ausweisen, statt stillschweigend
 als aktueller Stand gelesen zu werden.
 
-## Arbeiten mit Claude Code
+## KI als Partner
 
-Dieses Projekt wurde mit **Claude Code** als Werkzeug entwickelt. Es erscheint sinnvoller,
-das genau zu beschreiben, als es implizit zu lassen.
+KI war in diesem Projekt durchgehend ein Partner. Es erscheint sinnvoller, das genau zu
+beschreiben, als es implizit zu lassen.
+
+**Im Hochschulprojekt (Version 1.0):** KI lieferte Entwürfe für Lastenheft, Pflichtenheft,
+Modultestplan und Traceability-Matrix, dazu Gerüste der Repository- und Service-Schicht,
+JSON-Persistenz, CSV-Export, Testgerüste und PlantUML-Quellen. Die Abschlusspräsentation weist
+das auf einer eigenen Folie aus. Die Lehre von damals: KI-Ergebnisse gezielter prüfen statt
+übernehmen, vor allem bei der Fachlogik.
+
+**Ab Version 2.0** war das Werkzeug **Claude Code**, für das Review zu 3.1.0 zusätzlich Codex
+(siehe unten).
 
 **Was das Werkzeug gut konnte:** mechanische Arbeit in einem Umfang, den ich von Hand nicht
 geleistet hätte — ein Paket über fast hundert Dateien hinweg umbenennen, Repository- und
@@ -331,6 +345,10 @@ Das Projekt ist mit Version 3.2.0 abgeschlossen. Folgendes gehört bewusst nicht
   Pflichthinweis auf der Rechnung.
 - **Mahnwesen** — in Version 1.0 als Nichtziel geführt und nicht umgesetzt, obwohl
   Zahlungsziele und Zahlungseingänge inzwischen existieren.
+- **Mengen mit Nachkommastellen** — Positionen nehmen nur ganze Zahlen an; 1,5 Stunden
+  lassen sich nicht als solche abrechnen.
+- **Automatischer PDF-Anhang beim E-Mail-Versand** — das Mailprogramm öffnet sich mit Betreff
+  und Dateipfad, `mailto:` kennt keine Anhänge (IF-03).
 - **Installationspakete für Linux und macOS** — das JAR läuft unter Windows, Linux und
   macOS (Apple Silicon); Intel-Macs bauen aus den Quellen. Nur der Installer ist
   Windows-spezifisch.
@@ -356,13 +374,10 @@ belegen weder SQLite-Performance noch die Startzeit des gepackten Programms.
 Die Review-Remediation 3.1.0-rc.1 wurde zusätzlich mit OpenAI Codex erarbeitet:
 Code- und Dokumentationsprüfung, Umsetzung der vereinbarten Korrekturen, Regressionen,
 Messungen und Aufbereitung der Ergebnisse. Dies ist KI-unterstützte Entwicklungsarbeit;
-die bestehenden Aussagen zur ursprünglichen Claude-Phase beschreiben nicht allein
-die Herkunft des heutigen Codes. Als Eigenleistung gelten die tatsächlich getroffenen
+der heutige Code geht also auf mehrere Werkzeuge zurück. Als Eigenleistung gelten die tatsächlich getroffenen
 Entscheidungen und die selbst nachvollzogenen Beispiele. Seit dem 12.12.2026 ist Codex
 nicht mehr beteiligt; der Abschluss mit Version 3.2.0 entstand nur mit Claude Code.
 
 Der Portfolio-Schwerpunkt liegt auf Datenintegrität, nachvollziehbaren Fehlerfällen und
-einer reproduzierbaren Vorführung. Zusätzliche Produktfunktionen und die derzeit nicht
-realisierbare Usability-Studie sind zurückgestellt. Das
-[Demo-Drehbuch und die Abschlussgrenzen](Portfolio-Abschluss.md) sind maßgeblich
-für diese Darstellung; sie ersetzen keine technische RC-Freigabe.
+einer reproduzierbaren Vorführung. Demo-Drehbuch und Grenzen stehen im
+[Portfolio-Abschluss](Portfolio-Abschluss.md).

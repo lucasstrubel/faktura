@@ -2,8 +2,8 @@
 title: "Modultestbericht"
 subtitle: "Faktura — Desktop-Fakturierungsanwendung"
 author: "Lucas Strubel"
-date: "12.12.2026"
-version: "1.6"
+date: "22.12.2026"
+version: "1.7"
 lang: de-DE
 ---
 
@@ -33,6 +33,7 @@ Abnahme bleibt unten erhalten; Kapitel 8 und 9 dokumentieren den Stand von 3.1.0
 | 1.4 | 18.10.2026 | Lucas Strubel | 9.8: Installer-Upgrade mit Daten (MSI-UPG-01); Freigabestand 3.1.0 |
 | 1.5 | 12.12.2026 | Lucas Strubel | Kapitel 10: Wechsel auf Java 25 (3.2.0); Regressionen, Startzeit im A/B-Vergleich, AOT-Cache untersucht |
 | 1.6 | 12.12.2026 | Lucas Strubel | Kapitel 11: Abschluss 3.2.0 (Sicherheitsscan, NET-01, Release-Prüfungen); Projekt abgeschlossen |
+| 1.7 | 22.12.2026 | Lucas Strubel | Nachträge: Reichweite der Aussagen zu Q-04 und Q-09 in Kapitel 6; Ergebnis des Release-Laufs zu `v3.2.0` und direktes Upgrade 3.0.0 → 3.2.0 in 11.3 |
 
 
 ## 1. Einleitung
@@ -342,6 +343,11 @@ Service-Schnittstellen der Nachbarkomponenten wurden durch Stubs/Mocks ersetzt.
 Geschäftsregeln (GR-01…GR-06) sowie die Qualitäts-/Performanceanforderungen (Q-02, Q-03, Q-04,
 Q-08, Q-09) sind nachgewiesen.
 
+*Nachtrag 22.12.2026:* Diese Aussage gilt nur für den Umfang des Modultests der Version 1.0.
+Zu Q-04 wurde das Laden der JSON-Bestände gemessen, nicht der Programmstart (Nachweis in
+Kapitel 9 und 10). Zu Q-09 ist die Benennung fehlender Pflichtfelder belegt; die geforderte
+Quote von 80 % setzt eine Usability-Studie voraus, die nicht durchgeführt wurde.
+
 ## 7. Abkürzungen
 | Abkürzung | Bedeutung |
 |-----------|-----------|
@@ -640,7 +646,7 @@ Läufe vom 18.10.2026 (`release.yml`, Zweig `release/3.1.0`, ohne Veröffentlich
 | 3.1.0-rc.1 → 3.1.0, Vorabversion zuerst entfernt | **bestanden**: Datenverzeichnis nach dem Entfernen vorhanden; 3.1.0 startet auf dem V6-Bestand ohne Migration; Prüfkunde erhalten; Deinstallation rückstandsfrei. |
 
 Für Nutzer der Vorabversion gilt deshalb der dokumentierte Weg über die Deinstallation
-(CHANGELOG, README, Betrieb und Upgrade).
+(CHANGELOG, Betrieb und Upgrade).
 
 ## 10. Wechsel auf Java 25 für 3.2.0 (12.12.2026)
 
@@ -771,3 +777,9 @@ arm64-Image, passend zu den gebündelten `mac-aarch64`-Bibliotheken.
 
 Damit sind alle für 3.2.0 vorgesehenen Freigabeprüfungen bestanden. Die Veröffentlichung
 selbst erfolgt über den Tag `v3.2.0`, der dieselben Prüfungen erneut durchläuft.
+
+*Nachtrag 22.12.2026:* Der Lauf zum Tag `v3.2.0` (Lauf 48991208851, Commit 46a4cf8) bestand am
+12.12.2026 alle Prüfungen und veröffentlichte das Release. Am 22.12.2026 prüfte ein manueller
+Lauf ohne Veröffentlichung (Lauf 50935428804, derselbe Commit, `upgrade_von` = `v3.0.0`)
+zusätzlich das direkte Upgrade 3.0.0 → 3.2.0 mit Daten: **bestanden**; eine Installation, Schema
+V4 → V6 mit bestandener Upgradeprobe und Sicherung vor dem Upgrade, Prüfkunde erhalten.
