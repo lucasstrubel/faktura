@@ -1,5 +1,5 @@
 @startuml klassendiagramm_dokumentenzyklus
-' UML-Klassendiagramm Dokumentenzyklus (Pflichtenheft Teil A, Abschnitt 7.1), Stand 3.0
+' UML-Klassendiagramm Dokumentenzyklus (Pflichtenheft Teil A, Abschnitt 7.1), Stand 3.2
 ' Layout-Engine Smetana -> kein Graphviz erforderlich.
 !pragma layout smetana
 
@@ -9,7 +9,7 @@ skinparam linetype ortho
 hide empty members
 left to right direction
 
-title UML-Klassendiagramm — Dokumentenzyklus (Komponente A), Stand 3.1 RC
+title UML-Klassendiagramm — Dokumentenzyklus (Komponente A), Stand 3.2
 
 ' ===================== Domänenmodell =====================
 

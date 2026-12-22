@@ -3,7 +3,7 @@
   Baut die PDF-Fassungen der Projektdokumentation nach dokumentation/pdf/.
 
 .DESCRIPTION
-  Spezifikationen, Testdokumente, Projektübersicht, Fallstudie und Roadmap werden mit
+  Spezifikationen, Testdokumente und Projektdokumente (dokumentation/projekt) werden mit
   pandoc und XeLaTeX gesetzt (gemeinsames Layout in tools/pandoc/), die
   Abschlusspräsentation mit Marp. Optional werden vorher die UML-Diagramme
   mit PlantUML neu gerendert.

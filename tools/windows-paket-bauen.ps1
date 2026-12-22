@@ -6,7 +6,7 @@
    spart das gegenüber 3.1.0-rc.1 rund 0,9 Sekunden je Start. CDS-Archive
    brachten mit Java 21 hier nichts Verwertbares: Ein Anwendungsarchiv bindet sich
    an den absoluten Installationspfad, das Archiv der JDK-Klassen spart nicht
-   messbar (Modultestbericht 8.3); der AOT-Cache aus Java 25 spart
+   messbar (Modultestbericht 9.4); der AOT-Cache aus Java 25 spart
    rund 1,2 s und übersteht das Verschieben, wurde aber nur untersucht und nicht übernommen
    (Modultestbericht 10.4).
 

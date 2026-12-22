@@ -6,7 +6,7 @@ skinparam shadowing false
 skinparam sequenceMessageAlign center
 hide footbox
 
-title UML-Sequenzdiagramm — „Kunde löschen mit Löschsperre (GR-04)“ (Komponente C), Stand 3.0
+title UML-Sequenzdiagramm — „Kunde löschen mit Löschsperre (GR-04)“ (Komponente C), Stand 3.2
 
 participant "GUI\n(Komponente D)" as GUI
 participant "kundenService :\nKundenVerwaltungsService" as KVS
@@ -14,6 +14,7 @@ participant "referenzPruefung :\nKundenReferenzPruefung\n(Komponente A)" as RP
 participant "repository :\nKundenRepository" as REPO
 participant "ereignisBus :\nEreignisBus" as EB
 
+note over GUI : Bestätigungsabfrage\nder Anwender:in (F-08)
 GUI -> KVS : loescheKunde(kundennummer)
 activate KVS
 
@@ -25,7 +26,6 @@ deactivate RP
 alt anzahl > 0 (Löschsperre GR-04, F-09)
   KVS --> GUI : LoeschAbgelehntException\n(Hinweis mit Anzahl verknüpfter Dokumente)
 else anzahl == 0
-  note over GUI, KVS : Bestätigungsabfrage der Anwender:in (F-08)
   KVS -> REPO : loesche(kundennummer)
   activate REPO
   REPO --> KVS

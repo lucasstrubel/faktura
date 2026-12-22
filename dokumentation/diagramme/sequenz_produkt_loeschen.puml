@@ -6,7 +6,7 @@ skinparam shadowing false
 skinparam sequenceMessageAlign center
 hide footbox
 
-title UML-Sequenzdiagramm — „Produkt löschen mit Löschsperre“ (Komponente B), Stand 3.0
+title UML-Sequenzdiagramm — „Produkt löschen mit Löschsperre“ (Komponente B), Stand 3.2
 
 participant "GUI\n(Komponente D)" as GUI
 participant "produktService :\nProduktVerwaltungsService" as PVS
@@ -14,6 +14,7 @@ participant "referenzPruefung :\nProduktReferenzPruefung\n(Komponente A)" as RP
 participant "repository :\nProduktRepository" as REPO
 participant "ereignisBus :\nEreignisBus" as EB
 
+note over GUI : Bestätigungsabfrage\nder Anwender:in (F-08)
 GUI -> PVS : loescheProdukt(produktnummer)
 activate PVS
 
@@ -25,7 +26,6 @@ deactivate RP
 alt referenziert (Löschsperre, F-09)
   PVS --> GUI : LoeschAbgelehntException\n(Hinweis: Produkt wird in Dokumenten verwendet)
 else nicht referenziert
-  note over GUI, PVS : Bestätigungsabfrage der Anwender:in (F-08)
   PVS -> REPO : loesche(produktnummer)
   activate REPO
   REPO --> PVS

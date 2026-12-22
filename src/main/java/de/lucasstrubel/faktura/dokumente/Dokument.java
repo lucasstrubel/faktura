@@ -90,8 +90,8 @@ public abstract class Dokument {
 
     /**
      * Netto- und Steuerbetrag je Steuersatz, aufsteigend nach Satz (A-F-25,
-     * § 14 Abs. 4 Nr. 7/8 UStG). Altdaten ohne Preis- oder Steuer-Snapshot
-     * (IF-01) zählen als 0 statt zu scheitern.
+     * § 14 Abs. 4 Nr. 7/8 UStG). Leer, wenn die Aufteilung bei Altdaten nicht
+     * nachweisbar ist ({@link Berechnungsart#UNGEKLAERT}); unbekannt ist nicht 0.
      */
     public List<Steuerzeile> steueraufschluesselung() {
         return getBetragssnapshot().steuerzeilen();
