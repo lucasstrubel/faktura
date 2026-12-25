@@ -350,6 +350,16 @@ class OberflaechenControllerTest {
         }
 
         @Override
+        public Dokument erzeugeFolgebeleg(String belegnummer, boolean weitererErlaubt) {
+            return null;
+        }
+
+        @Override
+        public List<Dokument> gueltigeFolgebelege(String belegnummer) {
+            return List.of();
+        }
+
+        @Override
         public void versende(String belegnummer) {
         }
 

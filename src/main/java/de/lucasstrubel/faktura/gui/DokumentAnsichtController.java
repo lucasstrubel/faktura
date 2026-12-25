@@ -429,18 +429,18 @@ public class DokumentAnsichtController {
         new BelegDialog(fenster(), dokumentService, kundenService, produktService).showAndWait();
     }
 
+    /** Folgebeleg erzeugen; ein weiterer nur nach Rückfrage (A-F-34, D-F-26). */
     @FXML
     private void erzeugeFolgebeleg() {
         Dokument dokument = auswahl();
         if (dokument == null) {
             return;
         }
-        FxMeldung.mitFehlerbehandlung(null, () -> {
-            Dokument folgebeleg = dokumentService.erzeugeFolgebeleg(dokument.getBelegnummer());
-            FxMeldung.zeige(Meldung.erfolg(folgebeleg.belegtyp().anzeigename() + " "
-                    + folgebeleg.getBelegnummer() + " wurde aus " + dokument.getBelegnummer()
-                    + " erzeugt."), null);
-        });
+        String rueckfrage = controller.rueckfrageFolgebeleg(dokument);
+        if (rueckfrage != null && !FxMeldung.bestaetige("Weiterer Folgebeleg", rueckfrage)) {
+            return;
+        }
+        FxMeldung.zeige(controller.erzeugeFolgebeleg(dokument, rueckfrage != null), null);
     }
 
     @FXML

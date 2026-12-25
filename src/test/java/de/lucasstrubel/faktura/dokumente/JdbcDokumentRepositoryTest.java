@@ -182,4 +182,26 @@ class JdbcDokumentRepositoryTest {
         assertEquals(new BigDecimal("38.01"), geladen.getSummeSteuer());
         assertEquals(new BigDecimal("238.01"), geladen.getSummeBrutto());
     }
+
+    @Test
+    @DisplayName("JDB-08: Folgebelege werden mit Positionen und Status über die Rückreferenz gefunden (GR-05, A-F-34)")
+    void folgebelegeUeberRueckreferenz() {
+        Rechnung storniert = rechnung("R-2026-000200");
+        storniert.setVorgaengerNr("LS-2026-000009");
+        storniert.setzeStatus(DokumentStatus.OFFEN);
+        storniert.storniere(LocalDate.of(2026, 7, 1), "Anwender");
+        repository.speichere(storniert);
+        Rechnung gueltig = rechnung("R-2026-000201");
+        gueltig.setVorgaengerNr("LS-2026-000009");
+        repository.speichere(gueltig);
+        repository.speichere(rechnung("R-2026-000202"));
+
+        List<Dokument> folgebelege = repository.folgebelege("LS-2026-000009");
+
+        assertEquals(List.of("R-2026-000200", "R-2026-000201"),
+                folgebelege.stream().map(Dokument::getBelegnummer).toList());
+        assertEquals(DokumentStatus.STORNIERT, folgebelege.get(0).getStatus());
+        assertEquals(2, folgebelege.get(1).getPositionen().size());
+        assertEquals(1, folgebelege.get(1).steueraufschluesselung().size());
+    }
 }

@@ -40,8 +40,19 @@ public interface DokumentService {
      * Erzeugt den Folgebeleg im Dokumentenzyklus (GR-05, F-22):
      * Angebot → Auftragsbestätigung → Lieferschein → Rechnung. Kunde,
      * Positionen und Mengen werden übernommen, die Rückreferenz gespeichert.
+     * Gibt es bereits einen gültigen Folgebeleg, wird der Vorgang abgelehnt
+     * (A-F-34) — sonst entstünden aus einem Lieferschein zwei Rechnungen.
      */
     Dokument erzeugeFolgebeleg(String belegnummer);
+
+    /**
+     * Wie {@link #erzeugeFolgebeleg(String)}; mit {@code weitererErlaubt} entsteht
+     * nach ausdrücklicher Bestätigung auch ein weiterer Folgebeleg (A-F-34).
+     */
+    Dokument erzeugeFolgebeleg(String belegnummer, boolean weitererErlaubt);
+
+    /** Nicht stornierte Folgebelege eines Belegs, ohne Stornorechnungen (A-F-34). */
+    List<Dokument> gueltigeFolgebelege(String belegnummer);
 
     /** Setzt den Belegstatus auf {@code VERSENDET}; danach gilt GR-02. */
     void versende(String belegnummer);

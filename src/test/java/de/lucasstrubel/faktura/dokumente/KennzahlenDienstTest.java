@@ -189,6 +189,16 @@ class KennzahlenDienstTest {
         }
 
         @Override
+        public Dokument erzeugeFolgebeleg(String belegnummer, boolean weitererErlaubt) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public List<Dokument> gueltigeFolgebelege(String belegnummer) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
         public void versende(String belegnummer) {
             throw new UnsupportedOperationException();
         }

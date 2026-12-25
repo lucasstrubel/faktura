@@ -1,5 +1,6 @@
 package de.lucasstrubel.faktura.gui;
 
+import de.lucasstrubel.faktura.dokumente.Belegtyp;
 import de.lucasstrubel.faktura.dokumente.Dokument;
 import de.lucasstrubel.faktura.dokumente.DokumentService;
 import de.lucasstrubel.faktura.dokumente.DokumentStatus;
@@ -9,6 +10,7 @@ import de.lucasstrubel.faktura.gemeinsam.ValidierungsException;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Locale;
+import java.util.stream.Collectors;
 
 /**
  * Dialogführung der Dokumentliste (D-F-06 bis F-08, F-14, F-15):
@@ -70,6 +72,44 @@ public class DokumentListenController {
         boolean aenderbar = dokument.getStatus() == DokumentStatus.ENTWURF
                 || dokument.getStatus() == DokumentStatus.OFFEN;
         return new BelegAktionen(offeneForderung, aenderbar, true, offeneForderung);
+    }
+
+    /**
+     * Rückfrage vor einem weiteren Folgebeleg (A-F-34, D-F-26): nennt den
+     * bereits vorhandenen, gültigen Folgebeleg.
+     *
+     * @return der Fragetext oder {@code null}, wenn noch kein gültiger Folgebeleg existiert
+     */
+    public String rueckfrageFolgebeleg(Dokument dokument) {
+        List<Dokument> vorhandene = dokumentService.gueltigeFolgebelege(dokument.getBelegnummer());
+        if (vorhandene.isEmpty()) {
+            return null;
+        }
+        String frage = "Aus " + dokument.getBelegnummer() + " ist bereits entstanden: "
+                + vorhandene.stream()
+                        .map(d -> d.belegtyp().anzeigename() + " " + d.getBelegnummer())
+                        .collect(Collectors.joining(", ")) + ".\n\n";
+        if (dokument.belegtyp() == Belegtyp.LIEFERSCHEIN) {
+            frage += "Eine weitere Rechnung berechnet dem Kunden dieselbe Lieferung noch einmal "
+                    + "und verbraucht eine Rechnungsnummer. ";
+        }
+        return frage + "Trotzdem einen weiteren Folgebeleg erzeugen?";
+    }
+
+    /**
+     * Erzeugt den Folgebeleg (GR-05). {@code weitererErlaubt} steht für die
+     * bejahte Rückfrage aus {@link #rueckfrageFolgebeleg(Dokument)}.
+     */
+    public Meldung erzeugeFolgebeleg(Dokument dokument, boolean weitererErlaubt) {
+        try {
+            Dokument folgebeleg = dokumentService.erzeugeFolgebeleg(
+                    dokument.getBelegnummer(), weitererErlaubt);
+            return Meldung.erfolg(folgebeleg.belegtyp().anzeigename() + " "
+                    + folgebeleg.getBelegnummer() + " wurde aus " + dokument.getBelegnummer()
+                    + " erzeugt.");
+        } catch (RuntimeException e) {
+            return FxMeldung.zuMeldung(e);
+        }
     }
 
     /**

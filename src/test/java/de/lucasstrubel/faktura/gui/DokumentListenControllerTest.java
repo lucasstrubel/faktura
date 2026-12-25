@@ -22,6 +22,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -93,6 +94,25 @@ class DokumentListenControllerTest {
         assertTrue(controller.gefiltert(null, "gibtesnicht").isEmpty());
     }
 
+    @Test
+    @DisplayName("DL-07: Vor einem weiteren Folgebeleg nennt die Rückfrage den vorhandenen (A-F-34, D-F-26)")
+    void rueckfrageVorWeiteremFolgebeleg() {
+        Lieferschein lieferschein = new Lieferschein();
+        lieferschein.setBelegnummer("LS-2026-000001");
+        bestand.add(lieferschein);
+
+        assertNull(controller.rueckfrageFolgebeleg(lieferschein), "erster Folgebeleg ohne Rückfrage");
+        Meldung erster = controller.erzeugeFolgebeleg(lieferschein, false);
+        assertEquals(MeldungsTyp.ERFOLG, erster.typ());
+        assertTrue(erster.text().contains("R-2026-000009"));
+
+        String rueckfrage = controller.rueckfrageFolgebeleg(lieferschein);
+        assertTrue(rueckfrage.contains("Rechnung R-2026-000009"), rueckfrage);
+        assertTrue(rueckfrage.contains("dieselbe Lieferung"), rueckfrage);
+        assertEquals(MeldungsTyp.FEHLER, controller.erzeugeFolgebeleg(lieferschein, false).typ());
+        assertEquals(MeldungsTyp.ERFOLG, controller.erzeugeFolgebeleg(lieferschein, true).typ());
+    }
+
     private static Rechnung rechnung(String nummer, String kunde, String kundenNr,
                                      boolean versendet) {
         Rechnung rechnung = new Rechnung();
@@ -152,6 +172,22 @@ class DokumentListenControllerTest {
         @Override
         public Dokument erzeugeFolgebeleg(String belegnummer) {
             throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public Dokument erzeugeFolgebeleg(String belegnummer, boolean weitererErlaubt) {
+            if (!weitererErlaubt && !gueltigeFolgebelege(belegnummer).isEmpty()) {
+                throw new IllegalStateException("Es gibt bereits einen Folgebeleg.");
+            }
+            Dokument folgebeleg = rechnung("R-2026-000009", "Hoffmann Elektrotechnik GmbH", "K-000001", false);
+            folgebeleg.setVorgaengerNr(belegnummer);
+            bestand.add(folgebeleg);
+            return folgebeleg;
+        }
+
+        @Override
+        public List<Dokument> gueltigeFolgebelege(String belegnummer) {
+            return bestand.stream().filter(d -> belegnummer.equals(d.getVorgaengerNr())).toList();
         }
 
         @Override

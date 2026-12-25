@@ -19,6 +19,7 @@ import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * Standardimplementierung des {@link DokumentService} (Komponente A, Kapitel 7):
@@ -161,10 +162,20 @@ public class StandardDokumentService implements DokumentService {
         return beleg;
     }
 
+    /** Überschrieben statt geerbt, damit der Aufruf über den Transaktions-Proxy läuft (GR-01). */
     @Override
     @Transactional
     public Dokument erzeugeFolgebeleg(String belegnummer) {
+        return erzeugeFolgebeleg(belegnummer, false);
+    }
+
+    @Override
+    @Transactional
+    public Dokument erzeugeFolgebeleg(String belegnummer, boolean weitererErlaubt) {
         Dokument vorgaenger = pruefeBeleg(belegnummer);
+        if (!weitererErlaubt) {
+            pruefeOhneFolgebeleg(vorgaenger, "Bitte bestätigen, wenn trotzdem ein weiterer entstehen soll");
+        }
         LocalDate datum = LocalDate.now();
 
         Dokument folgebeleg = switch (vorgaenger.belegtyp()) {
@@ -202,6 +213,27 @@ public class StandardDokumentService implements DokumentService {
         repository.speichere(folgebeleg);
         ereignisse.publishEvent(new DatenGeaendertEreignis(DatenBereich.DOKUMENTE));
         return folgebeleg;
+    }
+
+    @Override
+    public List<Dokument> gueltigeFolgebelege(String belegnummer) {
+        return repository.folgebelege(belegnummer).stream()
+                .filter(d -> d.getStatus() != DokumentStatus.STORNIERT)
+                .filter(d -> !(d instanceof Rechnung rechnung && rechnung.istStornorechnung()))
+                .toList();
+    }
+
+    /** Lehnt ab, solange aus dem Beleg ein gültiger Folgebeleg entstanden ist (A-F-34). */
+    private void pruefeOhneFolgebeleg(Dokument dokument, String abhilfe) {
+        List<Dokument> folgebelege = gueltigeFolgebelege(dokument.getBelegnummer());
+        if (!folgebelege.isEmpty()) {
+            throw new IllegalStateException("Zu " + dokument.getBelegnummer()
+                    + " gibt es bereits einen gültigen Folgebeleg: "
+                    + folgebelege.stream()
+                            .map(d -> d.belegtyp().anzeigename() + " " + d.getBelegnummer())
+                            .collect(Collectors.joining(", "))
+                    + ". " + abhilfe + " (A-F-34).");
+        }
     }
 
     @Override

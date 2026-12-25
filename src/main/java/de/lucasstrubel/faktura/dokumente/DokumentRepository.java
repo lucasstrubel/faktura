@@ -15,6 +15,11 @@ public interface DokumentRepository {
 
     List<Dokument> alle();
 
+    /** Alle unmittelbar aus dem Beleg erzeugten Belege, auch stornierte (GR-05). */
+    default List<Dokument> folgebelege(String belegnummer) {
+        return alle().stream().filter(d -> belegnummer.equals(d.getVorgaengerNr())).toList();
+    }
+
     default int anzahlFuerKunde(String kundennummer) {
         return (int) alle().stream().filter(d -> kundennummer.equals(d.getKundenReferenz())).count();
     }

@@ -29,9 +29,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Modultestplan Komponente A (Dokument Modultestplan.md): TC-01 bis TC-13,
- * dazu die Weiterentwicklung 3.0 (DZ-01 bis DZ-10: Stornorechnung,
+ * dazu die Weiterentwicklung (DZ-01 bis DZ-10 aus 3.0: Stornorechnung,
  * Zahlungseingang, Leistungsdatum, Datumsprüfung, Aussteller-Snapshot,
- * Pflichtprofil, Nummernschutz, Umsatzsteuer je Satz).
+ * Pflichtprofil, Nummernschutz, Umsatzsteuer je Satz; ab DZ-11 aus 3.3:
+ * weitere Folgebelege, Storno beim Kunden, Zahlung zurücknehmen, Empfänger,
+ * Entwürfe, 0 %).
  * Die Schnittstellen der Komponenten B und C werden durch Stubs ersetzt,
  * der PDF-Export durch einen No-Op-Stub.
  */
@@ -425,5 +427,38 @@ class DokumentzyklusTest {
         assertEquals(new BigDecimal("0.27"), zeilen.get(1).steuer());
         assertEquals(new BigDecimal("3.77"), rechnung.getSummeSteuer());
         assertEquals(new BigDecimal("55.17"), rechnung.getSummeBrutto());
+    }
+
+    @Test
+    @DisplayName("DZ-11: Ein weiterer Folgebeleg entsteht nur nach Bestätigung — keine zweite Rechnung aus Versehen (A-F-34)")
+    void dz11WeitererFolgebelegNurNachBestaetigung() {
+        Lieferschein lieferschein = service.erstelleLieferschein(KUNDE_NR,
+                List.of(new Positionsangabe(PRODUKT_NR, 1)), null);
+        Dokument erste = service.erzeugeFolgebeleg(lieferschein.getBelegnummer());
+
+        IllegalStateException fehler = assertThrows(IllegalStateException.class,
+                () -> service.erzeugeFolgebeleg(lieferschein.getBelegnummer()));
+        assertTrue(fehler.getMessage().contains(erste.getBelegnummer()), fehler.getMessage());
+        assertEquals(2, repository.alle().size(), "keine zweite Rechnung");
+
+        Dokument zweite = service.erzeugeFolgebeleg(lieferschein.getBelegnummer(), true);
+        assertTrue(zweite.getBelegnummer().endsWith("-000002"), "die Ablehnung verbraucht keine Nummer (GR-01)");
+        assertEquals(2, service.gueltigeFolgebelege(lieferschein.getBelegnummer()).size());
+    }
+
+    @Test
+    @DisplayName("DZ-12: Nach einer Stornierung entsteht der Folgebeleg wieder ohne Bestätigung (A-F-34)")
+    void dz12FolgebelegNachStornierung() {
+        Lieferschein lieferschein = service.erstelleLieferschein(KUNDE_NR,
+                List.of(new Positionsangabe(PRODUKT_NR, 1)), null);
+        Dokument erste = service.erzeugeFolgebeleg(lieferschein.getBelegnummer());
+        service.versende(erste.getBelegnummer());
+        service.storniere(erste.getBelegnummer());
+
+        assertTrue(service.gueltigeFolgebelege(lieferschein.getBelegnummer()).isEmpty());
+        assertTrue(service.gueltigeFolgebelege(erste.getBelegnummer()).isEmpty(),
+                "die Stornorechnung ist kein Folgebeleg");
+        assertEquals(lieferschein.getBelegnummer(),
+                service.erzeugeFolgebeleg(lieferschein.getBelegnummer()).getVorgaengerNr());
     }
 }

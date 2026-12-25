@@ -149,6 +149,16 @@ public class JdbcDokumentRepository implements DokumentRepository {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public List<Dokument> folgebelege(String belegnummer) {
+        String filter = " WHERE belegnummer IN (SELECT belegnummer FROM dokument WHERE vorgaenger_nr = ?)";
+        Map<String, List<Dokumentposition>> positionen = ladePositionen(filter, belegnummer);
+        Map<String, List<Steuerzeile>> steuern = ladeSteuern(filter, belegnummer);
+        return jdbc.query("SELECT * FROM dokument WHERE vorgaenger_nr = ? ORDER BY belegnummer",
+                (rs, zeilenNr) -> baueDokument(rs, positionen, steuern), belegnummer);
+    }
+
+    @Override
     public int anzahlFuerKunde(String kundennummer) {
         Integer anzahl = jdbc.queryForObject("SELECT COUNT(*) FROM dokument WHERE kunden_referenz = ?", Integer.class, kundennummer);
         return anzahl == null ? 0 : anzahl;
