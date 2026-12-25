@@ -478,4 +478,35 @@ class DokumentzyklusTest {
         assertTrue(service.storniere(versendet.getBelegnummer(), false).istStornorechnung(),
                 "nach dem Versand entsteht sie immer");
     }
+
+    @Test
+    @DisplayName("DZ-14: Ein Zahlungseingang lässt sich zurücknehmen; danach ist die Rechnung offen und stornierbar (A-F-28)")
+    void dz14ZahlungZuruecknehmen() {
+        Rechnung rechnung = versendeteRechnung();
+        assertThrows(IllegalStateException.class,
+                () -> service.nimmZahlungZurueck(rechnung.getBelegnummer()), "nichts erfasst");
+        service.markiereBezahlt(rechnung.getBelegnummer(), LocalDate.now());
+
+        service.nimmZahlungZurueck(rechnung.getBelegnummer());
+
+        Rechnung gelesen = (Rechnung) repository.findeNachNummer(rechnung.getBelegnummer());
+        assertFalse(gelesen.istBezahlt());
+        assertEquals(DokumentStatus.VERSENDET, gelesen.getStatus());
+        assertTrue(service.storniere(rechnung.getBelegnummer()).istStornorechnung());
+
+        Angebot angebot = service.erstelleAngebot(KUNDE_NR,
+                List.of(new Positionsangabe(PRODUKT_NR, 1)), null);
+        assertEquals("Beleg", assertThrows(ValidierungsException.class,
+                () -> service.nimmZahlungZurueck(angebot.getBelegnummer())).getFeldname());
+    }
+
+    @Test
+    @DisplayName("DZ-15: Ein Zahlungsdatum in der Zukunft wird abgelehnt (A-F-28)")
+    void dz15ZahlungsdatumInDerZukunft() {
+        Rechnung rechnung = versendeteRechnung();
+        assertEquals("Zahlungsdatum", assertThrows(ValidierungsException.class,
+                () -> service.markiereBezahlt(rechnung.getBelegnummer(), LocalDate.now().plusDays(1)))
+                .getFeldname());
+        assertFalse(((Rechnung) repository.findeNachNummer(rechnung.getBelegnummer())).istBezahlt());
+    }
 }

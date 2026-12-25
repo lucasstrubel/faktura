@@ -219,6 +219,11 @@ class KennzahlenDienstTest {
         }
 
         @Override
+        public void nimmZahlungZurueck(String rechnungsnummer) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
         public List<Rechnung> offeneRechnungen() {
             throw new UnsupportedOperationException();
         }

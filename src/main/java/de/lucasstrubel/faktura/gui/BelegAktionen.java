@@ -5,8 +5,9 @@ package de.lucasstrubel.faktura.gui;
  * inhaltliche Änderungsaktionen sind bei versendeten/stornierten Belegen
  * deaktiviert, der PDF-Export bleibt stets verfügbar. Stornieren und
  * Zahlungseingang gelten für offene und versendete Rechnungen, die weder
- * bezahlt noch selbst eine Stornorechnung sind (A-F-28, A-F-29).
+ * bezahlt noch selbst eine Stornorechnung sind; bei einer bezahlten Rechnung
+ * lässt sich stattdessen der Zahlungseingang zurücknehmen (A-F-28, A-F-29).
  */
 public record BelegAktionen(boolean stornierbar, boolean aenderbar, boolean pdfExport,
-                            boolean bezahltMarkierbar) {
+                            boolean bezahltMarkierbar, boolean zahlungRuecknehmbar) {
 }

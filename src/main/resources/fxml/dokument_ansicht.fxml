@@ -55,6 +55,10 @@
                 <Button fx:id="bezahltKnopf" text="Bezahlt" onAction="#markiereBezahlt">
                     <tooltip><Tooltip text="Zahlungseingang erfassen; zählt dann nicht mehr als offen"/></tooltip>
                 </Button>
+                <Button fx:id="zahlungZurueckKnopf" text="Zahlung zurücknehmen" onAction="#nimmZahlungZurueck"
+                        visible="false" managed="false">
+                    <tooltip><Tooltip text="Irrtümlich erfassten Zahlungseingang entfernen; die Rechnung ist wieder offen"/></tooltip>
+                </Button>
                 <Button fx:id="stornierenKnopf" text="Stornieren" onAction="#storniere">
                     <tooltip><Tooltip text="Rechnung stornieren; versendete Rechnungen über eine Stornorechnung. Belege werden nie gelöscht (GR-01)"/></tooltip>
                 </Button>

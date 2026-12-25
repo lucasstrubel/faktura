@@ -322,6 +322,10 @@ class OberflaechenControllerTest {
         }
 
         @Override
+        public void nimmZahlungZurueck(String rechnungsnummer) {
+        }
+
+        @Override
         public Summen berechneSummen(List<Positionsangabe> positionen) {
             return summen;
         }
@@ -398,5 +402,17 @@ class OberflaechenControllerTest {
 
         assertFalse(wizard.weiter());
         assertEquals("Zahlungsziel", wizard.getLetzteMeldung().feldname());
+    }
+
+    @Test
+    @DisplayName("ZE-03: Die Rücknahme eines Zahlungseingangs braucht eine Bestätigung und wird gemeldet (A-F-28, D-F-28)")
+    void zahlungsruecknahmeNurMitBestaetigung() {
+        DokumentListenController controller = new DokumentListenController(dokumentService);
+
+        assertNull(controller.nimmZahlungZurueck("R-2026-000124", false));
+
+        Meldung meldung = controller.nimmZahlungZurueck("R-2026-000124", true);
+        assertEquals(MeldungsTyp.ERFOLG, meldung.typ());
+        assertTrue(meldung.text().contains("R-2026-000124"));
     }
 }

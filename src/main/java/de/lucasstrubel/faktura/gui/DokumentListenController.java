@@ -61,7 +61,8 @@ public class DokumentListenController {
      * markieren</i> für offene oder versendete, noch unbezahlte Rechnungen,
      * die nicht selbst Stornorechnung sind (F-14, A-F-28, A-F-29);
      * inhaltliche Änderungen nur solange der Beleg nicht versendet/storniert
-     * ist (F-08, GR-02); PDF-Export immer.
+     * ist (F-08, GR-02); PDF-Export immer. Eine bezahlte Rechnung erlaubt
+     * stattdessen, den Zahlungseingang zurückzunehmen (A-F-28).
      */
     public BelegAktionen aktionenFuer(Dokument dokument) {
         boolean offeneForderung = dokument instanceof Rechnung rechnung
@@ -71,7 +72,8 @@ public class DokumentListenController {
                 && !rechnung.istStornorechnung();
         boolean aenderbar = dokument.getStatus() == DokumentStatus.ENTWURF
                 || dokument.getStatus() == DokumentStatus.OFFEN;
-        return new BelegAktionen(offeneForderung, aenderbar, true, offeneForderung);
+        boolean bezahlt = dokument instanceof Rechnung rechnung && rechnung.istBezahlt();
+        return new BelegAktionen(offeneForderung, aenderbar, true, offeneForderung, bezahlt);
     }
 
     /**
@@ -164,6 +166,23 @@ public class DokumentListenController {
             return Meldung.fehler(e.getFeldname(), e.getMessage());
         } catch (IllegalStateException e) {
             return Meldung.fehler(null, e.getMessage());
+        }
+    }
+
+    /**
+     * Nimmt einen irrtümlich erfassten Zahlungseingang nach Bestätigung zurück
+     * (A-F-28, D-F-28); ohne Bestätigung geschieht nichts.
+     */
+    public Meldung nimmZahlungZurueck(String rechnungsnummer, boolean bestaetigt) {
+        if (!bestaetigt) {
+            return null;
+        }
+        try {
+            dokumentService.nimmZahlungZurueck(rechnungsnummer);
+            return Meldung.erfolg("Der Zahlungseingang für " + rechnungsnummer
+                    + " wurde zurückgenommen; die Rechnung ist wieder offen.");
+        } catch (RuntimeException e) {
+            return FxMeldung.zuMeldung(e);
         }
     }
 

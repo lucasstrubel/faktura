@@ -87,6 +87,7 @@ public class DokumentAnsichtController {
     @FXML private Button versendenKnopf;
     @FXML private Button stornierenKnopf;
     @FXML private Button bezahltKnopf;
+    @FXML private Button zahlungZurueckKnopf;
     @FXML private MenuButton ausgabeMenue;
     @FXML private MenuItem pdfEintrag;
     @FXML private MenuItem eRechnungEintrag;
@@ -193,12 +194,14 @@ public class DokumentAnsichtController {
         versenden.setOnAction(e -> versende());
         MenuItem bezahlt = new MenuItem("Als bezahlt markieren…");
         bezahlt.setOnAction(e -> markiereBezahlt());
+        MenuItem zahlungZurueck = new MenuItem("Zahlungseingang zurücknehmen…");
+        zahlungZurueck.setOnAction(e -> nimmZahlungZurueck());
         MenuItem stornieren = new MenuItem("Stornieren");
         stornieren.setOnAction(e -> storniere());
         MenuItem pdf = new MenuItem("Als PDF speichern…");
         pdf.setOnAction(e -> exportierePdf());
 
-        ContextMenu menue = new ContextMenu(folgebeleg, versenden, bezahlt, stornieren,
+        ContextMenu menue = new ContextMenu(folgebeleg, versenden, bezahlt, zahlungZurueck, stornieren,
                 new SeparatorMenuItem(), pdf);
         tabelle.setContextMenu(menue);
         menue.setOnShowing(e -> {
@@ -211,6 +214,7 @@ public class DokumentAnsichtController {
             folgebeleg.setDisable(dokument.belegtyp() == Belegtyp.RECHNUNG);
             versenden.setDisable(!verfuegbar.aenderbar());
             bezahlt.setDisable(!verfuegbar.bezahltMarkierbar());
+            zahlungZurueck.setDisable(!verfuegbar.zahlungRuecknehmbar());
             stornieren.setDisable(!verfuegbar.stornierbar());
             pdf.setDisable(!verfuegbar.pdfExport());
         });
@@ -267,6 +271,7 @@ public class DokumentAnsichtController {
         Dokument dokument = auswahl();
         // Das Menü bleibt immer offen: „Alle Belege als CSV…“ braucht keine
         // Auswahl. Gesperrt werden nur die beleggebundenen Einträge.
+        zeigeZahlungsaktion(false);
         if (dokument == null) {
             folgebelegKnopf.setDisable(true);
             versendenKnopf.setDisable(true);
@@ -283,6 +288,7 @@ public class DokumentAnsichtController {
         versendenKnopf.setDisable(!verfuegbar.aenderbar());
         stornierenKnopf.setDisable(!verfuegbar.stornierbar());
         bezahltKnopf.setDisable(!verfuegbar.bezahltMarkierbar());
+        zeigeZahlungsaktion(verfuegbar.zahlungRuecknehmbar());
 
         pdfEintrag.setDisable(!verfuegbar.pdfExport());
         druckenEintrag.setDisable(!verfuegbar.pdfExport());
@@ -291,6 +297,17 @@ public class DokumentAnsichtController {
         eRechnungEintrag.setDisable(!(dokument instanceof Rechnung
                 && (dokument.getStatus() == DokumentStatus.OFFEN
                         || dokument.getStatus() == DokumentStatus.VERSENDET)));
+    }
+
+    /**
+     * „Bezahlt“ und „Zahlung zurücknehmen“ teilen sich einen Platz in der
+     * Werkzeugleiste: Je Rechnung ist höchstens eine der beiden Aktionen möglich.
+     */
+    private void zeigeZahlungsaktion(boolean ruecknahme) {
+        bezahltKnopf.setVisible(!ruecknahme);
+        bezahltKnopf.setManaged(!ruecknahme);
+        zahlungZurueckKnopf.setVisible(ruecknahme);
+        zahlungZurueckKnopf.setManaged(ruecknahme);
     }
 
     /** Baut den Detailbereich zum gewählten Beleg auf (D-F-19). */
@@ -495,6 +512,19 @@ public class DokumentAnsichtController {
                         "Bezahlt am", LocalDate.now())
                 .ifPresent(datum -> FxMeldung.zeige(
                         controller.markiereBezahlt(dokument.getBelegnummer(), datum), null));
+    }
+
+    /** Irrtümlich erfassten Zahlungseingang nach Bestätigung zurücknehmen (A-F-28, D-F-28). */
+    @FXML
+    private void nimmZahlungZurueck() {
+        if (!(auswahl() instanceof Rechnung rechnung)) {
+            return;
+        }
+        boolean bestaetigt = FxMeldung.bestaetige("Zahlungseingang zurücknehmen",
+                "Den Zahlungseingang vom " + TabellenFormat.datum(rechnung.getBezahltAm())
+                        + " für Rechnung " + rechnung.getBelegnummer() + " zurücknehmen?\n"
+                        + "Die Rechnung gilt danach wieder als offen.");
+        FxMeldung.zeige(controller.nimmZahlungZurueck(rechnung.getBelegnummer(), bestaetigt), null);
     }
 
     @FXML

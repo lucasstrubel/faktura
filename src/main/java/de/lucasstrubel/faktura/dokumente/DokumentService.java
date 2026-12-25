@@ -78,8 +78,14 @@ public interface DokumentService {
      */
     Rechnung storniere(String rechnungsnummer, boolean beimKunden);
 
-    /** Erfasst den Zahlungseingang einer offenen oder versendeten Rechnung (A-F-28). */
+    /**
+     * Erfasst den Zahlungseingang einer offenen oder versendeten Rechnung
+     * (A-F-28); das Datum liegt zwischen Rechnungsdatum und heute.
+     */
     void markiereBezahlt(String rechnungsnummer, LocalDate bezahltAm);
+
+    /** Nimmt einen irrtümlich erfassten Zahlungseingang zurück (A-F-28). */
+    void nimmZahlungZurueck(String rechnungsnummer);
 
     List<Dokument> alleDokumente();
 

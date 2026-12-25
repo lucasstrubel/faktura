@@ -22,6 +22,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -125,6 +126,21 @@ class DokumentListenControllerTest {
         assertTrue(versendet.contains("Stornorechnung"), versendet);
     }
 
+    @Test
+    @DisplayName("DL-09: Eine bezahlte Rechnung bietet nur noch die Rücknahme der Zahlung an (A-F-28, D-F-28)")
+    void aktionenEinerBezahltenRechnung() {
+        Rechnung rechnung = (Rechnung) bestand.get(1);
+        assertTrue(controller.aktionenFuer(rechnung).bezahltMarkierbar());
+        assertFalse(controller.aktionenFuer(rechnung).zahlungRuecknehmbar());
+
+        rechnung.markiereBezahlt(LocalDate.of(2026, 7, 2));
+
+        BelegAktionen aktionen = controller.aktionenFuer(rechnung);
+        assertTrue(aktionen.zahlungRuecknehmbar());
+        assertFalse(aktionen.bezahltMarkierbar());
+        assertFalse(aktionen.stornierbar());
+    }
+
     private static Rechnung rechnung(String nummer, String kunde, String kundenNr,
                                      boolean versendet) {
         Rechnung rechnung = new Rechnung();
@@ -219,6 +235,11 @@ class DokumentListenControllerTest {
 
         @Override
         public void markiereBezahlt(String rechnungsnummer, LocalDate bezahltAm) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public void nimmZahlungZurueck(String rechnungsnummer) {
             throw new UnsupportedOperationException();
         }
 

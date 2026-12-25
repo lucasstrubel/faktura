@@ -6,6 +6,8 @@ import de.lucasstrubel.faktura.gemeinsam.DatenBereich;
 import de.lucasstrubel.faktura.gemeinsam.DatenGeaendertEreignis;
 import de.lucasstrubel.faktura.gemeinsam.ValidierungsException;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,6 +31,8 @@ import java.util.stream.Collectors;
  */
 @Service
 public class StandardDokumentService implements DokumentService {
+
+    private static final Logger LOG = LoggerFactory.getLogger(StandardDokumentService.class);
 
     /** Standard-Zahlungsziel in Kalendertagen ab Rechnungsdatum (GR-06, F-14). */
     public static final int STANDARD_ZAHLUNGSZIEL_TAGE = 14;
@@ -323,8 +327,27 @@ public class StandardDokumentService implements DokumentService {
             throw new ValidierungsException("Zahlungsdatum",
                     "Das 'Zahlungsdatum' darf nicht vor dem Rechnungsdatum liegen (A-F-28).");
         }
+        // Nur bei der Eingabe geprüft: Zukünftige Daten aus Beständen vor 3.3 bleiben lesbar
+        if (bezahltAm.isAfter(LocalDate.now())) {
+            throw new ValidierungsException("Zahlungsdatum",
+                    "Das 'Zahlungsdatum' darf nicht in der Zukunft liegen (A-F-28).");
+        }
         rechnung.markiereBezahlt(bezahltAm);
         repository.speichere(rechnung);
+        ereignisse.publishEvent(new DatenGeaendertEreignis(DatenBereich.DOKUMENTE));
+    }
+
+    @Override
+    @Transactional
+    public void nimmZahlungZurueck(String rechnungsnummer) {
+        Dokument dokument = pruefeBeleg(rechnungsnummer);
+        if (!(dokument instanceof Rechnung rechnung)) {
+            throw new ValidierungsException("Beleg",
+                    "Nur Rechnungen haben einen Zahlungseingang (A-F-28).");
+        }
+        LocalDate bisher = rechnung.nimmZahlungZurueck();
+        repository.speichere(rechnung);
+        LOG.info("Zahlungseingang vom {} für {} zurückgenommen", bisher, rechnungsnummer);
         ereignisse.publishEvent(new DatenGeaendertEreignis(DatenBereich.DOKUMENTE));
     }
 

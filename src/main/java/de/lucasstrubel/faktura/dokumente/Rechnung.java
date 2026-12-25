@@ -45,7 +45,8 @@ public class Rechnung extends Dokument {
         }
         if (istBezahlt()) {
             throw new IllegalStateException("Die Rechnung " + getBelegnummer()
-                    + " ist bereits bezahlt und kann nicht storniert werden (A-F-28).");
+                    + " ist bereits bezahlt und kann nicht storniert werden; zuerst den "
+                    + "Zahlungseingang zurücknehmen (A-F-28).");
         }
         setzeStatus(DokumentStatus.STORNIERT);
         this.storniertAm = datum;
@@ -63,8 +64,9 @@ public class Rechnung extends Dokument {
 
     /**
      * Erfasst den Zahlungseingang (A-F-28). Die Zahlung ändert den Inhalt
-     * der Rechnung nicht und ist deshalb auch nach dem Versand zulässig; sie
-     * wird genau einmal erfasst.
+     * der Rechnung nicht und ist deshalb auch nach dem Versand zulässig. Ein
+     * erfasstes Datum wird nicht überschrieben, sondern zuerst mit
+     * {@link #nimmZahlungZurueck()} entfernt.
      */
     public void markiereBezahlt(LocalDate datum) {
         if (datum == null) {
@@ -82,6 +84,22 @@ public class Rechnung extends Dokument {
                     + " ist bereits als bezahlt erfasst (" + bezahltAm + ").");
         }
         this.bezahltAm = datum;
+    }
+
+    /**
+     * Nimmt einen irrtümlich erfassten Zahlungseingang zurück (A-F-28). Die
+     * Rechnung ist danach wieder offen und kann storniert werden.
+     *
+     * @return das bisherige Zahlungsdatum
+     */
+    public LocalDate nimmZahlungZurueck() {
+        if (!istBezahlt()) {
+            throw new IllegalStateException("Für die Rechnung " + getBelegnummer()
+                    + " ist kein Zahlungseingang erfasst (A-F-28).");
+        }
+        LocalDate bisher = bezahltAm;
+        this.bezahltAm = null;
+        return bisher;
     }
 
     public boolean istBezahlt() {
