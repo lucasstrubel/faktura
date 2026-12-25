@@ -730,4 +730,62 @@ class DokumentzyklusTest {
         assertEquals(Nullsteuergrund.KLEINUNTERNEHMER, service.erzeugeFolgebeleg("AN-2026-000900")
                 .getPositionen().get(0).getNullsteuergrund());
     }
+
+    @Test
+    @DisplayName("DZ-27: Ist das Produkt eines Belegs vor 3.3 inzwischen besteuert, nennt die Ablehnung den Weg zum Folgebeleg (A-F-37)")
+    void dz27ProduktInzwischenBesteuert() {
+        Produkt nachhilfe = produkt("P-000002", "Nachhilfe", "30.00", "0.19");
+        produkte.put("P-000002", nachhilfe);
+        Lieferschein alt = new Lieferschein();
+        alt.setBelegnummer("LS-2026-000900");
+        alt.setDatum(LocalDate.now());
+        alt.setzeKunde(kunde);
+        alt.setzePositionen(List.of(altePosition()));
+        alt.versende();
+        repository.speichere(alt);
+
+        ValidierungsException ablehnung = assertThrows(ValidierungsException.class,
+                () -> service.erzeugeFolgebeleg("LS-2026-000900"));
+        assertTrue(ablehnung.getMessage().contains("vorübergehend 0 %"), ablehnung.getMessage());
+
+        nachhilfe.setSteuersatz(new BigDecimal("0.00"));
+        nachhilfe.setNullsteuergrund(Nullsteuergrund.KLEINUNTERNEHMER);
+        Dokumentposition position = service.erzeugeFolgebeleg("LS-2026-000900").getPositionen().get(0);
+        assertEquals(new BigDecimal("30.00"), position.getEinzelpreisNetto());
+        assertEquals(Nullsteuergrund.KLEINUNTERNEHMER, position.getNullsteuergrund());
+    }
+
+    @Test
+    @DisplayName("DZ-28: Die Stornorechnung zu einer 0-%-Rechnung vor 3.3 übernimmt den Grund vom Produkt; ohne ihn entsteht sie trotzdem (A-F-29, A-F-37)")
+    void dz28StornoAlterNullsteuer() {
+        Produkt nachhilfe = produkt("P-000002", "Nachhilfe", "30.00", "0.00");
+        produkte.put("P-000002", nachhilfe);
+
+        Rechnung ohneGrund = service.storniere(alteRechnung("R-2026-000900").getBelegnummer());
+        assertTrue(ohneGrund.istStornorechnung());
+        assertNull(ohneGrund.getPositionen().get(0).getNullsteuergrund());
+
+        nachhilfe.setNullsteuergrund(Nullsteuergrund.KLEINUNTERNEHMER);
+        Rechnung mitGrund = service.storniere(alteRechnung("R-2026-000950").getBelegnummer());
+        assertEquals(Nullsteuergrund.KLEINUNTERNEHMER, mitGrund.getPositionen().get(0).getNullsteuergrund());
+        assertEquals(new BigDecimal("-30.00"), mitGrund.getSummeBrutto());
+    }
+
+    private Rechnung alteRechnung(String nummer) {
+        Rechnung alt = new Rechnung();
+        alt.setBelegnummer(nummer);
+        alt.setDatum(LocalDate.now());
+        alt.setzeKunde(kunde);
+        alt.setzeAussteller(TestBelege.FIRMA);
+        alt.setzePositionen(List.of(altePosition()));
+        alt.setzeStatus(DokumentStatus.OFFEN);
+        alt.versende();
+        repository.speichere(alt);
+        return alt;
+    }
+
+    private static Dokumentposition altePosition() {
+        return new Dokumentposition("P-000002", "Nachhilfe", 1,
+                new BigDecimal("30.00"), new BigDecimal("0.00"), "Stück", "C62");
+    }
 }

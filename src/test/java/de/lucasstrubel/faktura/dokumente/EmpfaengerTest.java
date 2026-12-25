@@ -209,4 +209,16 @@ class EmpfaengerTest {
             return new PDFTextStripper().getText(pdf);
         }
     }
+
+    @Test
+    @DisplayName("EMP-07: Nach einer Umfirmierung erhält ein Beleg vor 3.3 das Land, aber nicht die USt-IdNr. des neuen Unternehmens (A-F-38)")
+    void umfirmierung() {
+        Rechnung alt = rechnung();
+        alt.setzeKunde("K-000001", "Wiener e.U.", "Ring 1, 1010 Wien");
+
+        Empfaenger empfaenger = Empfaenger.ermittle(alt, wienerKunde());
+
+        assertEquals("AT", empfaenger.land());
+        assertNull(empfaenger.ustIdNr());
+    }
 }

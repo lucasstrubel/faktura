@@ -367,7 +367,7 @@ public class StandardDokumentService implements DokumentService {
         storno.setzeAussteller(original.getAussteller() != null
                 ? original.getAussteller()
                 : firmenprofilService.fuerBeleg(true));
-        storno.setzePositionen(original.getPositionen().stream()
+        storno.setzePositionen(stornopositionen(original).stream()
                 .map(Dokumentposition::negiert)
                 .toList());
         storno.stelleBetragssnapshotWiederHer(original.getBetragssnapshot().negiert());
@@ -377,6 +377,18 @@ public class StandardDokumentService implements DokumentService {
         storno.setzeStatus(DokumentStatus.OFFEN);
         repository.speichere(storno);
         return storno;
+    }
+
+    /**
+     * Eine Rechnung vor Version 3.3 nennt keinen Grund für 0 % Umsatzsteuer; ohne
+     * ihn gäbe es zur Stornorechnung nie eine E-Rechnung. Er kommt deshalb vom
+     * Produkt, sofern er eindeutig ist. Ein fehlender hält das Storno nicht auf (A-F-37).
+     */
+    private List<Dokumentposition> stornopositionen(Rechnung original) {
+        List<Dokumentposition> ergaenzt = original.getPositionen().stream()
+                .map(this::ergaenzeNullsteuergrund)
+                .toList();
+        return hatEinheitlichenSteuerhinweis(ergaenzt) ? ergaenzt : original.getPositionen();
     }
 
     @Override
@@ -555,7 +567,7 @@ public class StandardDokumentService implements DokumentService {
      * Zeile, zu der genau ein Hinweis gehört. Kleinunternehmer dürfen daneben
      * keine Umsatzsteuer ausweisen; sie schuldeten sie sonst (§ 14c UStG).
      */
-    private static void pruefeNullsteuergruende(List<Dokumentposition> positionen) {
+    private void pruefeNullsteuergruende(List<Dokumentposition> positionen) {
         List<Dokumentposition> nullbesteuert = positionen.stream()
                 .filter(Dokumentposition::istNullbesteuert)
                 .toList();
@@ -563,10 +575,10 @@ public class StandardDokumentService implements DokumentService {
             if (position.getNullsteuergrund() == null) {
                 throw new ValidierungsException("Grund für 0 %", "Für '" + position.getBezeichnung()
                         + "' (" + position.getProduktReferenz() + ") mit 0 % Umsatzsteuer fehlt der Grund. "
-                        + "Bitte am Produkt ergänzen (A-F-37).");
+                        + abhilfeOhneGrund(position));
             }
         }
-        if (nullbesteuert.stream().map(Dokumentposition::getSteuerhinweis).distinct().count() > 1) {
+        if (!hatEinheitlichenSteuerhinweis(nullbesteuert)) {
             throw new ValidierungsException("Grund für 0 %", "Positionen mit 0 % Umsatzsteuer aus "
                     + "verschiedenen Gründen gehören auf getrennte Belege (A-F-37).");
         }
@@ -575,5 +587,26 @@ public class StandardDokumentService implements DokumentService {
             throw new ValidierungsException("Steuersatz", "Kleinunternehmer (§ 19 UStG) weisen keine "
                     + "Umsatzsteuer aus; der Beleg enthält aber auch besteuerte Positionen (A-F-37).");
         }
+    }
+
+    /**
+     * Ein inzwischen besteuertes Produkt führt keinen Grund für 0 %. Preis und
+     * Steuersatz der Position sind ein Snapshot, deshalb schadet es ihr nicht,
+     * das Produkt für den Folgebeleg kurz umzustellen.
+     */
+    private String abhilfeOhneGrund(Dokumentposition position) {
+        Produkt produkt = produktService.findeProdukt(position.getProduktReferenz());
+        return produkt == null || produkt.getSteuersatz().signum() == 0
+                ? "Bitte am Produkt ergänzen (A-F-37)."
+                : "Das Produkt ist inzwischen besteuert: Bitte dort vorübergehend 0 % mit Grund "
+                        + "eintragen, den Vorgang wiederholen und den Steuersatz zurückstellen (A-F-37).";
+    }
+
+    private static boolean hatEinheitlichenSteuerhinweis(List<Dokumentposition> positionen) {
+        return positionen.stream()
+                .filter(Dokumentposition::istNullbesteuert)
+                .map(Dokumentposition::getSteuerhinweis)
+                .distinct()
+                .count() <= 1;
     }
 }
