@@ -1,7 +1,6 @@
 package de.lucasstrubel.faktura.gui;
 
 import de.lucasstrubel.faktura.dokumente.BelegAusgabe;
-import de.lucasstrubel.faktura.dokumente.Belegtyp;
 import de.lucasstrubel.faktura.dokumente.Dokument;
 import de.lucasstrubel.faktura.dokumente.DokumentCsvExport;
 import de.lucasstrubel.faktura.dokumente.DokumentService;
@@ -83,6 +82,7 @@ public class DokumentAnsichtController {
     @FXML private TableColumn<Dokument, String> statusSpalte;
     @FXML private Label trefferAnzeige;
     @FXML private VBox detailBereich;
+    @FXML private Button bearbeitenKnopf;
     @FXML private Button folgebelegKnopf;
     @FXML private Button versendenKnopf;
     @FXML private Button stornierenKnopf;
@@ -188,6 +188,8 @@ public class DokumentAnsichtController {
      * Rückfrage ab („Angebot AN-… wirklich stornieren?“).
      */
     private void richteKontextmenueEin() {
+        MenuItem bearbeiten = new MenuItem("Bearbeiten…");
+        bearbeiten.setOnAction(e -> bearbeite());
         MenuItem folgebeleg = new MenuItem("Folgebeleg erzeugen");
         folgebeleg.setOnAction(e -> erzeugeFolgebeleg());
         MenuItem versenden = new MenuItem("Versenden");
@@ -201,8 +203,8 @@ public class DokumentAnsichtController {
         MenuItem pdf = new MenuItem("Als PDF speichern…");
         pdf.setOnAction(e -> exportierePdf());
 
-        ContextMenu menue = new ContextMenu(folgebeleg, versenden, bezahlt, zahlungZurueck, stornieren,
-                new SeparatorMenuItem(), pdf);
+        ContextMenu menue = new ContextMenu(bearbeiten, folgebeleg, versenden, bezahlt, zahlungZurueck,
+                stornieren, new SeparatorMenuItem(), pdf);
         tabelle.setContextMenu(menue);
         menue.setOnShowing(e -> {
             Dokument dokument = auswahl();
@@ -211,7 +213,8 @@ public class DokumentAnsichtController {
                 return;
             }
             BelegAktionen verfuegbar = controller.aktionenFuer(dokument);
-            folgebeleg.setDisable(dokument.belegtyp() == Belegtyp.RECHNUNG);
+            bearbeiten.setDisable(!verfuegbar.bearbeitbar());
+            folgebeleg.setDisable(!verfuegbar.folgebelegErzeugbar());
             versenden.setDisable(!verfuegbar.aenderbar());
             bezahlt.setDisable(!verfuegbar.bezahltMarkierbar());
             zahlungZurueck.setDisable(!verfuegbar.zahlungRuecknehmbar());
@@ -273,6 +276,7 @@ public class DokumentAnsichtController {
         // Auswahl. Gesperrt werden nur die beleggebundenen Einträge.
         zeigeZahlungsaktion(false);
         if (dokument == null) {
+            bearbeitenKnopf.setDisable(true);
             folgebelegKnopf.setDisable(true);
             versendenKnopf.setDisable(true);
             stornierenKnopf.setDisable(true);
@@ -284,7 +288,8 @@ public class DokumentAnsichtController {
             return;
         }
         BelegAktionen verfuegbar = controller.aktionenFuer(dokument);
-        folgebelegKnopf.setDisable(dokument.belegtyp() == Belegtyp.RECHNUNG);
+        bearbeitenKnopf.setDisable(!verfuegbar.bearbeitbar());
+        folgebelegKnopf.setDisable(!verfuegbar.folgebelegErzeugbar());
         versendenKnopf.setDisable(!verfuegbar.aenderbar());
         stornierenKnopf.setDisable(!verfuegbar.stornierbar());
         bezahltKnopf.setDisable(!verfuegbar.bezahltMarkierbar());
@@ -350,10 +355,10 @@ public class DokumentAnsichtController {
                 detailBereich.getChildren().add(
                         zeile("Bezahlt am", TabellenFormat.datum(rechnung.getBezahltAm())));
             }
-            if (rechnung.getStorniertAm() != null) {
-                detailBereich.getChildren().add(
-                        zeile("Storniert am", TabellenFormat.datum(rechnung.getStorniertAm())));
-            }
+        }
+        if (dokument.getStorniertAm() != null) {
+            detailBereich.getChildren().add(
+                    zeile("Storniert am", TabellenFormat.datum(dokument.getStorniertAm())));
         }
 
         Label positionenTitel = new Label("Positionen");
@@ -443,7 +448,16 @@ public class DokumentAnsichtController {
 
     @FXML
     private void oeffneBelegDialog() {
-        new BelegDialog(fenster(), dokumentService, kundenService, produktService).showAndWait();
+        new BelegDialog(fenster(), dokumentService, kundenService, produktService, null).showAndWait();
+    }
+
+    /** Entwurf eines Angebots, einer Auftragsbestätigung oder eines Lieferscheins ändern (A-F-35, D-F-29). */
+    @FXML
+    private void bearbeite() {
+        Dokument dokument = auswahl();
+        if (dokument != null) {
+            new BelegDialog(fenster(), dokumentService, kundenService, produktService, dokument).showAndWait();
+        }
     }
 
     /** Folgebeleg erzeugen; ein weiterer nur nach Rückfrage (A-F-34, D-F-26). */
@@ -478,12 +492,19 @@ public class DokumentAnsichtController {
     /**
      * Stornierung mit Bestätigungsdialog: Rechnungsnummer und Bruttosumme
      * (F-15). Bei einer offenen Rechnung entscheidet die Antwort, ob der Kunde
-     * sie schon hat und deshalb eine Stornorechnung entsteht (D-F-27).
+     * sie schon hat und deshalb eine Stornorechnung entsteht (D-F-27). Die
+     * Vorstufen der Rechnung werden nur gekennzeichnet (A-F-36, D-F-30).
      */
     @FXML
     private void storniere() {
         Dokument dokument = auswahl();
         if (dokument == null) {
+            return;
+        }
+        if (!(dokument instanceof Rechnung)) {
+            boolean bestaetigt = FxMeldung.bestaetige(dokument.belegtyp().anzeigename() + " stornieren",
+                    DokumentListenController.rueckfrageRueckzug(dokument));
+            FxMeldung.zeige(controller.zieheZurueck(dokument, bestaetigt), null);
             return;
         }
         String frage = DokumentListenController.rueckfrageStornierung(dokument);

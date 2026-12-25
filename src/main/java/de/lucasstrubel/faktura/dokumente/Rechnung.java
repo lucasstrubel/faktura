@@ -16,8 +16,6 @@ public class Rechnung extends Dokument {
 
     private LocalDate leistungsdatum;
     private LocalDate zahlungsziel;
-    private LocalDate storniertAm;
-    private String storniertVon;
     private LocalDate bezahltAm;
     private String stornoZu;
 
@@ -33,6 +31,7 @@ public class Rechnung extends Dokument {
      * Kunden, erzeugt die Fachlogik zusätzlich die Stornorechnung. Der Inhalt
      * der Rechnung bleibt unberührt — nur der Status wechselt (GR-02).
      */
+    @Override
     public void storniere(LocalDate datum, String benutzer) {
         if (getStatus() != DokumentStatus.OFFEN && getStatus() != DokumentStatus.VERSENDET) {
             throw new IllegalStateException(
@@ -48,9 +47,7 @@ public class Rechnung extends Dokument {
                     + " ist bereits bezahlt und kann nicht storniert werden; zuerst den "
                     + "Zahlungseingang zurücknehmen (A-F-28).");
         }
-        setzeStatus(DokumentStatus.STORNIERT);
-        this.storniertAm = datum;
-        this.storniertVon = benutzer;
+        kennzeichneAlsStorniert(datum, benutzer);
     }
 
     /** Storniert mit Datum, ohne Benutzerangabe (Rückwärtskompatibilität). */
@@ -126,14 +123,6 @@ public class Rechnung extends Dokument {
     public void setZahlungsziel(LocalDate zahlungsziel) {
         pruefeAenderbar();
         this.zahlungsziel = zahlungsziel;
-    }
-
-    public LocalDate getStorniertAm() {
-        return storniertAm;
-    }
-
-    public String getStorniertVon() {
-        return storniertVon;
     }
 
     public LocalDate getBezahltAm() {

@@ -83,6 +83,15 @@ public class Dokumentposition {
                 positionssummeNetto == null ? null : positionssummeNetto.negate());
     }
 
+    /**
+     * Dieselbe Position mit anderer Menge (A-F-35): Bezeichnung, Preis,
+     * Steuersatz und Einheit bleiben beim Bearbeiten eines Entwurfs erhalten.
+     */
+    Dokumentposition mitMenge(int neueMenge) {
+        return new Dokumentposition(produktReferenz, bezeichnung, neueMenge,
+                einzelpreisNetto, steuersatz, einheit, einheitCode);
+    }
+
     /** Persistierte Werte unverändert übernehmen; keine erneute Rundung beim Laden. */
     public static Dokumentposition wiederhergestellt(String produkt, String text, int menge,
             BigDecimal preis, BigDecimal steuer, String einheit, String code, BigDecimal netto) {

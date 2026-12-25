@@ -18,6 +18,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -164,5 +165,19 @@ class PdfBoxPdfExporterTest {
         try (PDDocument pdf = Loader.loadPDF(ziel.toFile())) {
             return new PDFTextStripper().getText(pdf);
         }
+    }
+
+    @Test
+    @DisplayName("PDF-07: Ein storniertes Angebot ist gekennzeichnet und nennt keine Gültigkeit mehr als Zusage (A-F-36)")
+    void storniertesAngebot() throws IOException {
+        Angebot angebot = TestBelege.angebot("AN-2026-000007", DokumentStatus.ENTWURF);
+        angebot.setGueltigBis(LocalDate.of(2026, 7, 9));
+        assertTrue(exportiereUndLies(angebot).contains("Dieses Angebot ist gültig bis zum 09.07.2026."));
+
+        angebot.storniere(LocalDate.of(2026, 6, 10), "Anwender");
+
+        String text = exportiereUndLies(angebot);
+        assertTrue(text.contains("*** STORNIERT ***"));
+        assertFalse(text.contains("Dieses Angebot ist gültig"));
     }
 }

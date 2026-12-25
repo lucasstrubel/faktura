@@ -219,6 +219,17 @@ class KennzahlenDienstTest {
         }
 
         @Override
+        public Dokument aendere(String belegnummer, String kundenNr, List<Positionsangabe> positionen,
+                                LocalDate datum) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public Dokument zieheZurueck(String belegnummer) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
         public void nimmZahlungZurueck(String rechnungsnummer) {
             throw new UnsupportedOperationException();
         }

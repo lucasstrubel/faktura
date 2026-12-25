@@ -204,4 +204,27 @@ class JdbcDokumentRepositoryTest {
         assertEquals(2, folgebelege.get(1).getPositionen().size());
         assertEquals(1, folgebelege.get(1).steueraufschluesselung().size());
     }
+
+    @Test
+    @DisplayName("JDB-09: Ein storniertes Angebot behält Inhalt, Stornodatum und -benutzer (A-F-36, BA-14)")
+    void storniertesAngebot() {
+        Angebot angebot = new Angebot();
+        angebot.setBelegnummer("AN-2026-000009");
+        angebot.setDatum(LocalDate.of(2026, 6, 9));
+        angebot.setGueltigBis(LocalDate.of(2026, 7, 9));
+        angebot.setzeKunde("K-000017", "Muster GmbH", "Hauptstr. 1, 68163 Mannheim");
+        angebot.setzePositionen(List.of(new Dokumentposition("P-000042", "Beratungsstunde", 2,
+                new BigDecimal("80.00"), new BigDecimal("0.19"))));
+        angebot.versende();
+        angebot.storniere(LocalDate.of(2026, 6, 10), "Anwender");
+        repository.speichere(angebot);
+
+        Angebot gelesen = (Angebot) repository.findeNachNummer("AN-2026-000009");
+
+        assertEquals(DokumentStatus.STORNIERT, gelesen.getStatus());
+        assertEquals(LocalDate.of(2026, 6, 10), gelesen.getStorniertAm());
+        assertEquals("Anwender", gelesen.getStorniertVon());
+        assertEquals(LocalDate.of(2026, 7, 9), gelesen.getGueltigBis());
+        assertEquals(new BigDecimal("190.40"), gelesen.getSummeBrutto());
+    }
 }

@@ -10,6 +10,7 @@ import de.lucasstrubel.faktura.dokumente.Rechnung;
 import de.lucasstrubel.faktura.dokumente.Summen;
 import de.lucasstrubel.faktura.dokumente.Auftragsbestaetigung;
 import de.lucasstrubel.faktura.dokumente.Lieferschein;
+import de.lucasstrubel.faktura.dokumente.TestBelege;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -141,6 +142,29 @@ class DokumentListenControllerTest {
         assertFalse(aktionen.stornierbar());
     }
 
+    @Test
+    @DisplayName("DL-10: Vorstufen sind als Entwurf bearbeitbar, bis zur Stornierung stornierbar; Rechnungen nie bearbeitbar (A-F-35, A-F-36)")
+    void aktionenDerVorstufen() {
+        BelegAktionen entwurf = controller.aktionenFuer(TestBelege.angebot("AN-2026-000005", DokumentStatus.ENTWURF));
+        assertTrue(entwurf.bearbeitbar());
+        assertTrue(entwurf.stornierbar());
+        assertTrue(entwurf.folgebelegErzeugbar());
+
+        BelegAktionen versendet = controller.aktionenFuer(TestBelege.angebot("AN-2026-000006", DokumentStatus.VERSENDET));
+        assertFalse(versendet.bearbeitbar());
+        assertTrue(versendet.stornierbar());
+        assertTrue(versendet.folgebelegErzeugbar());
+
+        BelegAktionen storniert = controller.aktionenFuer(TestBelege.angebot("AN-2026-000007", DokumentStatus.STORNIERT));
+        assertFalse(storniert.bearbeitbar());
+        assertFalse(storniert.stornierbar());
+        assertFalse(storniert.folgebelegErzeugbar());
+
+        BelegAktionen rechnung = controller.aktionenFuer(bestand.get(1));
+        assertFalse(rechnung.bearbeitbar());
+        assertFalse(rechnung.folgebelegErzeugbar());
+    }
+
     private static Rechnung rechnung(String nummer, String kunde, String kundenNr,
                                      boolean versendet) {
         Rechnung rechnung = new Rechnung();
@@ -235,6 +259,17 @@ class DokumentListenControllerTest {
 
         @Override
         public void markiereBezahlt(String rechnungsnummer, LocalDate bezahltAm) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public Dokument aendere(String belegnummer, String kundenNr, List<Positionsangabe> positionen,
+                                LocalDate datum) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public Dokument zieheZurueck(String belegnummer) {
             throw new UnsupportedOperationException();
         }
 

@@ -385,7 +385,8 @@ public class PdfBoxPdfExporter implements PdfExporter {
                         + "IBAN " + firma.iban() + bic);
             }
         }
-        if (dokument instanceof Angebot angebot && angebot.getGueltigBis() != null) {
+        if (dokument instanceof Angebot angebot && angebot.getGueltigBis() != null
+                && dokument.getStatus() != DokumentStatus.STORNIERT) {
             schreiber.absatz(schreiber.normal, 10, "Dieses Angebot ist gültig bis zum "
                     + format(angebot.getGueltigBis()) + ".");
         }

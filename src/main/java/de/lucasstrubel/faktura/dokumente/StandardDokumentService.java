@@ -71,10 +71,7 @@ public class StandardDokumentService implements DokumentService {
     @Transactional
     public Angebot erstelleAngebot(String kundenNr, List<Positionsangabe> positionen, LocalDate gueltigBis) {
         LocalDate datum = LocalDate.now();
-        if (gueltigBis != null && gueltigBis.isBefore(datum)) {
-            throw new ValidierungsException("Gültig bis",
-                    "'Gültig bis' darf nicht vor dem Angebotsdatum liegen (A-F-32).");
-        }
+        pruefeGueltigBis(gueltigBis, datum);
         Angebot angebot = new Angebot();
         return erstelleBeleg(angebot, kundenNr, positionen, datum, () ->
                 angebot.setGueltigBis(gueltigBis != null
@@ -177,8 +174,13 @@ public class StandardDokumentService implements DokumentService {
     @Transactional
     public Dokument erzeugeFolgebeleg(String belegnummer, boolean weitererErlaubt) {
         Dokument vorgaenger = pruefeBeleg(belegnummer);
+        if (vorgaenger.getStatus() == DokumentStatus.STORNIERT) {
+            throw new IllegalStateException("Aus dem stornierten Beleg " + belegnummer
+                    + " entsteht kein Folgebeleg (A-F-36).");
+        }
         if (!weitererErlaubt) {
-            pruefeOhneFolgebeleg(vorgaenger, "Bitte bestätigen, wenn trotzdem ein weiterer entstehen soll");
+            pruefeOhneFolgebeleg(vorgaenger,
+                    "Bitte bestätigen, wenn trotzdem ein weiterer entstehen soll (A-F-34).");
         }
         LocalDate datum = LocalDate.now();
 
@@ -229,7 +231,7 @@ public class StandardDokumentService implements DokumentService {
                 .toList();
     }
 
-    /** Lehnt ab, solange aus dem Beleg ein gültiger Folgebeleg entstanden ist (A-F-34). */
+    /** Lehnt ab, solange aus dem Beleg ein gültiger Folgebeleg entstanden ist (A-F-34 bis A-F-36). */
     private void pruefeOhneFolgebeleg(Dokument dokument, String abhilfe) {
         List<Dokument> folgebelege = gueltigeFolgebelege(dokument.getBelegnummer());
         if (!folgebelege.isEmpty()) {
@@ -238,8 +240,66 @@ public class StandardDokumentService implements DokumentService {
                     + folgebelege.stream()
                             .map(d -> d.belegtyp().anzeigename() + " " + d.getBelegnummer())
                             .collect(Collectors.joining(", "))
-                    + ". " + abhilfe + " (A-F-34).");
+                    + ". " + abhilfe);
         }
+    }
+
+    /**
+     * Ein Entwurf war noch nicht beim Kunden und darf sich ändern. Behaltene
+     * Positionen tragen weiter ihren vereinbarten Preis, neue den aktuellen;
+     * so verschiebt eine Korrektur der Menge keinen Angebotspreis. Geprüft
+     * wird vollständig, bevor sich am Beleg etwas ändert.
+     */
+    @Override
+    @Transactional
+    public Dokument aendere(String belegnummer, String kundenNr, List<Positionsangabe> positionen,
+                            LocalDate datum) {
+        Dokument dokument = pruefeBeleg(belegnummer);
+        if (dokument instanceof Rechnung) {
+            throw new ValidierungsException("Beleg", "Eine Rechnung wird nicht geändert, sondern "
+                    + "storniert und neu erstellt (A-F-35).");
+        }
+        dokument.pruefeAenderbar();
+        pruefeOhneFolgebeleg(dokument,
+                "Ändern lässt sich der Beleg erst, wenn dieser storniert ist (A-F-35).");
+        Kunde kunde = pruefeKunde(kundenNr);
+        if (dokument.getVorgaengerNr() != null && !kundenNr.equals(dokument.getKundenReferenz())) {
+            throw new ValidierungsException("Kunde", "Der Kunde stammt aus dem Vorgänger "
+                    + dokument.getVorgaengerNr() + " und lässt sich nicht wechseln (GR-05).");
+        }
+        if (dokument instanceof Angebot) {
+            pruefeGueltigBis(datum, dokument.getDatum());
+        }
+        List<Dokumentposition> neuePositionen = bauePositionen(positionen, dokument.getPositionen());
+        Firmenprofil aussteller = firmenprofilService.fuerBeleg(false);
+
+        dokument.setzeKunde(kunde);
+        dokument.setzeAussteller(aussteller);
+        dokument.setzePositionen(neuePositionen);
+        if (dokument instanceof Angebot angebot) {
+            angebot.setGueltigBis(datum != null ? datum
+                    : angebot.getDatum().plusDays(STANDARD_GUELTIGKEIT_TAGE));
+        } else if (dokument instanceof Lieferschein lieferschein) {
+            lieferschein.setLieferdatum(datum != null ? datum : lieferschein.getDatum());
+        }
+        repository.speichere(dokument);
+        ereignisse.publishEvent(new DatenGeaendertEreignis(DatenBereich.DOKUMENTE));
+        return dokument;
+    }
+
+    @Override
+    @Transactional
+    public Dokument zieheZurueck(String belegnummer) {
+        Dokument dokument = pruefeBeleg(belegnummer);
+        if (dokument instanceof Rechnung) {
+            throw new ValidierungsException("Beleg", "Für Rechnungen gilt die Stornierung mit "
+                    + "Stornorechnung (A-F-29).");
+        }
+        pruefeOhneFolgebeleg(dokument, "Bitte zuerst diesen stornieren (A-F-36).");
+        dokument.storniere(LocalDate.now(), SYSTEM_BENUTZER);
+        repository.speichere(dokument);
+        ereignisse.publishEvent(new DatenGeaendertEreignis(DatenBereich.DOKUMENTE));
+        return dokument;
     }
 
     @Override
@@ -393,6 +453,13 @@ public class StandardDokumentService implements DokumentService {
         beleg.setBelegnummer(nummer);
     }
 
+    private static void pruefeGueltigBis(LocalDate gueltigBis, LocalDate angebotsdatum) {
+        if (gueltigBis != null && gueltigBis.isBefore(angebotsdatum)) {
+            throw new ValidierungsException("Gültig bis",
+                    "'Gültig bis' darf nicht vor dem Angebotsdatum liegen (A-F-32).");
+        }
+    }
+
     private Kunde pruefeKunde(String kundenNr) {
         if (kundenNr == null || kundenNr.isBlank()) {
             throw new ValidierungsException("Kunde",
@@ -417,6 +484,12 @@ public class StandardDokumentService implements DokumentService {
 
     /** Baut die Positionen mit Produkt-Snapshot; mindestens eine Position erforderlich (F-18). */
     private List<Dokumentposition> bauePositionen(List<Positionsangabe> positionen) {
+        return bauePositionen(positionen, List.of());
+    }
+
+    /** Wie oben; eine Angabe mit {@code bestehendePosition} behält deren Snapshot (A-F-35). */
+    private List<Dokumentposition> bauePositionen(List<Positionsangabe> positionen,
+                                                  List<Dokumentposition> bestehende) {
         if (positionen == null || positionen.isEmpty()) {
             throw new ValidierungsException("Position",
                     "Mindestens eine 'Position' ist erforderlich (F-18).");
@@ -426,6 +499,14 @@ public class StandardDokumentService implements DokumentService {
             if (angabe.menge() <= 0) {
                 throw new ValidierungsException("Menge",
                         "Die 'Menge' muss größer als 0 sein.");
+            }
+            if (angabe.bestehendePosition() != null) {
+                if (angabe.bestehendePosition() < 0 || angabe.bestehendePosition() >= bestehende.size()) {
+                    throw new ValidierungsException("Position", "Die Position "
+                            + (angabe.bestehendePosition() + 1) + " gibt es auf dem Beleg nicht (A-F-35).");
+                }
+                ergebnis.add(bestehende.get(angabe.bestehendePosition()).mitMenge(angabe.menge()));
+                continue;
             }
             Produkt produkt = produktService.findeProdukt(angabe.produktnummer());
             if (produkt == null) {

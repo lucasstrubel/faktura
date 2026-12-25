@@ -46,6 +46,9 @@
                     <tooltip><Tooltip text="Angebot, Auftragsbestätigung oder Lieferschein erstellen"/></tooltip>
                 </Button>
                 <Separator orientation="VERTICAL"/>
+                <Button fx:id="bearbeitenKnopf" text="Bearbeiten" onAction="#bearbeite">
+                    <tooltip><Tooltip text="Angebot, Auftragsbestätigung oder Lieferschein im Entwurf ändern"/></tooltip>
+                </Button>
                 <Button fx:id="folgebelegKnopf" text="Folgebeleg" onAction="#erzeugeFolgebeleg">
                     <tooltip><Tooltip text="Nächsten Beleg im Dokumentenzyklus erzeugen"/></tooltip>
                 </Button>
@@ -60,7 +63,7 @@
                     <tooltip><Tooltip text="Irrtümlich erfassten Zahlungseingang entfernen; die Rechnung ist wieder offen"/></tooltip>
                 </Button>
                 <Button fx:id="stornierenKnopf" text="Stornieren" onAction="#storniere">
-                    <tooltip><Tooltip text="Rechnung stornieren; versendete Rechnungen über eine Stornorechnung. Belege werden nie gelöscht (GR-01)"/></tooltip>
+                    <tooltip><Tooltip text="Beleg stornieren; versendete Rechnungen über eine Stornorechnung. Belege werden nie gelöscht (GR-01)"/></tooltip>
                 </Button>
                 <Separator orientation="VERTICAL"/>
                 <MenuButton fx:id="ausgabeMenue" text="Exportieren">

@@ -47,6 +47,8 @@ public abstract class Dokument {
     private List<Dokumentposition> positionen = new ArrayList<>();
     private DokumentStatus status = DokumentStatus.ENTWURF;
     private String vorgaengerNr;
+    private LocalDate storniertAm;
+    private String storniertVon;
     // Alte JSON-Felder bleiben lesbar; null bedeutet ausdrücklich unbekannt.
     private BigDecimal summeNetto;
     private BigDecimal summeSteuer;
@@ -139,6 +141,33 @@ public abstract class Dokument {
                     "Ein stornierter Beleg kann nicht versendet werden.");
         }
         status = DokumentStatus.VERSENDET;
+    }
+
+    /**
+     * Storniert einen Beleg, der keine Rechnung ist (A-F-36): Er bleibt mit
+     * seinem Inhalt erhalten, gilt aber nicht mehr. Für Rechnungen gelten die
+     * strengeren Regeln in {@link Rechnung#storniere(LocalDate, String)}.
+     */
+    public void storniere(LocalDate datum, String benutzer) {
+        if (status == DokumentStatus.STORNIERT) {
+            throw new IllegalStateException("Der Beleg " + belegnummer + " ist bereits storniert.");
+        }
+        kennzeichneAlsStorniert(datum, benutzer);
+    }
+
+    /** Status, Datum und Benutzer der Stornierung (BA-14); der Inhalt bleibt unberührt (GR-02). */
+    protected void kennzeichneAlsStorniert(LocalDate datum, String benutzer) {
+        this.status = DokumentStatus.STORNIERT;
+        this.storniertAm = datum;
+        this.storniertVon = benutzer;
+    }
+
+    public LocalDate getStorniertAm() {
+        return storniertAm;
+    }
+
+    public String getStorniertVon() {
+        return storniertVon;
     }
 
     public String getBelegnummer() {

@@ -97,8 +97,8 @@ public class JdbcDokumentRepository implements DokumentRepository {
                 dokument instanceof Lieferschein lieferschein ? text(lieferschein.getLieferdatum()) : null,
                 rechnung == null ? null : text(rechnung.getLeistungsdatum()),
                 rechnung == null ? null : text(rechnung.getZahlungsziel()),
-                rechnung == null ? null : text(rechnung.getStorniertAm()),
-                rechnung == null ? null : rechnung.getStorniertVon(),
+                text(dokument.getStorniertAm()),
+                dokument.getStorniertVon(),
                 rechnung == null ? null : text(rechnung.getBezahltAm()),
                 rechnung == null ? null : rechnung.getStornoZu(),
                 aussteller == null ? null : aussteller.name(),
@@ -226,9 +226,8 @@ public class JdbcDokumentRepository implements DokumentRepository {
                 ? Betragssnapshot.ausAltbestand(dokument.getPositionen(), netto, steuer, brutto)
                 : new Betragssnapshot(netto, steuer, brutto, steuern.getOrDefault(belegnummer, List.of()), Berechnungsart.valueOf(art)));
         LocalDate bezahltAm = datum(rs.getString("bezahlt_am"));
-        if (status == DokumentStatus.STORNIERT && dokument instanceof Rechnung rechnung) {
-            rechnung.setzeStatus(DokumentStatus.OFFEN);
-            rechnung.storniere(datum(rs.getString("storniert_am")), rs.getString("storniert_von"));
+        if (status == DokumentStatus.STORNIERT) {
+            dokument.kennzeichneAlsStorniert(datum(rs.getString("storniert_am")), rs.getString("storniert_von"));
         } else {
             dokument.setzeStatus(status);
             if (bezahltAm != null && dokument instanceof Rechnung rechnung) {

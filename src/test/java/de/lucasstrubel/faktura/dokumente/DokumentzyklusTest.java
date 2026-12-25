@@ -48,6 +48,8 @@ class DokumentzyklusTest {
     private JsonDokumentRepository repository;
     private EinfacherBelegnummernGenerator nummernGenerator;
     private Kunde kunde;
+    /** Zweiter Kunde des Stubs, sobald ein Test ihn braucht. */
+    private Kunde weitererKunde;
     private Map<String, Produkt> produkte;
     private StandardDokumentService service;
     /** Aktuelles Firmenprofil des Stubs; {@code null} = noch keines gespeichert. */
@@ -63,6 +65,9 @@ class DokumentzyklusTest {
         KundenService kundenStub = new KundenService() {
             @Override
             public Kunde findeKunde(String kundennummer) {
+                if (weitererKunde != null && weitererKunde.getKundennummer().equals(kundennummer)) {
+                    return weitererKunde;
+                }
                 return KUNDE_NR.equals(kundennummer) ? kunde : null;
             }
 
@@ -538,5 +543,123 @@ class DokumentzyklusTest {
         assertNull(repository.findeNachNummer(angebot.getBelegnummer()).getEmpfaenger());
 
         assertEquals("DE", service.erzeugeFolgebeleg(angebot.getBelegnummer()).getEmpfaenger().land());
+    }
+
+    @Test
+    @DisplayName("DZ-18: Entwurf ändern — behaltene Positionen behalten ihren Preis, neue erhalten den aktuellen, Nummer und Datum bleiben (A-F-35)")
+    void dz18EntwurfAendern() {
+        Angebot angebot = service.erstelleAngebot(KUNDE_NR,
+                List.of(new Positionsangabe(PRODUKT_NR, 1), new Positionsangabe(PRODUKT_NR, 2)), null);
+        produkte.put(PRODUKT_NR, produkt(PRODUKT_NR, "Beratung neu", "60.00", "0.19"));
+        kunde.setStrasse("Neue Str. 2");
+        LocalDate gueltigBis = LocalDate.now().plusDays(5);
+
+        service.aendere(angebot.getBelegnummer(), KUNDE_NR, List.of(
+                new Positionsangabe(PRODUKT_NR, 3, 1), new Positionsangabe(PRODUKT_NR, 1)), gueltigBis);
+
+        Angebot gelesen = (Angebot) repository.findeNachNummer(angebot.getBelegnummer());
+        assertEquals(1, repository.alle().size(), "dieselbe Belegnummer");
+        assertEquals(angebot.getDatum(), gelesen.getDatum());
+        assertEquals(gueltigBis, gelesen.getGueltigBis());
+        assertEquals(DokumentStatus.ENTWURF, gelesen.getStatus());
+        assertEquals("Neue Str. 2", gelesen.getEmpfaenger().strasse());
+        assertEquals(List.of("Beratungsstunde", "Beratung neu"),
+                gelesen.getPositionen().stream().map(Dokumentposition::getBezeichnung).toList());
+        assertEquals(new BigDecimal("150.00"), gelesen.getPositionen().get(0).getPositionssummeNetto());
+        assertEquals(new BigDecimal("210.00"), gelesen.getSummeNetto());
+        assertEquals(new BigDecimal("249.90"), gelesen.getSummeBrutto());
+    }
+
+    @Test
+    @DisplayName("DZ-19: Nicht änderbar sind Rechnungen, versendete Belege, Belege mit gültigem Folgebeleg und der Kunde eines Folgebelegs (A-F-35, GR-02, GR-05)")
+    void dz19AendernAbgelehnt() {
+        List<Positionsangabe> positionen = List.of(new Positionsangabe(PRODUKT_NR, 1));
+        Rechnung rechnung = service.erstelleRechnung(KUNDE_NR, positionen, LocalDate.now(), null);
+        assertEquals("Beleg", assertThrows(ValidierungsException.class,
+                () -> service.aendere(rechnung.getBelegnummer(), KUNDE_NR, positionen, null)).getFeldname());
+
+        Angebot angebot = service.erstelleAngebot(KUNDE_NR, positionen, null);
+        Dokument auftrag = service.erzeugeFolgebeleg(angebot.getBelegnummer());
+        assertTrue(assertThrows(IllegalStateException.class,
+                () -> service.aendere(angebot.getBelegnummer(), KUNDE_NR, positionen, null))
+                .getMessage().contains(auftrag.getBelegnummer()));
+
+        weitererKunde = new Kunde("Anders AG", "Weg 2", "68163", "Mannheim");
+        weitererKunde.setKundennummer("K-000002");
+        assertEquals("Kunde", assertThrows(ValidierungsException.class,
+                () -> service.aendere(auftrag.getBelegnummer(), "K-000002", positionen, null)).getFeldname());
+
+        service.versende(auftrag.getBelegnummer());
+        assertThrows(IllegalStateException.class,
+                () -> service.aendere(auftrag.getBelegnummer(), KUNDE_NR, positionen, null));
+    }
+
+    @Test
+    @DisplayName("DZ-20: Eine abgelehnte Änderung lässt den Entwurf unverändert (A-F-32, A-F-35)")
+    void dz20AbgelehnteAenderungOhneWirkung() {
+        Angebot angebot = service.erstelleAngebot(KUNDE_NR, List.of(new Positionsangabe(PRODUKT_NR, 2)), null);
+        String nummer = angebot.getBelegnummer();
+        LocalDate gueltigBis = angebot.getGueltigBis();
+
+        assertEquals("Gültig bis", assertThrows(ValidierungsException.class, () -> service.aendere(nummer,
+                KUNDE_NR, List.of(new Positionsangabe(PRODUKT_NR, 5, 0)), LocalDate.now().minusDays(1)))
+                .getFeldname());
+        assertEquals("Position", assertThrows(ValidierungsException.class, () -> service.aendere(nummer,
+                KUNDE_NR, List.of(new Positionsangabe(PRODUKT_NR, 5, 7)), null)).getFeldname());
+        assertEquals("Position", assertThrows(ValidierungsException.class, () -> service.aendere(nummer,
+                KUNDE_NR, List.of(), null)).getFeldname());
+
+        Angebot gelesen = (Angebot) repository.findeNachNummer(nummer);
+        assertEquals(2, gelesen.getPositionen().get(0).getMenge());
+        assertEquals(gueltigBis, gelesen.getGueltigBis());
+    }
+
+    @Test
+    @DisplayName("DZ-21: Lieferschein ändern — anderes Lieferdatum, ohne Angabe das Belegdatum (A-F-35)")
+    void dz21LieferscheinAendern() {
+        List<Positionsangabe> positionen = List.of(new Positionsangabe(PRODUKT_NR, 1));
+        Lieferschein lieferschein = service.erstelleLieferschein(KUNDE_NR, positionen, null);
+        LocalDate spaeter = LocalDate.now().plusDays(3);
+
+        assertEquals(spaeter, ((Lieferschein) service.aendere(lieferschein.getBelegnummer(), KUNDE_NR,
+                positionen, spaeter)).getLieferdatum());
+        assertEquals(lieferschein.getDatum(), ((Lieferschein) service.aendere(lieferschein.getBelegnummer(),
+                KUNDE_NR, positionen, null)).getLieferdatum());
+    }
+
+    @Test
+    @DisplayName("DZ-22: Angebot, Auftragsbestätigung und Lieferschein lassen sich auch versendet stornieren, aber erst nach ihrem Folgebeleg (A-F-36)")
+    void dz22VorstufenStornieren() {
+        Angebot angebot = service.erstelleAngebot(KUNDE_NR, List.of(new Positionsangabe(PRODUKT_NR, 1)), null);
+        String nummer = angebot.getBelegnummer();
+        service.versende(nummer);
+        Dokument auftrag = service.erzeugeFolgebeleg(nummer);
+        assertThrows(IllegalStateException.class, () -> service.zieheZurueck(nummer));
+
+        service.zieheZurueck(auftrag.getBelegnummer());
+        Dokument storniert = service.zieheZurueck(nummer);
+
+        assertEquals(DokumentStatus.STORNIERT, storniert.getStatus());
+        assertEquals(LocalDate.now(), storniert.getStorniertAm());
+        assertEquals(StandardDokumentService.SYSTEM_BENUTZER, storniert.getStorniertVon());
+        assertEquals(new BigDecimal("50.00"), storniert.getSummeNetto(), "der Inhalt bleibt");
+        assertThrows(IllegalStateException.class, () -> service.zieheZurueck(nummer), "nur einmal");
+        assertThrows(IllegalStateException.class, () -> service.versende(nummer));
+        assertThrows(IllegalStateException.class, () -> service.erzeugeFolgebeleg(nummer, true));
+    }
+
+    @Test
+    @DisplayName("DZ-23: Nach der Stornierung einer Rechnung entsteht aus ihrem Lieferschein ohne Rückfrage eine neue; Rechnungen gehen den Weg nach A-F-29 (A-F-34, A-F-36)")
+    void dz23NeueRechnungNachStorno() {
+        Lieferschein lieferschein = service.erstelleLieferschein(KUNDE_NR,
+                List.of(new Positionsangabe(PRODUKT_NR, 1)), null);
+        Dokument rechnung = service.erzeugeFolgebeleg(lieferschein.getBelegnummer());
+        assertEquals("Beleg", assertThrows(ValidierungsException.class,
+                () -> service.zieheZurueck(rechnung.getBelegnummer())).getFeldname());
+
+        service.storniere(rechnung.getBelegnummer(), true);
+
+        Dokument neu = service.erzeugeFolgebeleg(lieferschein.getBelegnummer());
+        assertEquals(lieferschein.getBelegnummer(), neu.getVorgaengerNr());
     }
 }

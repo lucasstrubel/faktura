@@ -54,6 +54,24 @@ public interface DokumentService {
     /** Nicht stornierte Folgebelege eines Belegs, ohne Stornorechnungen (A-F-34). */
     List<Dokument> gueltigeFolgebelege(String belegnummer);
 
+    /**
+     * Ändert ein Angebot, eine Auftragsbestätigung oder einen Lieferschein im
+     * Status {@code ENTWURF} (A-F-35). Belegnummer, Belegdatum und
+     * Rückreferenz bleiben; Kunden- und Ausstellerdaten werden aufgefrischt.
+     * Rechnungen werden nicht geändert, sondern storniert und neu erstellt.
+     *
+     * @param datum „Gültig bis“ eines Angebots oder Lieferdatum eines
+     *              Lieferscheins; {@code null} setzt den Standard ab Belegdatum
+     */
+    Dokument aendere(String belegnummer, String kundenNr, List<Positionsangabe> positionen, LocalDate datum);
+
+    /**
+     * Storniert ein Angebot, eine Auftragsbestätigung oder einen Lieferschein,
+     * auch nach dem Versand (A-F-36); für Rechnungen gilt
+     * {@link #storniere(String, boolean)}.
+     */
+    Dokument zieheZurueck(String belegnummer);
+
     /** Setzt den Belegstatus auf {@code VERSENDET}; danach gilt GR-02. */
     void versende(String belegnummer);
 

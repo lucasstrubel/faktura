@@ -62,7 +62,9 @@ public class DokumentListenController {
      * die nicht selbst Stornorechnung sind (F-14, A-F-28, A-F-29);
      * inhaltliche Änderungen nur solange der Beleg nicht versendet/storniert
      * ist (F-08, GR-02); PDF-Export immer. Eine bezahlte Rechnung erlaubt
-     * stattdessen, den Zahlungseingang zurückzunehmen (A-F-28).
+     * stattdessen, den Zahlungseingang zurückzunehmen (A-F-28). Die Vorstufen
+     * der Rechnung sind als Entwurf bearbeitbar (A-F-35) und lassen sich auch
+     * nach dem Versand stornieren (A-F-36).
      */
     public BelegAktionen aktionenFuer(Dokument dokument) {
         boolean offeneForderung = dokument instanceof Rechnung rechnung
@@ -73,7 +75,11 @@ public class DokumentListenController {
         boolean aenderbar = dokument.getStatus() == DokumentStatus.ENTWURF
                 || dokument.getStatus() == DokumentStatus.OFFEN;
         boolean bezahlt = dokument instanceof Rechnung rechnung && rechnung.istBezahlt();
-        return new BelegAktionen(offeneForderung, aenderbar, true, offeneForderung, bezahlt);
+        boolean gueltigeVorstufe = !(dokument instanceof Rechnung)
+                && dokument.getStatus() != DokumentStatus.STORNIERT;
+        boolean bearbeitbar = gueltigeVorstufe && dokument.getStatus() == DokumentStatus.ENTWURF;
+        return new BelegAktionen(offeneForderung || gueltigeVorstufe, aenderbar, true,
+                offeneForderung, bezahlt, bearbeitbar, gueltigeVorstufe);
     }
 
     /**
@@ -154,6 +160,29 @@ public class DokumentListenController {
             return Meldung.fehler(e.getFeldname(), e.getMessage());
         } catch (IllegalStateException e) {
             return Meldung.fehler(null, e.getMessage());
+        }
+    }
+
+    /** Text der Rückfrage vor dem Stornieren eines Belegs, der keine Rechnung ist (A-F-36, D-F-30). */
+    public static String rueckfrageRueckzug(Dokument dokument) {
+        String frage = dokument.belegtyp().anzeigename() + " " + dokument.getBelegnummer() + " für "
+                + dokument.getKundeName() + " wirklich stornieren?\n\nDer Beleg bleibt gekennzeichnet "
+                + "erhalten und lässt sich danach weder ändern noch weiterführen.";
+        return dokument.getStatus() == DokumentStatus.VERSENDET
+                ? frage + " Der Kunde hat ihn bereits; bitte informieren Sie ihn selbst." : frage;
+    }
+
+    /** Storniert Angebot, Auftragsbestätigung oder Lieferschein nach Bestätigung (A-F-36, D-F-30). */
+    public Meldung zieheZurueck(Dokument dokument, boolean bestaetigt) {
+        if (!bestaetigt) {
+            return null;
+        }
+        try {
+            Dokument storniert = dokumentService.zieheZurueck(dokument.getBelegnummer());
+            return Meldung.erfolg(storniert.belegtyp().anzeigename() + " "
+                    + storniert.getBelegnummer() + " wurde storniert.");
+        } catch (RuntimeException e) {
+            return FxMeldung.zuMeldung(e);
         }
     }
 

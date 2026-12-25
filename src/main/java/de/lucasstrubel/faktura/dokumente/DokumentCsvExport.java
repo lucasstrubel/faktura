@@ -107,8 +107,8 @@ public class DokumentCsvExport {
                 feld(lieferschein == null ? null : datum(lieferschein.getLieferdatum())),
                 feld(rechnung == null ? null : datum(rechnung.getLeistungsdatum())),
                 feld(rechnung == null ? null : datum(rechnung.getZahlungsziel())),
-                feld(rechnung == null ? null : datum(rechnung.getStorniertAm())),
-                feld(rechnung == null ? null : rechnung.getStorniertVon()),
+                feld(datum(dokument.getStorniertAm())),
+                feld(dokument.getStorniertVon()),
                 feld(rechnung == null ? null : datum(rechnung.getBezahltAm())),
                 feld(rechnung == null ? null : rechnung.getStornoZu()));
     }
