@@ -6,7 +6,7 @@
 
     <groupId>de.lucasstrubel</groupId>
     <artifactId>faktura</artifactId>
-    <version>3.2.0</version>
+    <version>3.3.0</version>
     <packaging>jar</packaging>
 
     <name>Faktura — Desktop-Fakturierungsanwendung</name>
@@ -360,12 +360,12 @@
                                         <limit>
                                             <counter>INSTRUCTION</counter>
                                             <value>COVEREDRATIO</value>
-                                            <minimum>0.85</minimum>
+                                            <minimum>0.87</minimum>
                                         </limit>
                                         <limit>
                                             <counter>BRANCH</counter>
                                             <value>COVEREDRATIO</value>
-                                            <minimum>0.70</minimum>
+                                            <minimum>0.74</minimum>
                                         </limit>
                                     </limits>
                                 </rule>
@@ -391,7 +391,7 @@
                     </execution>
                 </executions>
             </plugin>
-            <!-- Ausführbares Fat-JAR: java -jar target/faktura-3.2.0.jar -->
+            <!-- Ausführbares Fat-JAR: java -jar target/faktura-3.3.0.jar -->
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>

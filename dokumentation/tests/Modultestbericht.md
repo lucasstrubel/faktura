@@ -2,8 +2,8 @@
 title: "Modultestbericht"
 subtitle: "Faktura — Desktop-Fakturierungsanwendung"
 author: "Lucas Strubel"
-date: "22.12.2026"
-version: "1.7"
+date: "25.12.2026"
+version: "1.8"
 lang: de-DE
 ---
 
@@ -17,10 +17,11 @@ Modultests des Gesamtsystems *Desktop-Fakturierungsanwendung* (Komponenten A–D
 Infrastruktur sowie Performance-Nachweise) gemäß Modultestplan v2.0. Es ist nach Prüfung und
 Freigabe durch den Modulverantwortlichen verbindlicher Nachweis des durchgeführten Modultests.
 
-**Abschließender Freigabestand (12.12.2026):** Version 3.2.0, die letzte Version des
-Projekts. Kapitel 10 prüft den Wechsel auf Java 25, Kapitel 11 den Abschluss: Sicherheitsscan,
-Netzwerk-Monitoring (Q-06), Plattformen, Installer und Upgrade von 3.1.0. Die historische
-Abnahme bleibt unten erhalten; Kapitel 8 und 9 dokumentieren den Stand von 3.1.0.
+**Letzter Freigabestand (12.12.2026):** Version 3.2.0. Version 3.3.0 ist noch nicht
+freigegeben (Kapitel 12). Kapitel 10 prüft den Wechsel auf Java 25, Kapitel 11 die Freigabe von
+3.2.0: Sicherheitsscan, Netzwerk-Monitoring (Q-06), Plattformen, Installer und Upgrade von
+3.1.0. Die historische Abnahme bleibt unten erhalten; Kapitel 8 und 9 dokumentieren den Stand
+von 3.1.0.
 
 ## Dokumentenhistorie
 
@@ -34,6 +35,7 @@ Abnahme bleibt unten erhalten; Kapitel 8 und 9 dokumentieren den Stand von 3.1.0
 | 1.5 | 12.12.2026 | Lucas Strubel | Kapitel 10: Wechsel auf Java 25 (3.2.0); Regressionen, Startzeit im A/B-Vergleich, AOT-Cache untersucht |
 | 1.6 | 12.12.2026 | Lucas Strubel | Kapitel 11: Abschluss 3.2.0 (Sicherheitsscan, NET-01, Release-Prüfungen); Projekt abgeschlossen |
 | 1.7 | 22.12.2026 | Lucas Strubel | Nachträge: Reichweite der Aussagen zu Q-04 und Q-09 in Kapitel 6; Ergebnis des Release-Laufs zu `v3.2.0` und direktes Upgrade 3.0.0 → 3.2.0 in 11.3 |
+| 1.8 | 25.12.2026 | Lucas Strubel | Kapitel 12: Prüfungen der Version 3.3.0 vor dem Pull Request; Freigabeprüfungen auf Windows offen |
 
 
 ## 1. Einleitung
@@ -713,7 +715,7 @@ für 3.2.0 stehen in Kapitel 11.
 
 ## 11. Abschluss mit Version 3.2.0 (12.12.2026)
 
-Version 3.2.0 ist die letzte Version des Projekts. Dieses Kapitel dokumentiert die Prüfungen
+Version 3.2.0 war als letzte Version des Projekts vorgesehen. Dieses Kapitel dokumentiert die Prüfungen
 vor ihrer Veröffentlichung.
 
 ### 11.1 Sicherheitsscan
@@ -783,3 +785,71 @@ selbst erfolgt über den Tag `v3.2.0`, der dieselben Prüfungen erneut durchläu
 Lauf ohne Veröffentlichung (Lauf 50935428804, derselbe Commit, `upgrade_von` = `v3.0.0`)
 zusätzlich das direkte Upgrade 3.0.0 → 3.2.0 mit Daten: **bestanden**; eine Installation, Schema
 V4 → V6 mit bestandener Upgradeprobe und Sicherung vor dem Upgrade, Prüfkunde erhalten.
+
+## 12. Version 3.3.0 vor der Freigabe (25.12.2026)
+
+### 12.1 Gegenstand und Umgebung
+
+Version 3.3.0 schließt sieben Lücken aus einem Review von 3.2.0 (Pflichtenheft 2.8: A-F-28 bis
+A-F-30, A-F-34 bis A-F-38, B-F-16, C-F-16, C-F-21, D-F-26 bis D-F-30). Die Regressionen (12.2)
+liefen in einem Linux-Container (Ubuntu, x64) mit OpenJDK 25, die Freigabeprüfungen (12.4) im
+Release-Workflow ohne Veröffentlichung.
+
+### 12.2 Regressionen
+
+| Prüfung | Ergebnis |
+|---|---|
+| `mvnw verify` | 281 Ausführungen, 0 Fehlschläge, 5 übersprungen (GUI- und Produktionsleistungstests nur auf Schalter) |
+| Abdeckung im nicht-grafischen Code | 91,1 % Anweisungen, 79,9 % Zweige (3.2.0: 89,3 % und 76,1 %); Schwelle auf 87 % und 74 % angehoben |
+| SpotBugs | keine Befunde, keine neuen Ausnahmen |
+| `GuiRegressionTest` unter Xvfb | 4 Ausführungen, 0 Fehlschläge |
+| `ProduktionsPerformanceTest` PERF-01 | bestanden |
+
+Neu sind 49 Testmethoden (Modultestplan 4.4). Die E-Rechnungen für Aussteller ohne USt-IdNr.
+(ERE-12), mit befreiten Umsätzen und Nullsteuersatz (ERE-13) und an einen Käufer in Österreich
+(EMP-02) durchlaufen die Schema- und Schematron-Prüfung.
+
+Die Durchsicht des gesamten Zweigs fand drei Fehler im Umgang mit Belegen aus der Zeit vor 3.3.
+Sie sind behoben und durch DZ-27, DZ-28 und EMP-07 abgesichert.
+
+### 12.3 Oberfläche und Windows-Paket
+
+Die geänderten Ansichten und Dialoge wurden mit fiktiven Daten bei 1.180 und 900 Pixeln
+Fensterbreite aufgerufen und als Bild durchgesehen. Zwei Fehler fielen dabei auf und sind
+behoben: Die Werkzeugleiste der Belege schnitt bei Standardbreite ihre Beschriftungen ab, ebenso
+der längste Knopf der Stornorückfrage.
+
+Der Installer von 3.2.0 enthält das Modul `jdk.localedata` nicht (gelesen aus der Datei
+`runtime/release` im MSI). Mit einer gleich zusammengesetzten Laufzeit formatiert Java
+`1234.5` für Deutschland als `1,234.50` statt `1.234,50`; nachgestellt unter Linux.
+`windows-paket-bauen.ps1` gibt die Module der Laufzeit jetzt ausdrücklich an: dieselben wie in
+3.2.0, ergänzt um `jdk.localedata`. Unter Linux formatiert eine so gebaute Laufzeit richtig.
+`msi-pruefen.ps1` verlangt das Modul im installierten Paket.
+
+### 12.4 Freigabeprüfungen
+
+`release.yml` lief am 25.12.2026 per `workflow_dispatch` auf dem Zweig des Pull Requests (Lauf
+51805197109, Commit b3c3662), also ohne Veröffentlichung. Alle Prüfungen bestanden:
+
+| Prüfung | Umgebung | Ergebnis |
+|---|---|---|
+| `verify` (Tests, JaCoCo, SpotBugs) | Ubuntu, Temurin 25.0.5 | bestanden |
+| Vollständiger Abhängigkeitsscan, Abbruch ab CVSS 7 | OWASP Dependency-Check mit NVD-Schlüssel | bestanden |
+| JAR-Start und XML-Prüfung im gepackten JAR | Windows, Ubuntu, macOS (arm64) | bestanden |
+| Produktionsdaten, JavaFX-Regressionen, drei Starts des JAR mit Referenzbestand | Windows-Runner, 4 Prozessoren | bestanden; 5.730, 5.076 und 4.932 ms (CI-Grenze 8 s) |
+| MSI bauen, installieren, starten, deinstallieren | Windows-Runner, gebündelte Java-25-Laufzeit | bestanden; Sprachdaten vorhanden, frische Datenbank auf Schema V8 |
+| Upgrade mit Daten (MSI-UPG-01) | Installer 3.2.0 aus dem Release, darüber 3.3.0 | bestanden; eine Installation, Schema V6 → V8 mit bestandener Upgradeprobe und Sicherung, Prüfkunde erhalten |
+
+Ein erster Lauf (51804385408) scheiterte beim Bau des MSI: Die Option `--bind-services` zog
+`jdk.jlink` in die Laufzeit, und das kann Temurin 25 ohne `jmods` nicht einbauen. Seitdem stehen
+die Module einzeln im Skript.
+
+Die Startzeiten des JAR schwanken zwischen den Runnern: 3.3.0 brauchte in beiden Läufen 4.932 bis
+6.221 ms, 3.2.0 am 12. und 22.12.2026 zwischen 3.444 und 5.974 ms. Ob 3.3.0 langsamer startet,
+lässt sich daraus nicht sicher ableiten. Im Upgrade-Test war das installierte Paket nach
+2.733 ms (3.2.0, leerer Bestand) und 2.914 ms (3.3.0, mit Migration) bereit.
+
+**Offen** bleiben zwei Prüfungen, die der Workflow nicht enthält:
+
+- drei Starts des installierten Pakets mit Referenzbestand auf dem Referenzrechner (Q-04, Grenze 5 s)
+- Sichtprüfung der Beträge im installierten Paket unter Windows

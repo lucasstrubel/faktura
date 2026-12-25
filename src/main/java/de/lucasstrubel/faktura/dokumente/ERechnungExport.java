@@ -3,6 +3,7 @@ package de.lucasstrubel.faktura.dokumente;
 import de.lucasstrubel.faktura.firma.Firmenprofil;
 import de.lucasstrubel.faktura.firma.FirmenprofilService;
 import de.lucasstrubel.faktura.gemeinsam.ValidierungsException;
+import de.lucasstrubel.faktura.kunden.KundenService;
 
 import org.mustangproject.BankDetails;
 import org.mustangproject.Invoice;
@@ -23,6 +24,8 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Date;
 import de.lucasstrubel.faktura.gemeinsam.AtomareDatei;
+import de.lucasstrubel.faktura.gemeinsam.Laender;
+import de.lucasstrubel.faktura.produkte.Nullsteuergrund;
 import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -31,9 +34,9 @@ import org.springframework.beans.factory.annotation.Autowired;
  * strukturierte CII-XML (ZUGFeRD-Profil EN 16931, Grundlage der
  * E-Rechnungspflicht im B2B-Bereich seit 01.01.2025) mit der
  * Mustang-Bibliothek (A-F-30). Verwendet ausschließlich die im Beleg
- * gespeicherten Snapshots von Kunde und Aussteller (C-F-06, A-F-27); nur
- * Belege ohne Aussteller-Snapshot (Altbestand) greifen auf das aktuelle
- * Firmenprofil zurück.
+ * gespeicherten Snapshots von Kunde und Aussteller (C-F-06, A-F-27, A-F-38);
+ * nur Belege ohne solchen Snapshot (Altbestand) greifen auf das aktuelle
+ * Firmenprofil und das Land aus den Kundenstammdaten zurück.
  *
  * <p>Eine Stornorechnung wird als korrigierte Rechnung (Dokumentart 384)
  * mit Verweis auf die stornierte Rechnung ausgegeben (A-F-29); eine
@@ -43,15 +46,20 @@ import org.springframework.beans.factory.annotation.Autowired;
 public class ERechnungExport {
 
     private final FirmenprofilService firmenprofilService;
+    /** Stammdaten für Belege ohne Empfänger-Snapshot (Altbestand vor v3.3). */
+    private final KundenService kundenService;
     private final ERechnungsPruefung pruefung;
 
+    /** Ohne Kundenstammdaten (Tests): Belege ohne Empfänger-Snapshot gelten als inländisch. */
     public ERechnungExport(FirmenprofilService firmenprofilService) {
-        this(firmenprofilService, new ERechnungsPruefung());
+        this(firmenprofilService, null, new ERechnungsPruefung());
     }
 
     @Autowired
-    public ERechnungExport(FirmenprofilService firmenprofilService, ERechnungsPruefung pruefung) {
+    public ERechnungExport(FirmenprofilService firmenprofilService, KundenService kundenService,
+                           ERechnungsPruefung pruefung) {
         this.firmenprofilService = firmenprofilService;
+        this.kundenService = kundenService;
         this.pruefung = pruefung;
     }
 
@@ -68,6 +76,11 @@ public class ERechnungExport {
             if (position.getEinheitCode() == null) {
                 throw new ValidierungsException("Einheit", "Für die Position '" + position.getBezeichnung()
                         + "' ist keine verlässliche XML-Einheit gespeichert. Der PDF-Export bleibt verfügbar.");
+            }
+            if (position.istNullbesteuert() && position.getNullsteuergrund() == null) {
+                throw new ValidierungsException("Grund für 0 %", "Für die Position '" + position.getBezeichnung()
+                        + "' mit 0 % Umsatzsteuer ist kein Grund gespeichert, den die E-Rechnung nennen muss "
+                        + "(A-F-37). Der PDF-Export bleibt verfügbar.");
             }
         }
         ZUGFeRD2PullProvider provider = new ZUGFeRD2PullProvider();
@@ -89,7 +102,7 @@ public class ERechnungExport {
     private Invoice baueInvoice(Rechnung rechnung) {
         Firmenprofil firma = aussteller(rechnung);
         if (!firma.hatSteuerkennung()) {
-            // EN 16931 BR-CO-26: ohne Steuerkennung des Verkäufers ungültig
+            // § 14 Abs. 4 Nr. 2 UStG: ohne Steuernummer oder USt-IdNr. keine Rechnung
             throw new ValidierungsException("Steuernummer",
                     "Für die E-Rechnung ist im Firmenprofil eine Steuernummer oder USt-IdNr. "
                             + "erforderlich (A-F-26).");
@@ -98,6 +111,11 @@ public class ERechnungExport {
                 firma.plz(), firma.ort(), "DE");
         if (firma.ustIdNr() != null && !firma.ustIdNr().isBlank()) {
             verkaeufer.addVATID(firma.ustIdNr());
+        } else {
+            // EN 16931 BR-CO-26 verlangt eine Verkäuferkennung (BT-29), Registernummer
+            // (BT-30) oder USt-IdNr. (BT-31). Die Steuernummer steht in BT-32 und zählt
+            // dafür nicht; ohne USt-IdNr. dient sie deshalb zusätzlich als BT-29 (A-F-30).
+            verkaeufer.setID(firma.steuernummer());
         }
         if (firma.steuernummer() != null && !firma.steuernummer().isBlank()) {
             verkaeufer.addTaxID(firma.steuernummer());
@@ -128,6 +146,13 @@ public class ERechnungExport {
                     : position.getSteuersatz().multiply(new BigDecimal("100"));
             Product produkt = new Product(position.getBezeichnung(), "",
                     position.getEinheitCode(), steuersatzProzent);
+            Nullsteuergrund grund = position.getNullsteuergrund();
+            if (grund != null) {
+                produkt.setTaxCategoryCode(grund.kategorie());
+                if (grund.istBefreiung()) {
+                    produkt.setTaxExemptionReason(position.getSteuerhinweis());
+                }
+            }
             invoice.addItem(new Item(produkt,
                     position.getEinzelpreisNetto() == null
                             ? BigDecimal.ZERO : position.getEinzelpreisNetto(),
@@ -146,12 +171,33 @@ public class ERechnungExport {
     }
 
     /**
-     * Der Beleg speichert die Kundenanschrift als Snapshot
+     * Käufer mit Land (BT-55) und USt-IdNr. (BT-48) aus dem
+     * Empfänger-Snapshot (A-F-38).
+     */
+    private TradeParty kaeufer(Rechnung rechnung) {
+        Empfaenger empfaenger = Empfaenger.ermittle(rechnung, kundenService == null
+                ? null : kundenService.findeKunde(rechnung.getKundenReferenz()));
+        TradeParty kaeufer;
+        if (empfaenger == null) {
+            kaeufer = kaeuferAusText(rechnung);
+        } else {
+            kaeufer = new TradeParty(rechnung.getKundeName(), empfaenger.strasse(),
+                    empfaenger.plz(), empfaenger.ort(), empfaenger.land());
+            if (empfaenger.ustIdNr() != null) {
+                kaeufer.addVATID(empfaenger.ustIdNr());
+            }
+        }
+        kaeufer.setID(rechnung.getKundenReferenz());
+        return kaeufer;
+    }
+
+    /**
+     * Belege vor v3.3 speichern die Kundenanschrift nur als Text
      * {@code "Straße, PLZ Ort"} (C-F-06); für die E-Rechnung wird sie in
      * ihre Bestandteile zerlegt — an der letzten Trennstelle, damit ein Komma
      * in der Straßenangabe ("Hauptstr. 5, Hinterhaus") nicht die PLZ verschiebt.
      */
-    private static TradeParty kaeufer(Rechnung rechnung) {
+    private static TradeParty kaeuferAusText(Rechnung rechnung) {
         String anschrift = rechnung.getKundeAnschrift() == null ? "" : rechnung.getKundeAnschrift();
         String strasse = anschrift;
         String plz = "";
@@ -168,9 +214,7 @@ public class ERechnungExport {
                 ort = plzOrt;
             }
         }
-        TradeParty kaeufer = new TradeParty(rechnung.getKundeName(), strasse, plz, ort, "DE");
-        kaeufer.setID(rechnung.getKundenReferenz());
-        return kaeufer;
+        return new TradeParty(rechnung.getKundeName(), strasse, plz, ort, Laender.DEUTSCHLAND);
     }
 
     private static Date datum(LocalDate wert) {

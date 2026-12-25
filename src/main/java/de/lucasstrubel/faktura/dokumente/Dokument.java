@@ -5,6 +5,7 @@ import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 
 import de.lucasstrubel.faktura.firma.Firmenprofil;
+import de.lucasstrubel.faktura.kunden.Kunde;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -41,10 +42,13 @@ public abstract class Dokument {
     private String kundenReferenz;
     private String kundeName;
     private String kundeAnschrift;
+    private Empfaenger empfaenger;
     private Firmenprofil aussteller;
     private List<Dokumentposition> positionen = new ArrayList<>();
     private DokumentStatus status = DokumentStatus.ENTWURF;
     private String vorgaengerNr;
+    private LocalDate storniertAm;
+    private String storniertVon;
     // Alte JSON-Felder bleiben lesbar; null bedeutet ausdrücklich unbekannt.
     private BigDecimal summeNetto;
     private BigDecimal summeSteuer;
@@ -139,6 +143,33 @@ public abstract class Dokument {
         status = DokumentStatus.VERSENDET;
     }
 
+    /**
+     * Storniert einen Beleg, der keine Rechnung ist (A-F-36): Er bleibt mit
+     * seinem Inhalt erhalten, gilt aber nicht mehr. Für Rechnungen gelten die
+     * strengeren Regeln in {@link Rechnung#storniere(LocalDate, String)}.
+     */
+    public void storniere(LocalDate datum, String benutzer) {
+        if (status == DokumentStatus.STORNIERT) {
+            throw new IllegalStateException("Der Beleg " + belegnummer + " ist bereits storniert.");
+        }
+        kennzeichneAlsStorniert(datum, benutzer);
+    }
+
+    /** Status, Datum und Benutzer der Stornierung (BA-14); der Inhalt bleibt unberührt (GR-02). */
+    protected void kennzeichneAlsStorniert(LocalDate datum, String benutzer) {
+        this.status = DokumentStatus.STORNIERT;
+        this.storniertAm = datum;
+        this.storniertVon = benutzer;
+    }
+
+    public LocalDate getStorniertAm() {
+        return storniertAm;
+    }
+
+    public String getStorniertVon() {
+        return storniertVon;
+    }
+
     public String getBelegnummer() {
         return belegnummer;
     }
@@ -173,12 +204,29 @@ public abstract class Dokument {
         return kundeAnschrift;
     }
 
-    /** Übernimmt die Kundendaten als Snapshot zum Erstellzeitpunkt (GR-05, AC-C-03). */
+    /** Übernimmt Name und Anschriftstext als Snapshot zum Erstellzeitpunkt (GR-05, AC-C-03). */
     public void setzeKunde(String kundenReferenz, String kundeName, String kundeAnschrift) {
         pruefeAenderbar();
         this.kundenReferenz = kundenReferenz;
         this.kundeName = kundeName;
         this.kundeAnschrift = kundeAnschrift;
+        this.empfaenger = null;
+    }
+
+    /** Übernimmt die Kundendaten samt Land und USt-IdNr. als Snapshot (A-F-38). */
+    public void setzeKunde(Kunde kunde) {
+        setzeKunde(kunde.getKundennummer(), kunde.getName(), kunde.anschrift());
+        this.empfaenger = Empfaenger.aus(kunde);
+    }
+
+    /** Anschrift und USt-IdNr. des Kunden; {@code null} bei Belegen vor v3.3 (A-F-38). */
+    public Empfaenger getEmpfaenger() {
+        return empfaenger;
+    }
+
+    void setzeEmpfaenger(Empfaenger empfaenger) {
+        pruefeAenderbar();
+        this.empfaenger = empfaenger;
     }
 
     /** Ausstellerdaten zum Erstellzeitpunkt; {@code null} bei Belegen vor v3.0 (A-F-27). */

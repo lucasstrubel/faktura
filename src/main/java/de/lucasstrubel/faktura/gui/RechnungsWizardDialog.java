@@ -283,6 +283,7 @@ public class RechnungsWizardDialog extends Stage {
     /** Schritt 4: Zusammenfassung prüfen (F-12). */
     private Node baueSchrittZusammenfassung() {
         zusammenfassung.setEditable(false);
+        zusammenfassung.setWrapText(true);
         return zusammenfassung;
     }
 

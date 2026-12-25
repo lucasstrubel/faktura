@@ -172,6 +172,31 @@ class OberflaechenControllerTest {
     }
 
     @Test
+    @DisplayName("TC-16: Bei einem Kunden im Ausland nennt die Zusammenfassung die Grenze der Steuerberechnung (C-F-21)")
+    void tc16HinweisBeiAuslandskunden() {
+        fuelleGueltigesModell();
+        assertFalse(wizard.erzeugeZusammenfassung().contains(RechnungsWizardController.AUSLANDSHINWEIS));
+
+        kundenService.findeKunde("K-000017").setLand("AT");
+
+        assertTrue(wizard.erzeugeZusammenfassung().contains(RechnungsWizardController.AUSLANDSHINWEIS));
+    }
+
+    @Test
+    @DisplayName("TC-17: Ein fachlicher Fehler in den Positionen hält den Wizard in Schritt 2 und benennt das Feld (F-10, A-F-37)")
+    void tc17FachlicherFehlerInPositionen() {
+        fuelleGueltigesModell();
+        dokumentService.berechneSummenFehler =
+                new ValidierungsException("Grund für 0 %", "Für 'Unterricht' fehlt der Grund.");
+        assertTrue(wizard.weiter());
+
+        assertFalse(wizard.weiter());
+
+        assertEquals(WizardSchritt.POSITIONEN_ERFASSEN, wizard.getModel().getAktuellerSchritt());
+        assertEquals("Grund für 0 %", wizard.getLetzteMeldung().feldname());
+    }
+
+    @Test
     @DisplayName("TC-08: speichern() löst genau einen Aufruf aus; Erfolgsmeldung nennt Rechnungsnummer (F-13)")
     void tc08GenauEinSpeicheraufruf() {
         fuelleGueltigesModell();
@@ -223,10 +248,10 @@ class OberflaechenControllerTest {
     void tc11StornoNurNachBestaetigung() {
         DokumentListenController controller = new DokumentListenController(dokumentService);
 
-        assertNull(controller.storniere("R-2026-000124", false));
+        assertNull(controller.storniere("R-2026-000124", false, false));
         assertEquals(0, dokumentService.storniereAufrufe);
 
-        controller.storniere("R-2026-000124", true);
+        controller.storniere("R-2026-000124", true, false);
         assertEquals(1, dokumentService.storniereAufrufe);
         assertEquals("R-2026-000124", dokumentService.letzteStornierteNummer);
     }
@@ -289,6 +314,7 @@ class OberflaechenControllerTest {
         int storniereAufrufe;
         String letzteStornierteNummer;
         ValidierungsException erstelleRechnungFehler;
+        ValidierungsException berechneSummenFehler;
         Summen summen = new Summen(BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO);
         final List<Dokument> dokumente = new ArrayList<>();
 
@@ -307,6 +333,11 @@ class OberflaechenControllerTest {
 
         @Override
         public Rechnung storniere(String rechnungsnummer) {
+            return storniere(rechnungsnummer, false);
+        }
+
+        @Override
+        public Rechnung storniere(String rechnungsnummer, boolean beimKunden) {
             storniereAufrufe++;
             letzteStornierteNummer = rechnungsnummer;
             return null;
@@ -317,7 +348,25 @@ class OberflaechenControllerTest {
         }
 
         @Override
+        public Dokument aendere(String belegnummer, String kundenNr, List<Positionsangabe> positionen,
+                                LocalDate datum) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public Dokument zieheZurueck(String belegnummer) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public void nimmZahlungZurueck(String rechnungsnummer) {
+        }
+
+        @Override
         public Summen berechneSummen(List<Positionsangabe> positionen) {
+            if (berechneSummenFehler != null) {
+                throw berechneSummenFehler;
+            }
             return summen;
         }
 
@@ -347,6 +396,16 @@ class OberflaechenControllerTest {
         @Override
         public Dokument erzeugeFolgebeleg(String belegnummer) {
             return null;
+        }
+
+        @Override
+        public Dokument erzeugeFolgebeleg(String belegnummer, boolean weitererErlaubt) {
+            return null;
+        }
+
+        @Override
+        public List<Dokument> gueltigeFolgebelege(String belegnummer) {
+            return List.of();
         }
 
         @Override
@@ -383,5 +442,17 @@ class OberflaechenControllerTest {
 
         assertFalse(wizard.weiter());
         assertEquals("Zahlungsziel", wizard.getLetzteMeldung().feldname());
+    }
+
+    @Test
+    @DisplayName("ZE-03: Die Rücknahme eines Zahlungseingangs braucht eine Bestätigung und wird gemeldet (A-F-28, D-F-28)")
+    void zahlungsruecknahmeNurMitBestaetigung() {
+        DokumentListenController controller = new DokumentListenController(dokumentService);
+
+        assertNull(controller.nimmZahlungZurueck("R-2026-000124", false));
+
+        Meldung meldung = controller.nimmZahlungZurueck("R-2026-000124", true);
+        assertEquals(MeldungsTyp.ERFOLG, meldung.typ());
+        assertTrue(meldung.text().contains("R-2026-000124"));
     }
 }

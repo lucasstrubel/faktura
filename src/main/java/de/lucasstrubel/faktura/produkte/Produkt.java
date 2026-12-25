@@ -22,6 +22,8 @@ public class Produkt {
     private BigDecimal einzelpreisNetto;
     private BigDecimal steuersatz;
     private String einheit;
+    private Nullsteuergrund nullsteuergrund;
+    private String steuerhinweis;
 
     public Produkt() {
     }
@@ -83,6 +85,24 @@ public class Produkt {
 
     public void setEinheit(String einheit) {
         this.einheit = einheit;
+    }
+
+    /** Grund für 0 % Umsatzsteuer; sonst {@code null}, bei Produkten vor v3.3 auch dort (B-F-16). */
+    public Nullsteuergrund getNullsteuergrund() {
+        return nullsteuergrund;
+    }
+
+    public void setNullsteuergrund(Nullsteuergrund nullsteuergrund) {
+        this.nullsteuergrund = nullsteuergrund;
+    }
+
+    /** Eigener Hinweistext einer Steuerbefreiung, etwa „Umsatzsteuerfrei nach § 4 Nr. 21 UStG“ (B-F-16). */
+    public String getSteuerhinweis() {
+        return steuerhinweis;
+    }
+
+    public void setSteuerhinweis(String steuerhinweis) {
+        this.steuerhinweis = steuerhinweis;
     }
 
     @Override

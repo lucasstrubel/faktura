@@ -12,6 +12,7 @@ import java.math.BigDecimal;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.List;
+import de.lucasstrubel.faktura.produkte.Nullsteuergrund;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -181,5 +182,68 @@ class JdbcDokumentRepositoryTest {
         Dokument geladen = repository.findeNachNummer("R-2026-000131");
         assertEquals(new BigDecimal("38.01"), geladen.getSummeSteuer());
         assertEquals(new BigDecimal("238.01"), geladen.getSummeBrutto());
+    }
+
+    @Test
+    @DisplayName("JDB-08: Folgebelege werden mit Positionen und Status über die Rückreferenz gefunden (GR-05, A-F-34)")
+    void folgebelegeUeberRueckreferenz() {
+        Rechnung storniert = rechnung("R-2026-000200");
+        storniert.setVorgaengerNr("LS-2026-000009");
+        storniert.setzeStatus(DokumentStatus.OFFEN);
+        storniert.storniere(LocalDate.of(2026, 7, 1), "Anwender");
+        repository.speichere(storniert);
+        Rechnung gueltig = rechnung("R-2026-000201");
+        gueltig.setVorgaengerNr("LS-2026-000009");
+        repository.speichere(gueltig);
+        repository.speichere(rechnung("R-2026-000202"));
+
+        List<Dokument> folgebelege = repository.folgebelege("LS-2026-000009");
+
+        assertEquals(List.of("R-2026-000200", "R-2026-000201"),
+                folgebelege.stream().map(Dokument::getBelegnummer).toList());
+        assertEquals(DokumentStatus.STORNIERT, folgebelege.get(0).getStatus());
+        assertEquals(2, folgebelege.get(1).getPositionen().size());
+        assertEquals(1, folgebelege.get(1).steueraufschluesselung().size());
+    }
+
+    @Test
+    @DisplayName("JDB-09: Ein storniertes Angebot behält Inhalt, Stornodatum und -benutzer (A-F-36, BA-14)")
+    void storniertesAngebot() {
+        Angebot angebot = new Angebot();
+        angebot.setBelegnummer("AN-2026-000009");
+        angebot.setDatum(LocalDate.of(2026, 6, 9));
+        angebot.setGueltigBis(LocalDate.of(2026, 7, 9));
+        angebot.setzeKunde("K-000017", "Muster GmbH", "Hauptstr. 1, 68163 Mannheim");
+        angebot.setzePositionen(List.of(new Dokumentposition("P-000042", "Beratungsstunde", 2,
+                new BigDecimal("80.00"), new BigDecimal("0.19"))));
+        angebot.versende();
+        angebot.storniere(LocalDate.of(2026, 6, 10), "Anwender");
+        repository.speichere(angebot);
+
+        Angebot gelesen = (Angebot) repository.findeNachNummer("AN-2026-000009");
+
+        assertEquals(DokumentStatus.STORNIERT, gelesen.getStatus());
+        assertEquals(LocalDate.of(2026, 6, 10), gelesen.getStorniertAm());
+        assertEquals("Anwender", gelesen.getStorniertVon());
+        assertEquals(LocalDate.of(2026, 7, 9), gelesen.getGueltigBis());
+        assertEquals(new BigDecimal("190.40"), gelesen.getSummeBrutto());
+    }
+
+    @Test
+    @DisplayName("JDB-10: Der Grund für 0 % Umsatzsteuer übersteht die Rundreise; ohne Angabe bleibt er unbekannt (A-F-37)")
+    void grundFuerNullsteuer() {
+        Rechnung rechnung = rechnung("R-2026-000010");
+        rechnung.setzePositionen(List.of(
+                new Dokumentposition("P-000001", "Unterricht", 1, new BigDecimal("30.00"), new BigDecimal("0.00"))
+                        .mitNullsteuergrund(Nullsteuergrund.STEUERBEFREIUNG, "Umsatzsteuerfrei nach § 4 Nr. 21 UStG"),
+                new Dokumentposition("P-000002", "Alt", 1, new BigDecimal("30.00"), new BigDecimal("0.00"))));
+        repository.speichere(rechnung);
+
+        List<Dokumentposition> gelesen = repository.findeNachNummer("R-2026-000010").getPositionen();
+
+        assertEquals(Nullsteuergrund.STEUERBEFREIUNG, gelesen.get(0).getNullsteuergrund());
+        assertEquals("Umsatzsteuerfrei nach § 4 Nr. 21 UStG", gelesen.get(0).getSteuerhinweis());
+        assertNull(gelesen.get(1).getNullsteuergrund());
+        assertNull(gelesen.get(1).getSteuerhinweis());
     }
 }

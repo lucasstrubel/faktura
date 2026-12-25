@@ -16,8 +16,6 @@ public class Rechnung extends Dokument {
 
     private LocalDate leistungsdatum;
     private LocalDate zahlungsziel;
-    private LocalDate storniertAm;
-    private String storniertVon;
     private LocalDate bezahltAm;
     private String stornoZu;
 
@@ -29,10 +27,11 @@ public class Rechnung extends Dokument {
     /**
      * Storniert die Rechnung (BA-14, F-19, F-20, A-F-29): Status wird
      * {@code STORNIERT}, der Vorgang wird mit Datum und Benutzer protokolliert.
-     * Zulässig für offene und versendete Rechnungen; bei einer versendeten
-     * Rechnung erzeugt die Fachlogik zusätzlich die Stornorechnung. Der Inhalt
+     * Zulässig für offene und versendete Rechnungen; liegt die Rechnung beim
+     * Kunden, erzeugt die Fachlogik zusätzlich die Stornorechnung. Der Inhalt
      * der Rechnung bleibt unberührt — nur der Status wechselt (GR-02).
      */
+    @Override
     public void storniere(LocalDate datum, String benutzer) {
         if (getStatus() != DokumentStatus.OFFEN && getStatus() != DokumentStatus.VERSENDET) {
             throw new IllegalStateException(
@@ -45,11 +44,10 @@ public class Rechnung extends Dokument {
         }
         if (istBezahlt()) {
             throw new IllegalStateException("Die Rechnung " + getBelegnummer()
-                    + " ist bereits bezahlt und kann nicht storniert werden (A-F-28).");
+                    + " ist bereits bezahlt und kann nicht storniert werden; zuerst den "
+                    + "Zahlungseingang zurücknehmen (A-F-28).");
         }
-        setzeStatus(DokumentStatus.STORNIERT);
-        this.storniertAm = datum;
-        this.storniertVon = benutzer;
+        kennzeichneAlsStorniert(datum, benutzer);
     }
 
     /** Storniert mit Datum, ohne Benutzerangabe (Rückwärtskompatibilität). */
@@ -63,8 +61,9 @@ public class Rechnung extends Dokument {
 
     /**
      * Erfasst den Zahlungseingang (A-F-28). Die Zahlung ändert den Inhalt
-     * der Rechnung nicht und ist deshalb auch nach dem Versand zulässig; sie
-     * wird genau einmal erfasst.
+     * der Rechnung nicht und ist deshalb auch nach dem Versand zulässig. Ein
+     * erfasstes Datum wird nicht überschrieben, sondern zuerst mit
+     * {@link #nimmZahlungZurueck()} entfernt.
      */
     public void markiereBezahlt(LocalDate datum) {
         if (datum == null) {
@@ -82,6 +81,22 @@ public class Rechnung extends Dokument {
                     + " ist bereits als bezahlt erfasst (" + bezahltAm + ").");
         }
         this.bezahltAm = datum;
+    }
+
+    /**
+     * Nimmt einen irrtümlich erfassten Zahlungseingang zurück (A-F-28). Die
+     * Rechnung ist danach wieder offen und kann storniert werden.
+     *
+     * @return das bisherige Zahlungsdatum
+     */
+    public LocalDate nimmZahlungZurueck() {
+        if (!istBezahlt()) {
+            throw new IllegalStateException("Für die Rechnung " + getBelegnummer()
+                    + " ist kein Zahlungseingang erfasst (A-F-28).");
+        }
+        LocalDate bisher = bezahltAm;
+        this.bezahltAm = null;
+        return bisher;
     }
 
     public boolean istBezahlt() {
@@ -108,14 +123,6 @@ public class Rechnung extends Dokument {
     public void setZahlungsziel(LocalDate zahlungsziel) {
         pruefeAenderbar();
         this.zahlungsziel = zahlungsziel;
-    }
-
-    public LocalDate getStorniertAm() {
-        return storniertAm;
-    }
-
-    public String getStorniertVon() {
-        return storniertVon;
     }
 
     public LocalDate getBezahltAm() {

@@ -5,6 +5,7 @@ import de.lucasstrubel.faktura.dokumente.Positionsangabe;
 import de.lucasstrubel.faktura.dokumente.Rechnung;
 import de.lucasstrubel.faktura.dokumente.StandardDokumentService;
 import de.lucasstrubel.faktura.dokumente.Summen;
+import de.lucasstrubel.faktura.gemeinsam.Laender;
 import de.lucasstrubel.faktura.gemeinsam.ValidierungsException;
 import de.lucasstrubel.faktura.kunden.Kunde;
 import de.lucasstrubel.faktura.kunden.KundenService;
@@ -24,6 +25,11 @@ import java.util.List;
 public class RechnungsWizardController {
 
     private static final DateTimeFormatter DATUM = DateTimeFormatter.ofPattern("dd.MM.yyyy");
+    /** Grenze der Steuerberechnung, sichtbar überall, wo ein Auslandskunde gewählt ist (C-F-21). */
+    static final String AUSLANDSHINWEIS = "Hinweis: Faktura berechnet auch für Kunden im Ausland "
+            + "die deutsche Umsatzsteuer. Innergemeinschaftliche Lieferungen, Reverse Charge "
+            + "und Ausfuhren werden nicht unterstützt.";
+
     private static final List<WizardSchritt> REIHENFOLGE = List.of(WizardSchritt.values());
 
     private final DokumentService dokumentService;
@@ -115,7 +121,13 @@ public class RechnungsWizardController {
                 return Meldung.fehler("Menge", "Die Menge muss größer als 0 sein.");
             }
         }
-        return null;
+        try {
+            // Fachliche Prüfung schon hier: In der Zusammenfassung wäre der Fehler nicht mehr zu beheben
+            dokumentService.berechneSummen(positionsangaben());
+            return null;
+        } catch (ValidierungsException e) {
+            return Meldung.fehler(e.getFeldname(), e.getMessage());
+        }
     }
 
     /**
@@ -153,6 +165,9 @@ public class RechnungsWizardController {
         text.append("Zahlungsziel: ").append(DATUM.format(zahlungsziel));
         if (model.getZahlungsziel() == null) {
             text.append(" (Standard: 14 Tage)");
+        }
+        if (kunde != null && Laender.istAusland(kunde.getLand())) {
+            text.append("\n\n").append(AUSLANDSHINWEIS);
         }
         return text.toString();
     }

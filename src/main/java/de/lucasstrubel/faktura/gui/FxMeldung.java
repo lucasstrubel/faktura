@@ -5,14 +5,16 @@ import de.lucasstrubel.faktura.gemeinsam.LoeschAbgelehntException;
 import de.lucasstrubel.faktura.gemeinsam.ValidierungsException;
 
 import javafx.scene.control.Alert;
-import javafx.scene.control.Control;
+import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
+import javafx.scene.control.Control;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.UncheckedIOException;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * Einheitliche Darstellung von Fehler- und Erfolgsmeldungen der
@@ -139,6 +141,26 @@ public final class FxMeldung {
         alert.setHeaderText(titel);
         richteEin(alert);
         return alert.showAndWait().filter(ButtonType.YES::equals).isPresent();
+    }
+
+    /**
+     * Rückfrage mit zwei beschrifteten Antworten und „Abbrechen“.
+     *
+     * @return {@code true} für {@code ja}, {@code false} für {@code nein};
+     *         leer, wenn abgebrochen wurde
+     */
+    public static Optional<Boolean> frageAlternative(String titel, String frage, String ja, String nein) {
+        ButtonType jaKnopf = new ButtonType(ja, ButtonBar.ButtonData.YES);
+        ButtonType neinKnopf = new ButtonType(nein, ButtonBar.ButtonData.NO);
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION, frage, jaKnopf, neinKnopf, ButtonType.CANCEL);
+        alert.setHeaderText(titel);
+        // Einheitlich breite Knöpfe schneiden die längere Beschriftung ab
+        alert.getButtonTypes().forEach(knopf ->
+                ButtonBar.setButtonUniformSize(alert.getDialogPane().lookupButton(knopf), false));
+        richteEin(alert);
+        return alert.showAndWait()
+                .filter(knopf -> knopf == jaKnopf || knopf == neinKnopf)
+                .map(knopf -> knopf == jaKnopf);
     }
 
     /**

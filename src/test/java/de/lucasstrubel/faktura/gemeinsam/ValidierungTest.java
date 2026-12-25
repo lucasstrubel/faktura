@@ -9,6 +9,9 @@ import org.junit.jupiter.params.provider.ValueSource;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.Locale;
 
 class ValidierungTest {
 
@@ -141,5 +144,30 @@ class ValidierungTest {
         assertEquals("DE02 1203 0000 0000 2020 51", Validierung.normalisiereIban("de02120300000000202051"));
         assertEquals("BYLADEM1001", Validierung.normalisiereBic("byla dem1001"));
         assertNull(Validierung.normalisiereIban(""));
+    }
+
+    @Test
+    @DisplayName("VAL-16: PLZ im Ausland — übliche Schreibweisen gelten, Sonderzeichen und Überlänge nicht (C-F-16)")
+    void plzJeLand() {
+        assertDoesNotThrow(() -> Validierung.pruefePlz("SW1A 1AA", "GB"));
+        assertDoesNotThrow(() -> Validierung.pruefePlz("110 00", "CZ"));
+        assertDoesNotThrow(() -> Validierung.pruefePlz("00-001", "PL"));
+        assertDoesNotThrow(() -> Validierung.pruefePlz(null, "IE"));
+        assertEquals("PLZ", assertThrows(ValidierungsException.class,
+                () -> Validierung.pruefePlz("1010!", "AT")).getFeldname());
+        assertEquals("PLZ", assertThrows(ValidierungsException.class,
+                () -> Validierung.pruefePlz("1234567890123", "AT")).getFeldname());
+        assertEquals("PLZ", assertThrows(ValidierungsException.class,
+                () -> Validierung.pruefePlz("1010", "DE")).getFeldname());
+    }
+
+    @Test
+    @DisplayName("VAL-17: Länderauswahl beginnt mit Deutschland, dann Europa, und zeigt deutsche Namen (C-F-21)")
+    void laenderauswahl() {
+        assertEquals("DE", Laender.auswahl().get(0));
+        assertEquals("Belgien", Laender.name(Laender.auswahl().get(1)));
+        assertEquals("Österreich", Laender.name("AT"));
+        assertEquals(Locale.getISOCountries().length, Laender.auswahl().size());
+        assertTrue(Laender.auswahl().indexOf("CH") < Laender.auswahl().indexOf("US"));
     }
 }

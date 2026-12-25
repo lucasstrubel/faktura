@@ -6,12 +6,15 @@ import de.lucasstrubel.faktura.gemeinsam.DatenBereich;
 import de.lucasstrubel.faktura.gemeinsam.DatenGeaendertEreignis;
 import de.lucasstrubel.faktura.gemeinsam.ValidierungsException;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import de.lucasstrubel.faktura.kunden.Kunde;
 import de.lucasstrubel.faktura.kunden.KundenService;
 import de.lucasstrubel.faktura.produkte.Einheiten;
+import de.lucasstrubel.faktura.produkte.Nullsteuergrund;
 import de.lucasstrubel.faktura.produkte.Produkt;
 import de.lucasstrubel.faktura.produkte.ProduktService;
 
@@ -19,6 +22,7 @@ import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * Standardimplementierung des {@link DokumentService} (Komponente A, Kapitel 7):
@@ -28,6 +32,8 @@ import java.util.List;
  */
 @Service
 public class StandardDokumentService implements DokumentService {
+
+    private static final Logger LOG = LoggerFactory.getLogger(StandardDokumentService.class);
 
     /** Standard-Zahlungsziel in Kalendertagen ab Rechnungsdatum (GR-06, F-14). */
     public static final int STANDARD_ZAHLUNGSZIEL_TAGE = 14;
@@ -66,10 +72,7 @@ public class StandardDokumentService implements DokumentService {
     @Transactional
     public Angebot erstelleAngebot(String kundenNr, List<Positionsangabe> positionen, LocalDate gueltigBis) {
         LocalDate datum = LocalDate.now();
-        if (gueltigBis != null && gueltigBis.isBefore(datum)) {
-            throw new ValidierungsException("Gültig bis",
-                    "'Gültig bis' darf nicht vor dem Angebotsdatum liegen (A-F-32).");
-        }
+        pruefeGueltigBis(gueltigBis, datum);
         Angebot angebot = new Angebot();
         return erstelleBeleg(angebot, kundenNr, positionen, datum, () ->
                 angebot.setGueltigBis(gueltigBis != null
@@ -152,7 +155,7 @@ public class StandardDokumentService implements DokumentService {
 
         vergebeNummer(beleg, datum);
         beleg.setDatum(datum);
-        beleg.setzeKunde(kunde.getKundennummer(), kunde.getName(), kunde.anschrift());
+        beleg.setzeKunde(kunde);
         beleg.setzeAussteller(aussteller);
         beleg.setzePositionen(dokumentpositionen);
         spezifisch.run();
@@ -161,10 +164,25 @@ public class StandardDokumentService implements DokumentService {
         return beleg;
     }
 
+    /** Überschrieben statt geerbt, damit der Aufruf über den Transaktions-Proxy läuft (GR-01). */
     @Override
     @Transactional
     public Dokument erzeugeFolgebeleg(String belegnummer) {
+        return erzeugeFolgebeleg(belegnummer, false);
+    }
+
+    @Override
+    @Transactional
+    public Dokument erzeugeFolgebeleg(String belegnummer, boolean weitererErlaubt) {
         Dokument vorgaenger = pruefeBeleg(belegnummer);
+        if (vorgaenger.getStatus() == DokumentStatus.STORNIERT) {
+            throw new IllegalStateException("Aus dem stornierten Beleg " + belegnummer
+                    + " entsteht kein Folgebeleg (A-F-36).");
+        }
+        if (!weitererErlaubt) {
+            pruefeOhneFolgebeleg(vorgaenger,
+                    "Bitte bestätigen, wenn trotzdem ein weiterer entstehen soll (A-F-34).");
+        }
         LocalDate datum = LocalDate.now();
 
         Dokument folgebeleg = switch (vorgaenger.belegtyp()) {
@@ -186,6 +204,10 @@ public class StandardDokumentService implements DokumentService {
             case RECHNUNG -> throw new ValidierungsException("Beleg",
                     "Für eine Rechnung kann kein Folgebeleg erzeugt werden.");
         };
+        List<Dokumentposition> positionen = vorgaenger.getPositionen().stream()
+                .map(this::ergaenzeNullsteuergrund)
+                .toList();
+        pruefeNullsteuergruende(positionen);
         Firmenprofil aussteller = firmenprofilService.fuerBeleg(folgebeleg instanceof Rechnung);
 
         vergebeNummer(folgebeleg, datum);
@@ -193,8 +215,10 @@ public class StandardDokumentService implements DokumentService {
         // Übernahme von Kunde, Positionen und Mengen aus dem Vorgänger (GR-05, F-22)
         folgebeleg.setzeKunde(vorgaenger.getKundenReferenz(),
                 vorgaenger.getKundeName(), vorgaenger.getKundeAnschrift());
+        folgebeleg.setzeEmpfaenger(Empfaenger.ermittle(vorgaenger,
+                kundenService.findeKunde(vorgaenger.getKundenReferenz())));
         folgebeleg.setzeAussteller(aussteller);
-        folgebeleg.setzePositionen(new ArrayList<>(vorgaenger.getPositionen()));
+        folgebeleg.setzePositionen(positionen);
         folgebeleg.setVorgaengerNr(vorgaenger.getBelegnummer());
         if (folgebeleg instanceof Rechnung rechnung) {
             rechnung.setzeStatus(DokumentStatus.OFFEN);
@@ -202,6 +226,85 @@ public class StandardDokumentService implements DokumentService {
         repository.speichere(folgebeleg);
         ereignisse.publishEvent(new DatenGeaendertEreignis(DatenBereich.DOKUMENTE));
         return folgebeleg;
+    }
+
+    @Override
+    public List<Dokument> gueltigeFolgebelege(String belegnummer) {
+        return repository.folgebelege(belegnummer).stream()
+                .filter(d -> d.getStatus() != DokumentStatus.STORNIERT)
+                .filter(d -> !(d instanceof Rechnung rechnung && rechnung.istStornorechnung()))
+                .toList();
+    }
+
+    /** Lehnt ab, solange aus dem Beleg ein gültiger Folgebeleg entstanden ist (A-F-34 bis A-F-36). */
+    private void pruefeOhneFolgebeleg(Dokument dokument, String abhilfe) {
+        List<Dokument> folgebelege = gueltigeFolgebelege(dokument.getBelegnummer());
+        if (!folgebelege.isEmpty()) {
+            throw new IllegalStateException("Zu " + dokument.getBelegnummer()
+                    + " gibt es bereits einen gültigen Folgebeleg: "
+                    + folgebelege.stream()
+                            .map(d -> d.belegtyp().anzeigename() + " " + d.getBelegnummer())
+                            .collect(Collectors.joining(", "))
+                    + ". " + abhilfe);
+        }
+    }
+
+    /**
+     * Ein Entwurf war noch nicht beim Kunden und darf sich ändern. Behaltene
+     * Positionen tragen weiter ihren vereinbarten Preis, neue den aktuellen;
+     * so verschiebt eine Korrektur der Menge keinen Angebotspreis. Geprüft
+     * wird vollständig, bevor sich am Beleg etwas ändert.
+     */
+    @Override
+    @Transactional
+    public Dokument aendere(String belegnummer, String kundenNr, List<Positionsangabe> positionen,
+                            LocalDate datum) {
+        Dokument dokument = pruefeBeleg(belegnummer);
+        if (dokument instanceof Rechnung) {
+            throw new ValidierungsException("Beleg", "Eine Rechnung wird nicht geändert, sondern "
+                    + "storniert und neu erstellt (A-F-35).");
+        }
+        dokument.pruefeAenderbar();
+        pruefeOhneFolgebeleg(dokument,
+                "Ändern lässt sich der Beleg erst, wenn dieser storniert ist (A-F-35).");
+        Kunde kunde = pruefeKunde(kundenNr);
+        if (dokument.getVorgaengerNr() != null && !kundenNr.equals(dokument.getKundenReferenz())) {
+            throw new ValidierungsException("Kunde", "Der Kunde stammt aus dem Vorgänger "
+                    + dokument.getVorgaengerNr() + " und lässt sich nicht wechseln (GR-05).");
+        }
+        if (dokument instanceof Angebot) {
+            pruefeGueltigBis(datum, dokument.getDatum());
+        }
+        List<Dokumentposition> neuePositionen = bauePositionen(positionen, dokument.getPositionen());
+        Firmenprofil aussteller = firmenprofilService.fuerBeleg(false);
+
+        dokument.setzeKunde(kunde);
+        dokument.setzeAussteller(aussteller);
+        dokument.setzePositionen(neuePositionen);
+        if (dokument instanceof Angebot angebot) {
+            angebot.setGueltigBis(datum != null ? datum
+                    : angebot.getDatum().plusDays(STANDARD_GUELTIGKEIT_TAGE));
+        } else if (dokument instanceof Lieferschein lieferschein) {
+            lieferschein.setLieferdatum(datum != null ? datum : lieferschein.getDatum());
+        }
+        repository.speichere(dokument);
+        ereignisse.publishEvent(new DatenGeaendertEreignis(DatenBereich.DOKUMENTE));
+        return dokument;
+    }
+
+    @Override
+    @Transactional
+    public Dokument zieheZurueck(String belegnummer) {
+        Dokument dokument = pruefeBeleg(belegnummer);
+        if (dokument instanceof Rechnung) {
+            throw new ValidierungsException("Beleg", "Für Rechnungen gilt die Stornierung mit "
+                    + "Stornorechnung (A-F-29).");
+        }
+        pruefeOhneFolgebeleg(dokument, "Bitte zuerst diesen stornieren (A-F-36).");
+        dokument.storniere(LocalDate.now(), SYSTEM_BENUTZER);
+        repository.speichere(dokument);
+        ereignisse.publishEvent(new DatenGeaendertEreignis(DatenBereich.DOKUMENTE));
+        return dokument;
     }
 
     @Override
@@ -213,30 +316,37 @@ public class StandardDokumentService implements DokumentService {
         ereignisse.publishEvent(new DatenGeaendertEreignis(DatenBereich.DOKUMENTE));
     }
 
-    /**
-     * Storniert eine Rechnung (F-19, F-20, A-F-29). Eine noch nicht
-     * versendete Rechnung hat den Empfänger nie erreicht und wird nur
-     * gekennzeichnet. Eine versendete Rechnung dagegen liegt beim Kunden;
-     * sie wird durch eine neue Stornorechnung mit negativen Mengen
-     * ausgeglichen, die eine eigene Nummer aus dem lückenlosen Rechnungskreis
-     * erhält (F-24). Kennzeichnung und Stornorechnung entstehen in einer
-     * Transaktion.
-     */
+    /** Überschrieben statt geerbt, damit der Aufruf über den Transaktions-Proxy läuft (GR-01). */
     @Override
     @Transactional
     public Rechnung storniere(String rechnungsnummer) {
+        return storniere(rechnungsnummer, false);
+    }
+
+    /**
+     * Storniert eine Rechnung (F-19, F-20, A-F-29). Eine Rechnung, die den
+     * Empfänger nie erreicht hat, wird nur gekennzeichnet. Liegt sie beim
+     * Kunden, gleicht sie eine neue Stornorechnung mit negativen Mengen aus,
+     * die eine eigene Nummer aus dem lückenlosen Rechnungskreis erhält (F-24).
+     * Der Status {@code OFFEN} beweist das nicht: Auch ein exportiertes PDF
+     * kann beim Kunden sein, deshalb entscheidet zusätzlich {@code beimKunden}.
+     * Kennzeichnung und Stornorechnung entstehen in einer Transaktion.
+     */
+    @Override
+    @Transactional
+    public Rechnung storniere(String rechnungsnummer, boolean beimKunden) {
         Dokument dokument = pruefeBeleg(rechnungsnummer);
         if (!(dokument instanceof Rechnung rechnung)) {
             throw new ValidierungsException("Beleg",
                     "Nur Rechnungen können storniert werden (F-19).");
         }
-        boolean warVersendet = rechnung.getStatus() == DokumentStatus.VERSENDET;
+        boolean stornorechnungNoetig = beimKunden || rechnung.getStatus() == DokumentStatus.VERSENDET;
         LocalDate heute = LocalDate.now();
         rechnung.storniere(heute, SYSTEM_BENUTZER);
         repository.speichere(rechnung);
 
         Rechnung ergebnis = rechnung;
-        if (warVersendet) {
+        if (stornorechnungNoetig) {
             ergebnis = erstelleStornorechnung(rechnung, heute);
         }
         ereignisse.publishEvent(new DatenGeaendertEreignis(DatenBereich.DOKUMENTE));
@@ -244,7 +354,7 @@ public class StandardDokumentService implements DokumentService {
     }
 
     /**
-     * Stornorechnung zu einer versendeten Rechnung (A-F-29): gleiche Kunden-,
+     * Stornorechnung zu einer Rechnung, die der Kunde hat (A-F-29): gleiche Kunden-,
      * Aussteller- und Leistungsdaten, alle Mengen negiert, ohne Zahlungsziel.
      */
     private Rechnung erstelleStornorechnung(Rechnung original, LocalDate datum) {
@@ -253,10 +363,11 @@ public class StandardDokumentService implements DokumentService {
         storno.setDatum(datum);
         storno.setzeKunde(original.getKundenReferenz(), original.getKundeName(),
                 original.getKundeAnschrift());
+        storno.setzeEmpfaenger(original.getEmpfaenger());
         storno.setzeAussteller(original.getAussteller() != null
                 ? original.getAussteller()
                 : firmenprofilService.fuerBeleg(true));
-        storno.setzePositionen(original.getPositionen().stream()
+        storno.setzePositionen(stornopositionen(original).stream()
                 .map(Dokumentposition::negiert)
                 .toList());
         storno.stelleBetragssnapshotWiederHer(original.getBetragssnapshot().negiert());
@@ -266,6 +377,18 @@ public class StandardDokumentService implements DokumentService {
         storno.setzeStatus(DokumentStatus.OFFEN);
         repository.speichere(storno);
         return storno;
+    }
+
+    /**
+     * Eine Rechnung vor Version 3.3 nennt keinen Grund für 0 % Umsatzsteuer; ohne
+     * ihn gäbe es zur Stornorechnung nie eine E-Rechnung. Er kommt deshalb vom
+     * Produkt, sofern er eindeutig ist. Ein fehlender hält das Storno nicht auf (A-F-37).
+     */
+    private List<Dokumentposition> stornopositionen(Rechnung original) {
+        List<Dokumentposition> ergaenzt = original.getPositionen().stream()
+                .map(this::ergaenzeNullsteuergrund)
+                .toList();
+        return hatEinheitlichenSteuerhinweis(ergaenzt) ? ergaenzt : original.getPositionen();
     }
 
     @Override
@@ -284,8 +407,27 @@ public class StandardDokumentService implements DokumentService {
             throw new ValidierungsException("Zahlungsdatum",
                     "Das 'Zahlungsdatum' darf nicht vor dem Rechnungsdatum liegen (A-F-28).");
         }
+        // Nur bei der Eingabe geprüft: Zukünftige Daten aus Beständen vor 3.3 bleiben lesbar
+        if (bezahltAm.isAfter(LocalDate.now())) {
+            throw new ValidierungsException("Zahlungsdatum",
+                    "Das 'Zahlungsdatum' darf nicht in der Zukunft liegen (A-F-28).");
+        }
         rechnung.markiereBezahlt(bezahltAm);
         repository.speichere(rechnung);
+        ereignisse.publishEvent(new DatenGeaendertEreignis(DatenBereich.DOKUMENTE));
+    }
+
+    @Override
+    @Transactional
+    public void nimmZahlungZurueck(String rechnungsnummer) {
+        Dokument dokument = pruefeBeleg(rechnungsnummer);
+        if (!(dokument instanceof Rechnung rechnung)) {
+            throw new ValidierungsException("Beleg",
+                    "Nur Rechnungen haben einen Zahlungseingang (A-F-28).");
+        }
+        LocalDate bisher = rechnung.nimmZahlungZurueck();
+        repository.speichere(rechnung);
+        LOG.info("Zahlungseingang vom {} für {} zurückgenommen", bisher, rechnungsnummer);
         ereignisse.publishEvent(new DatenGeaendertEreignis(DatenBereich.DOKUMENTE));
     }
 
@@ -328,6 +470,13 @@ public class StandardDokumentService implements DokumentService {
         beleg.setBelegnummer(nummer);
     }
 
+    private static void pruefeGueltigBis(LocalDate gueltigBis, LocalDate angebotsdatum) {
+        if (gueltigBis != null && gueltigBis.isBefore(angebotsdatum)) {
+            throw new ValidierungsException("Gültig bis",
+                    "'Gültig bis' darf nicht vor dem Angebotsdatum liegen (A-F-32).");
+        }
+    }
+
     private Kunde pruefeKunde(String kundenNr) {
         if (kundenNr == null || kundenNr.isBlank()) {
             throw new ValidierungsException("Kunde",
@@ -352,6 +501,12 @@ public class StandardDokumentService implements DokumentService {
 
     /** Baut die Positionen mit Produkt-Snapshot; mindestens eine Position erforderlich (F-18). */
     private List<Dokumentposition> bauePositionen(List<Positionsangabe> positionen) {
+        return bauePositionen(positionen, List.of());
+    }
+
+    /** Wie oben; eine Angabe mit {@code bestehendePosition} behält deren Snapshot (A-F-35). */
+    private List<Dokumentposition> bauePositionen(List<Positionsangabe> positionen,
+                                                  List<Dokumentposition> bestehende) {
         if (positionen == null || positionen.isEmpty()) {
             throw new ValidierungsException("Position",
                     "Mindestens eine 'Position' ist erforderlich (F-18).");
@@ -361,6 +516,15 @@ public class StandardDokumentService implements DokumentService {
             if (angabe.menge() <= 0) {
                 throw new ValidierungsException("Menge",
                         "Die 'Menge' muss größer als 0 sein.");
+            }
+            if (angabe.bestehendePosition() != null) {
+                if (angabe.bestehendePosition() < 0 || angabe.bestehendePosition() >= bestehende.size()) {
+                    throw new ValidierungsException("Position", "Die Position "
+                            + (angabe.bestehendePosition() + 1) + " gibt es auf dem Beleg nicht (A-F-35).");
+                }
+                ergebnis.add(ergaenzeNullsteuergrund(
+                        bestehende.get(angabe.bestehendePosition()).mitMenge(angabe.menge())));
+                continue;
             }
             Produkt produkt = produktService.findeProdukt(angabe.produktnummer());
             if (produkt == null) {
@@ -372,8 +536,77 @@ public class StandardDokumentService implements DokumentService {
             String einheit = Einheiten.fuerBeleg(produkt.getEinheit());
             ergebnis.add(new Dokumentposition(produkt.getProduktnummer(), produkt.getBezeichnung(),
                     angabe.menge(), produkt.getEinzelpreisNetto(), produkt.getSteuersatz(),
-                    einheit, Einheiten.code(einheit)));
+                    einheit, Einheiten.code(einheit))
+                    .mitNullsteuergrund(produkt.getNullsteuergrund(), steuerhinweis(produkt)));
         }
+        pruefeNullsteuergruende(ergebnis);
         return ergebnis;
+    }
+
+    private static String steuerhinweis(Produkt produkt) {
+        return produkt.getNullsteuergrund() == null ? null
+                : produkt.getNullsteuergrund().hinweis(produkt.getSteuerhinweis());
+    }
+
+    /**
+     * Positionen vor Version 3.3 nennen keinen Grund für 0 % Umsatzsteuer; der
+     * neue Beleg übernimmt ihn vom Produkt, sobald er dort hinterlegt ist (A-F-37).
+     */
+    private Dokumentposition ergaenzeNullsteuergrund(Dokumentposition position) {
+        if (!position.istNullbesteuert() || position.getNullsteuergrund() != null) {
+            return position;
+        }
+        Produkt produkt = produktService.findeProdukt(position.getProduktReferenz());
+        return produkt == null ? position
+                : position.mitNullsteuergrund(produkt.getNullsteuergrund(), steuerhinweis(produkt));
+    }
+
+    /**
+     * 0 % Umsatzsteuer braucht auf neuen Belegen einen Grund, und zwar einen
+     * einheitlichen (A-F-37): Die Steueraufschlüsselung führt je Steuersatz eine
+     * Zeile, zu der genau ein Hinweis gehört. Kleinunternehmer dürfen daneben
+     * keine Umsatzsteuer ausweisen; sie schuldeten sie sonst (§ 14c UStG).
+     */
+    private void pruefeNullsteuergruende(List<Dokumentposition> positionen) {
+        List<Dokumentposition> nullbesteuert = positionen.stream()
+                .filter(Dokumentposition::istNullbesteuert)
+                .toList();
+        for (Dokumentposition position : nullbesteuert) {
+            if (position.getNullsteuergrund() == null) {
+                throw new ValidierungsException("Grund für 0 %", "Für '" + position.getBezeichnung()
+                        + "' (" + position.getProduktReferenz() + ") mit 0 % Umsatzsteuer fehlt der Grund. "
+                        + abhilfeOhneGrund(position));
+            }
+        }
+        if (!hatEinheitlichenSteuerhinweis(nullbesteuert)) {
+            throw new ValidierungsException("Grund für 0 %", "Positionen mit 0 % Umsatzsteuer aus "
+                    + "verschiedenen Gründen gehören auf getrennte Belege (A-F-37).");
+        }
+        if (nullbesteuert.size() < positionen.size() && nullbesteuert.stream()
+                .anyMatch(p -> p.getNullsteuergrund() == Nullsteuergrund.KLEINUNTERNEHMER)) {
+            throw new ValidierungsException("Steuersatz", "Kleinunternehmer (§ 19 UStG) weisen keine "
+                    + "Umsatzsteuer aus; der Beleg enthält aber auch besteuerte Positionen (A-F-37).");
+        }
+    }
+
+    /**
+     * Ein inzwischen besteuertes Produkt führt keinen Grund für 0 %. Preis und
+     * Steuersatz der Position sind ein Snapshot, deshalb schadet es ihr nicht,
+     * das Produkt für den Folgebeleg kurz umzustellen.
+     */
+    private String abhilfeOhneGrund(Dokumentposition position) {
+        Produkt produkt = produktService.findeProdukt(position.getProduktReferenz());
+        return produkt == null || produkt.getSteuersatz().signum() == 0
+                ? "Bitte am Produkt ergänzen (A-F-37)."
+                : "Das Produkt ist inzwischen besteuert: Bitte dort vorübergehend 0 % mit Grund "
+                        + "eintragen, den Vorgang wiederholen und den Steuersatz zurückstellen (A-F-37).";
+    }
+
+    private static boolean hatEinheitlichenSteuerhinweis(List<Dokumentposition> positionen) {
+        return positionen.stream()
+                .filter(Dokumentposition::istNullbesteuert)
+                .map(Dokumentposition::getSteuerhinweis)
+                .distinct()
+                .count() <= 1;
     }
 }

@@ -2,6 +2,7 @@ package de.lucasstrubel.faktura.gui;
 
 import de.lucasstrubel.faktura.gemeinsam.DatenBereich;
 import de.lucasstrubel.faktura.gemeinsam.EreignisBus;
+import de.lucasstrubel.faktura.gemeinsam.Laender;
 import de.lucasstrubel.faktura.kunden.Kunde;
 import de.lucasstrubel.faktura.kunden.KundenCsvExport;
 import de.lucasstrubel.faktura.kunden.KundenVerwaltungsService;
@@ -64,7 +65,7 @@ public class KundenAnsichtController {
         nameSpalte.setCellValueFactory(z -> new ReadOnlyStringWrapper(z.getValue().getName()));
         strasseSpalte.setCellValueFactory(z -> new ReadOnlyStringWrapper(z.getValue().getStrasse()));
         plzSpalte.setCellValueFactory(z -> new ReadOnlyStringWrapper(z.getValue().getPlz()));
-        ortSpalte.setCellValueFactory(z -> new ReadOnlyStringWrapper(z.getValue().getOrt()));
+        ortSpalte.setCellValueFactory(z -> new ReadOnlyStringWrapper(ortMitLand(z.getValue())));
 
         Bausteine.alsNummernspalte(nummerSpalte);
         Bausteine.passeSpaltenAn(tabelle);
@@ -94,6 +95,12 @@ public class KundenAnsichtController {
 
         Tastenkuerzel.binde(tabelle, this::legeNeuAn,
                 () -> suchfeld.requestFocus(), this::aktualisiere);
+    }
+
+    /** Das Land steht nur bei Auslandskunden dabei (C-F-21). */
+    private static String ortMitLand(Kunde kunde) {
+        return Laender.istAusland(kunde.getLand())
+                ? kunde.getOrt() + " (" + Laender.name(kunde.getLand()) + ")" : kunde.getOrt();
     }
 
     private void aktualisiere() {

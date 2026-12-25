@@ -2,25 +2,28 @@
 title: "Betrieb und Upgrade"
 subtitle: "Faktura — Desktop-Fakturierungsanwendung"
 author: "Lucas Strubel"
-date: "22.12.2026"
-version: "3.2.0"
+date: "25.12.2026"
+version: "3.3.0"
 lang: de-DE
 ---
 
 # Betrieb und Upgrade
 
-Gilt für die Version 3.2.0. Sie unterscheidet sich von 3.1.0 nur in Laufzeit und
-Abhängigkeiten (Java 25, JavaFX 25, sqlite-jdbc 3.55.0.0); Schema, Belegregeln, Export und
-Sicherung sind unverändert. Die Abschnitte zu Belegen, Einheiten, Export und Sicherung
+Gilt für die Version 3.3.0 (noch nicht veröffentlicht). Gegenüber 3.2.0 ändern sich das
+Schema (V6 → V8), mehrere Belegregeln und die Spalten des Exports; Sicherung und
+Wiederherstellung sind unverändert. 3.2.0 unterscheidet sich von 3.1.0 nur in Laufzeit und
+Abhängigkeiten (Java 25, JavaFX 25, sqlite-jdbc 3.55.0.0). Die Abschnitte zu Belegen, Einheiten, Export und Sicherung
 entstanden mit 3.1.0-rc.1.
 
 ## Installation und Upgrade
 
-- **Von 3.1.0:** Den Installer einfach ausführen; er ersetzt die alte Installation und
-  bringt die Java-25-Laufzeit mit. Das Schema steht bereits auf V6, eine Migration entfällt.
-- **Von 3.0.0:** Ebenso direkt. Beim ersten Start sichert Faktura den Bestand
+- **Von 3.2.0 und älter:** Den Installer einfach ausführen; er ersetzt die alte Installation
+  und bringt die Java-25-Laufzeit mit. Beim ersten Start sichert Faktura den Bestand
   (`daten/sicherungen/vor-upgrade-<UUID>.zip`), prüft die Migration an einer Kopie und hebt
-  das Schema dann auf V6 (siehe unten). Geprüft am 22.12.2026 (Modultestbericht 11.3).
+  das Schema dann auf V8 (siehe unten). Für 3.2.0 wurde das Upgrade von 3.1.0 und 3.0.0 mit
+  Daten geprüft (Modultestbericht 11.3); das Upgrade von 3.2.0 auf 3.3.0 ebenfalls (12.4).
+- **Nach dem Upgrade auf 3.3.0** zwei Angaben durchsehen: das Land der Kunden im Ausland und
+  den Grund bei Produkten mit 0 % (siehe „Kunden im Ausland“ und „0 % Umsatzsteuer“).
 - **Von 3.1.0-rc.1:** Diese Vorabversion trägt im Installer die Version 3.1.0. Wer sie noch
   installiert hat, deinstalliert sie zuerst unter „Einstellungen › Apps“; die Daten liegen im
   Benutzerordner (`Faktura/daten`) und bleiben dabei erhalten.
@@ -45,6 +48,33 @@ Stornorechnungen negieren den ursprünglichen Betragsstand und bleiben auch im S
 OFFEN unverändert. Unvollständige historische Summen müssen vor einer Stornierung
 anhand der Originalunterlagen geklärt werden; das Programm erfindet keine Beträge.
 
+## Kunden im Ausland
+
+V7 ergänzt das Land am Kunden. Kunden mit ausländischer USt-IdNr. erhalten deren Land; das ist
+eine Herleitung, die man prüfen sollte. Alle übrigen gelten als deutsch, auch ausländische
+Kunden ohne USt-IdNr.; ihr Land von Hand nachtragen. Neue Belege speichern Straße, PLZ, Ort,
+Land und USt-IdNr. einzeln. Ältere Belege bleiben unverändert und übernehmen das Land in PDF und
+E-Rechnung nur, solange die Anschrift des Kunden noch dieselbe ist. Die USt-IdNr. des Kunden
+kommt nur mit, wenn auch der Name gleich geblieben ist.
+
+Faktura berechnet auch diesen Kunden deutsche Umsatzsteuer. Innergemeinschaftliche Lieferungen,
+Reverse Charge und Ausfuhren unterstützt es nicht.
+
+## 0 % Umsatzsteuer
+
+V8 ergänzt den Grund für 0 % an Produkt und Position. Er lässt sich aus dem Bestand nicht
+herleiten: Produkte mit 0 % haben nach dem Upgrade keinen, und neue Belege mit ihnen werden
+abgelehnt, bis der Grund am Produkt steht. Zur Wahl stehen Kleinunternehmer (§ 19 UStG),
+steuerfreie Leistung mit eigenem Hinweistext und der Nullsteuersatz für Photovoltaik.
+Kleinunternehmer wählen den Grund je Produkt; eine Firmeneinstellung gibt es nicht.
+
+Bestehende Belege ändern sich nicht. Ihr PDF bleibt verfügbar; eine E-Rechnung zu einer
+Rechnung mit 0 % ohne gespeicherten Grund entsteht nicht mehr, weil die richtige
+Steuerkategorie unbekannt ist. Folgebelege und Stornorechnungen übernehmen den Grund vom
+Produkt. Trägt das Produkt inzwischen 19 % oder 7 %, lehnt Faktura den Folgebeleg eines solchen
+Altbelegs ab: Produkt vorübergehend auf 0 % mit Grund stellen, Folgebeleg erzeugen, Steuersatz
+zurückstellen. Preis und Steuersatz des Belegs bleiben dabei unverändert.
+
 ## Einheiten und XML
 
 Neue Produkte zeigen Stück ausdrücklich als Vorgabe. Presets: Stück/C62, Stunde/HUR,
@@ -66,7 +96,9 @@ PDF bleibt verfügbar. Ein vorhandenes XML-Ziel bleibt bei Fehlern bestehen.
 ## Datenexport
 
 Die ersten 26 Dokument-CSV-Spalten bleiben in derselben Reihenfolge. Angehängt werden
-elf Ausstellerfelder, Einheit, Einheitencode und Berechnungsart. `steuern.csv` enthält
+elf Ausstellerfelder, Einheit, Einheitencode und Berechnungsart, ab 3.3 dahinter fünf
+Empfängerfelder, Steuergrund und Steuerhinweis. Kunden erhalten die Spalte Land, Produkte
+Steuergrund und Steuerhinweis, ebenfalls am Zeilenende. `steuern.csv` enthält
 die Aufschlüsselung je Beleg und Steuersatz; `firmenprofil.csv` das aktuelle Firmenprofil.
 Beide Dateien lassen sich in den Einstellungen auch separat exportieren. Dabei zählt
 das zuletzt gespeicherte Firmenprofil; ungespeicherte Formularänderungen bleiben unberücksichtigt.
@@ -102,7 +134,7 @@ rückwärts migriert. Ein interaktiver Wiederherstellungsdialog gehört nicht zu
 
 ## Freigabeprüfungen
 
-`mvnw verify` erzwingt Regressionen, 85 % Anweisungs-/70 % Zweigabdeckung und SpotBugs.
+`mvnw verify` erzwingt Regressionen, 87 % Anweisungs-/74 % Zweigabdeckung und SpotBugs.
 GUI-Regressionen: `mvnw verify -Dtest=GuiRegressionTest -Dfaktura.gui.tests=true
 -Djacoco.skip=true`. Leistungsnachweis: `ProduktionsPerformanceTest` mit
 `-Dfaktura.performance=true -Djacoco.skip=true`; anschließend `tools/paket-pruefen.ps1`

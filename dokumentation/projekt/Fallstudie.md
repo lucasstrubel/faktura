@@ -2,8 +2,8 @@
 title: "Fallstudie"
 subtitle: "Faktura — vom Hochschulprojekt zur auslieferbaren Fakturierungsanwendung"
 author: "Lucas Strubel"
-date: "22.12.2026"
-version: "1.6"
+date: "25.12.2026"
+version: "1.7"
 lang: de-DE
 numbersections: true
 ---
@@ -19,6 +19,7 @@ numbersections: true
 | 1.4 | 18.10.2026 | Freigabe 3.1.0: Stand aktualisiert |
 | 1.5 | 12.12.2026 | Projektabschluss mit 3.2.0 (Java 25); Ausblick durch Grenzen des Projekts ersetzt, Skizze 4.0 entfernt |
 | 1.6 | 22.12.2026 | Vorgehen um 3.1 und 3.2 ergänzt; Testzahlen präzisiert; überholte Freigabeformulierungen entfernt; Rolle der KI ab Version 1.0 dargestellt; Mengen und E-Mail-Anhang als Grenzen |
+| 1.7 | 25.12.2026 | Version 3.3.0 (in Arbeit): Vorgehen, Abdeckungsschwelle und Grenzen angepasst |
 
 # Überblick
 
@@ -27,9 +28,9 @@ numbersections: true
 | **Gegenstand** | Faktura — lokal betriebene Fakturierungsanwendung für Freiberufler und Kleinstunternehmen |
 | **Ursprung** | Gestartet im Rahmen des Moduls *Software Engineering 1* an der TH Mannheim (Sommersemester 2026): 12 Studierende in vier Gruppen à drei, je Gruppe eine Komponente (A–D) |
 | **Rolle** | Version 1.0: Verwaltung des Repositorys und Verfassen der Projektdokumente (Lastenheft, Pflichtenheft, Modultestplan und -bericht), mit KI als Partner. Ab Version 2.0: Neubau und Weiterentwicklung als Einzelentwickler |
-| **Umfang** | Java-Domänenmodell und Services, JavaFX/FXML-Oberfläche, sechs Flyway-Migrationen, automatisierte Regressionen und deutschsprachige Spezifikation |
+| **Umfang** | Java-Domänenmodell und Services, JavaFX/FXML-Oberfläche, acht Flyway-Migrationen, automatisierte Regressionen und deutschsprachige Spezifikation |
 | **Technik** | Java 25 · Spring Boot · JavaFX · SQLite + Flyway · PDFBox · Mustang (EN 16931) · Maven · JUnit 5 |
-| **Stand** | Abgeschlossen mit Version 3.2.0 (Java 25; Startzeit Q-04 eingehalten, lokale Datenhaltung Q-06 nachgewiesen, Installer-Upgrade geprüft); Nachweise im Modultestbericht |
+| **Stand** | Veröffentlicht: Version 3.2.0 (Java 25; Startzeit Q-04 eingehalten, lokale Datenhaltung Q-06 nachgewiesen, Installer-Upgrade geprüft); 3.3.0 in Arbeit; Nachweise im Modultestbericht |
 
 # Das Problem
 
@@ -186,7 +187,7 @@ WAL-Seitendatei hängen.
 
 # Vorgehen
 
-Zwölf Phasen bis Version 3.0, danach zwei Versionen zur Absicherung und zum Abschluss; die CI
+Zwölf Phasen bis Version 3.0, danach Versionen zur Absicherung und Ergänzung; die CI
 prüft mit demselben Befehl wie lokal:
 
 | Release | Phasen | Inhalt |
@@ -196,6 +197,7 @@ prüft mit demselben Befehl wie lokal:
 | **3.0** | 12 | Abschluss: systematische Fehlersuche über alle Komponenten, Steuer je Steuersatz, Steuernummer und Pflichtprofil, Aussteller-Snapshot, Zahlungseingang, Stornorechnung, eingebettete PDF-Schrift, plattformübergreifendes JAR, Oberflächendurchlauf mit Demodaten, Dokumentation auf Stand 3.0 |
 | **3.1** | — | Korrekturen aus einem Review: Betrags- und Einheitensnapshots, Schema- und Schematron-Prüfung der E-Rechnung, atomare Sicherung mit Upgradeprobe, Startzeit unter 5 Sekunden, Installer-Upgrade mit Daten im Release |
 | **3.2** | — | Abschluss: Java 25, Sicherheitsaktualisierung von sqlite-jdbc, Netzwerk-Monitoring für die lokale Datenhaltung |
+| **3.3** | — | In Arbeit: Lücken aus einem Review von 3.2.0 — Entwürfe bearbeiten und stornieren, Schutz vor doppelten Rechnungen, Storno zugestellter offener Rechnungen, Zahlung zurücknehmen, Kunden im Ausland, Grund für 0 % Umsatzsteuer |
 
 Die Reihenfolge war bewusst gewählt: Die Qualitäts-Baseline kam *zuerst*, damit jeder
 folgende strukturelle Eingriff — Austausch der Persistenzschicht, Ersetzen des gesamten
@@ -223,10 +225,10 @@ Sprache der Fachlichkeit und ihrer Regularien.
 
 # Ergebnisse
 
-- **232 automatisierte Testausführungen** im Abschlussstand 3.2.0, kein Fehlschlag (fünf
-  davon, Oberfläche und Produktionsleistung, laufen nur auf Schalter und im Release); mit
+- **281 automatisierte Testausführungen** im Stand 3.3.0, kein Fehlschlag (fünf davon,
+  Oberfläche und Produktionsleistung, laufen nur auf Schalter und im Release); mit 3.2.0 waren es 232, mit
   Version 3.0 waren es 201, zur Abnahme der Version 1.0 waren es 71.
-- **Abdeckungsschwelle im Build**: `verify` bricht unterhalb von 85 % Anweisungs- und 70 %
+- **Abdeckungsschwelle im Build**: `verify` bricht unterhalb von 87 % Anweisungs- und 74 %
   Zweigabdeckung im nicht-grafischen Code ab. FXML-gebundene Ansichtsklassen sind
   ausgenommen, da ihre Dialogführung in eigenen GUI-freien Controller-Klassen liegt, die
   mitgezählt werden.
@@ -336,13 +338,14 @@ Dinge zu zerbrechen.
 
 # Grenzen des Projekts
 
-Das Projekt ist mit Version 3.2.0 abgeschlossen. Folgendes gehört bewusst nicht dazu:
+Folgendes gehört bewusst nicht dazu (Stand 3.3.0):
 
 - **Usability-Tests mit fünf Personen** — nicht durchgeführt; Q-05/Q-09 bleiben ohne
   empirischen Nachweis. Diese Grenze wird in der Vorführung benannt.
-- **Steuerbefreiungen und Kleinunternehmerregelung (§ 19 UStG)** — 0-%-Positionen werden
-  ohne Befreiungsgrund ausgewiesen; für den Einsatz durch Kleinunternehmer fehlt der
-  Pflichthinweis auf der Rechnung.
+- **Steuerfreie Auslandsumsätze** — innergemeinschaftliche Lieferungen, Reverse Charge und
+  Ausfuhren fehlen; auch Kunden im Ausland wird deutsche Umsatzsteuer berechnet.
+- **Kleinunternehmerregelung als Firmeneinstellung** — der Pflichthinweis nach § 19 UStG steht
+  seit 3.3 auf dem Beleg, der Grund wird aber je Produkt gewählt.
 - **Mahnwesen** — in Version 1.0 als Nichtziel geführt und nicht umgesetzt, obwohl
   Zahlungsziele und Zahlungseingänge inzwischen existieren.
 - **Mengen mit Nachkommastellen** — Positionen nehmen nur ganze Zahlen an; 1,5 Stunden

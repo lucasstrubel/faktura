@@ -201,7 +201,7 @@ public class UebersichtAnsichtController {
 
     @FXML
     private void neuerBeleg() {
-        new BelegDialog(fenster(), dokumentService, kundenService, produktService).showAndWait();
+        new BelegDialog(fenster(), dokumentService, kundenService, produktService, null).showAndWait();
     }
 
     @FXML

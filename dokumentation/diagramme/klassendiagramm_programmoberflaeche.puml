@@ -1,7 +1,7 @@
 @startuml klassendiagramm_programmoberflaeche
-' UML-Klassendiagramm Programmoberfläche (Pflichtenheft Teil D, Abschnitt 7.1), Stand 3.0
+' UML-Klassendiagramm Programmoberfläche (Pflichtenheft Teil D, Abschnitt 7.1), Stand 3.3
 !pragma layout smetana
-title UML-Klassendiagramm — Programmoberfläche (Komponente D), Stand 3.0
+title UML-Klassendiagramm — Programmoberfläche (Komponente D), Stand 3.3
 skinparam shadowing false
 skinparam classAttributeIconSize 0
 skinparam linetype ortho
@@ -25,6 +25,7 @@ package "gui — Ansichten (FXML + Ansicht-Controller)" {
   class DokumentAnsichtController
   class EinstellungenAnsichtController
   class RechnungsWizardDialog
+  class BelegDialog
   class FxmlLader <<Spring-Controller-Factory>>
   class HintergrundAufgaben {
     + starte(titel, ausloeser, arbeit, beiErfolg)
@@ -42,8 +43,19 @@ package "gui — GUI-freie Controller und Modell" {
   class DokumentListenController {
     + gefiltert(status, suchbegriff) : List<Dokument>
     + aktionenFuer(dokument) : BelegAktionen
-    + storniere(nummer, bestaetigt) : Meldung
+    + rueckfrageFolgebeleg(dokument) : String
+    + erzeugeFolgebeleg(dokument, weitererErlaubt) : Meldung
+    + storniere(nummer, bestaetigt, beimKunden) : Meldung
+    + zieheZurueck(dokument, bestaetigt) : Meldung
     + markiereBezahlt(nummer, datum) : Meldung
+    + nimmZahlungZurueck(nummer, bestaetigt) : Meldung
+  }
+  class BelegErfassung {
+    + istBearbeitung() : boolean
+    + fuegeHinzu(produkt, menge)
+    + aendereMenge(index, menge)
+    + entferne(index)
+    + speichere(typ, kundenNr, datum) : Meldung
   }
   class RechnungsWizardController {
     + weiter() : boolean
@@ -68,6 +80,7 @@ package "gui — GUI-freie Controller und Modell" {
   }
   class BelegAktionen <<record>> {
     stornierbar, aenderbar, pdfExport, bezahltMarkierbar
+    zahlungRuecknehmbar, bearbeitbar, folgebelegErzeugbar
   }
   class Meldung <<record>>
 }
@@ -97,6 +110,8 @@ ProduktAnsichtController --> StammdatenController
 DokumentAnsichtController --> DokumentListenController
 DokumentAnsichtController ..> RechnungsWizardDialog : öffnet
 RechnungsWizardDialog --> RechnungsWizardController
+DokumentAnsichtController ..> BelegDialog : öffnet
+BelegDialog --> BelegErfassung
 UebersichtAnsichtController ..> KennzahlenDienst
 EinstellungenAnsichtController ..> FirmenprofilService
 
@@ -108,6 +123,7 @@ DokumentAnsichtController ..> Tastenkuerzel
 StammdatenController ..> KundenService
 StammdatenController ..> ProduktService
 DokumentListenController ..> DokumentService
+BelegErfassung ..> DokumentService
 RechnungsWizardController ..> DokumentService
 RechnungsWizardController ..> KundenService
 RechnungsWizardController ..> ProduktService

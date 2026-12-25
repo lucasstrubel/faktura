@@ -2,6 +2,7 @@ package de.lucasstrubel.faktura.dokumente;
 
 import de.lucasstrubel.faktura.firma.Firmenprofil;
 import de.lucasstrubel.faktura.firma.FirmenprofilService;
+import de.lucasstrubel.faktura.gemeinsam.Laender;
 import de.lucasstrubel.faktura.gemeinsam.ValidierungsException;
 
 import org.apache.pdfbox.pdmodel.PDDocument;
@@ -150,11 +151,28 @@ public class PdfBoxPdfExporter implements PdfExporter {
         schreiber.linie();
         schreiber.absatz(schreiber.normal, 10, dokument.getKundeName()
                 + "  (Kundennr. " + dokument.getKundenReferenz() + ")");
-        for (String zeile : anschriftZeilen(dokument.getKundeAnschrift())) {
+        for (String zeile : empfaengerZeilen(dokument)) {
             schreiber.absatz(schreiber.normal, 10, zeile);
         }
         schreiber.leer();
         schreiber.leer();
+    }
+
+    /**
+     * Anschrift des Empfängers; das Land steht bei Auslandsbriefen in
+     * Großbuchstaben in der letzten Zeile (A-F-38). Belege ohne
+     * Empfänger-Snapshot behalten ihre bisherige Darstellung (GR-02).
+     */
+    static List<String> empfaengerZeilen(Dokument dokument) {
+        Empfaenger empfaenger = dokument.getEmpfaenger();
+        if (empfaenger == null) {
+            return anschriftZeilen(dokument.getKundeAnschrift());
+        }
+        List<String> zeilen = new ArrayList<>(List.of(empfaenger.strasse(), empfaenger.plzOrt()));
+        if (empfaenger.ausland()) {
+            zeilen.add(Laender.name(empfaenger.land()).toUpperCase(Locale.GERMAN));
+        }
+        return zeilen;
     }
 
     /**
@@ -194,6 +212,10 @@ public class PdfBoxPdfExporter implements PdfExporter {
             schreiber.absatz(schreiber.normal, 10, "Leistungsdatum: " + format(rechnung.getLeistungsdatum()));
             if (rechnung.getZahlungsziel() != null) {
                 schreiber.absatz(schreiber.normal, 10, "Zahlbar bis: " + format(rechnung.getZahlungsziel()));
+            }
+            if (rechnung.getEmpfaenger() != null && istGesetzt(rechnung.getEmpfaenger().ustIdNr())) {
+                schreiber.absatz(schreiber.normal, 10,
+                        "USt-IdNr. des Kunden: " + rechnung.getEmpfaenger().ustIdNr());
             }
         }
         if (rechnung != null && rechnung.istStornorechnung()) {
@@ -310,7 +332,8 @@ public class PdfBoxPdfExporter implements PdfExporter {
 
     /**
      * Summen rechtsbündig unter der Tabelle (F-03): Entgelt, Steuerbetrag je
-     * Steuersatz (A-F-25, § 14 Abs. 4 Nr. 7/8 UStG), Bruttosumme hervorgehoben.
+     * Steuersatz (A-F-25, § 14 Abs. 4 Nr. 7/8 UStG), Bruttosumme hervorgehoben,
+     * darunter der Hinweis zu Umsätzen mit 0 % (A-F-37).
      */
     private void schreibeSummenblock(Schreiber schreiber, Dokument dokument) throws IOException {
         summenzeile(schreiber, schreiber.normal, 10, "Summe netto:", dokument.getSummeNetto());
@@ -319,11 +342,25 @@ public class PdfBoxPdfExporter implements PdfExporter {
             schreiber.absatz(schreiber.normal, 10,
                     "Historischer Beleg: Aufschlüsselung nach Steuersätzen nicht verfügbar.");
         }
+        Dokumentposition nullposition = dokument.getPositionen().stream()
+                .filter(position -> position.getNullsteuergrund() != null)
+                .findFirst()
+                .orElse(null);
         for (Steuerzeile zeile : dokument.steueraufschluesselung()) {
+            if (zeile.steuersatz().signum() == 0 && nullposition != null
+                    && nullposition.getNullsteuergrund().istBefreiung()) {
+                summenzeile(schreiber, schreiber.normal, 10, "davon umsatzsteuerfrei:", zeile.netto());
+                continue;
+            }
             summenzeile(schreiber, schreiber.normal, 10, "Umsatzsteuer " + prozent(zeile.steuersatz())
                     + " % auf " + betrag(zeile.netto()) + " EUR:", zeile.steuer());
         }
         summenzeile(schreiber, schreiber.fett, 11, "Summe brutto:", dokument.getSummeBrutto());
+        if (nullposition != null) {
+            // Ein Beleg trägt nur einen Grund für 0 %, deshalb genügt der erste (A-F-37)
+            schreiber.leer();
+            schreiber.absatz(schreiber.normal, 10, nullposition.getSteuerhinweis());
+        }
         schreiber.leer();
     }
 
@@ -363,7 +400,8 @@ public class PdfBoxPdfExporter implements PdfExporter {
                         + "IBAN " + firma.iban() + bic);
             }
         }
-        if (dokument instanceof Angebot angebot && angebot.getGueltigBis() != null) {
+        if (dokument instanceof Angebot angebot && angebot.getGueltigBis() != null
+                && dokument.getStatus() != DokumentStatus.STORNIERT) {
             schreiber.absatz(schreiber.normal, 10, "Dieses Angebot ist gültig bis zum "
                     + format(angebot.getGueltigBis()) + ".");
         }

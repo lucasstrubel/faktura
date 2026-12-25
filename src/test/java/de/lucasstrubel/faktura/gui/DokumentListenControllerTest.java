@@ -10,6 +10,7 @@ import de.lucasstrubel.faktura.dokumente.Rechnung;
 import de.lucasstrubel.faktura.dokumente.Summen;
 import de.lucasstrubel.faktura.dokumente.Auftragsbestaetigung;
 import de.lucasstrubel.faktura.dokumente.Lieferschein;
+import de.lucasstrubel.faktura.dokumente.TestBelege;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -22,6 +23,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -93,6 +96,75 @@ class DokumentListenControllerTest {
         assertTrue(controller.gefiltert(null, "gibtesnicht").isEmpty());
     }
 
+    @Test
+    @DisplayName("DL-07: Vor einem weiteren Folgebeleg nennt die Rückfrage den vorhandenen (A-F-34, D-F-26)")
+    void rueckfrageVorWeiteremFolgebeleg() {
+        Lieferschein lieferschein = new Lieferschein();
+        lieferschein.setBelegnummer("LS-2026-000001");
+        bestand.add(lieferschein);
+
+        assertNull(controller.rueckfrageFolgebeleg(lieferschein), "erster Folgebeleg ohne Rückfrage");
+        Meldung erster = controller.erzeugeFolgebeleg(lieferschein, false);
+        assertEquals(MeldungsTyp.ERFOLG, erster.typ());
+        assertTrue(erster.text().contains("R-2026-000009"));
+
+        String rueckfrage = controller.rueckfrageFolgebeleg(lieferschein);
+        assertTrue(rueckfrage.contains("Rechnung R-2026-000009"), rueckfrage);
+        assertTrue(rueckfrage.contains("dieselbe Lieferung"), rueckfrage);
+        assertEquals(MeldungsTyp.FEHLER, controller.erzeugeFolgebeleg(lieferschein, false).typ());
+        assertEquals(MeldungsTyp.ERFOLG, controller.erzeugeFolgebeleg(lieferschein, true).typ());
+    }
+
+    @Test
+    @DisplayName("DL-08: Die Stornorückfrage nennt Nummer und Betrag; bei offenen Rechnungen fragt sie nach dem Kunden (D-F-15, D-F-27)")
+    void rueckfrageVorDerStornierung() {
+        String offen = DokumentListenController.rueckfrageStornierung(bestand.get(0));
+        assertTrue(offen.contains("R-2026-000001") && offen.contains("119,00"), offen);
+        assertTrue(offen.contains("Hat der Kunde diese Rechnung bereits erhalten"), offen);
+
+        String versendet = DokumentListenController.rueckfrageStornierung(bestand.get(1));
+        assertTrue(versendet.contains("bereits versendet"), versendet);
+        assertTrue(versendet.contains("Stornorechnung"), versendet);
+    }
+
+    @Test
+    @DisplayName("DL-09: Eine bezahlte Rechnung bietet nur noch die Rücknahme der Zahlung an (A-F-28, D-F-28)")
+    void aktionenEinerBezahltenRechnung() {
+        Rechnung rechnung = (Rechnung) bestand.get(1);
+        assertTrue(controller.aktionenFuer(rechnung).bezahltMarkierbar());
+        assertFalse(controller.aktionenFuer(rechnung).zahlungRuecknehmbar());
+
+        rechnung.markiereBezahlt(LocalDate.of(2026, 7, 2));
+
+        BelegAktionen aktionen = controller.aktionenFuer(rechnung);
+        assertTrue(aktionen.zahlungRuecknehmbar());
+        assertFalse(aktionen.bezahltMarkierbar());
+        assertFalse(aktionen.stornierbar());
+    }
+
+    @Test
+    @DisplayName("DL-10: Vorstufen sind als Entwurf bearbeitbar, bis zur Stornierung stornierbar; Rechnungen nie bearbeitbar (A-F-35, A-F-36)")
+    void aktionenDerVorstufen() {
+        BelegAktionen entwurf = controller.aktionenFuer(TestBelege.angebot("AN-2026-000005", DokumentStatus.ENTWURF));
+        assertTrue(entwurf.bearbeitbar());
+        assertTrue(entwurf.stornierbar());
+        assertTrue(entwurf.folgebelegErzeugbar());
+
+        BelegAktionen versendet = controller.aktionenFuer(TestBelege.angebot("AN-2026-000006", DokumentStatus.VERSENDET));
+        assertFalse(versendet.bearbeitbar());
+        assertTrue(versendet.stornierbar());
+        assertTrue(versendet.folgebelegErzeugbar());
+
+        BelegAktionen storniert = controller.aktionenFuer(TestBelege.angebot("AN-2026-000007", DokumentStatus.STORNIERT));
+        assertFalse(storniert.bearbeitbar());
+        assertFalse(storniert.stornierbar());
+        assertFalse(storniert.folgebelegErzeugbar());
+
+        BelegAktionen rechnung = controller.aktionenFuer(bestand.get(1));
+        assertFalse(rechnung.bearbeitbar());
+        assertFalse(rechnung.folgebelegErzeugbar());
+    }
+
     private static Rechnung rechnung(String nummer, String kunde, String kundenNr,
                                      boolean versendet) {
         Rechnung rechnung = new Rechnung();
@@ -155,6 +227,22 @@ class DokumentListenControllerTest {
         }
 
         @Override
+        public Dokument erzeugeFolgebeleg(String belegnummer, boolean weitererErlaubt) {
+            if (!weitererErlaubt && !gueltigeFolgebelege(belegnummer).isEmpty()) {
+                throw new IllegalStateException("Es gibt bereits einen Folgebeleg.");
+            }
+            Dokument folgebeleg = rechnung("R-2026-000009", "Hoffmann Elektrotechnik GmbH", "K-000001", false);
+            folgebeleg.setVorgaengerNr(belegnummer);
+            bestand.add(folgebeleg);
+            return folgebeleg;
+        }
+
+        @Override
+        public List<Dokument> gueltigeFolgebelege(String belegnummer) {
+            return bestand.stream().filter(d -> belegnummer.equals(d.getVorgaengerNr())).toList();
+        }
+
+        @Override
         public void versende(String belegnummer) {
             throw new UnsupportedOperationException();
         }
@@ -165,7 +253,28 @@ class DokumentListenControllerTest {
         }
 
         @Override
+        public Rechnung storniere(String rechnungsnummer, boolean beimKunden) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
         public void markiereBezahlt(String rechnungsnummer, LocalDate bezahltAm) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public Dokument aendere(String belegnummer, String kundenNr, List<Positionsangabe> positionen,
+                                LocalDate datum) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public Dokument zieheZurueck(String belegnummer) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public void nimmZahlungZurueck(String rechnungsnummer) {
             throw new UnsupportedOperationException();
         }
 

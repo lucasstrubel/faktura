@@ -8,7 +8,7 @@ skinparam classAttributeIconSize 0
 skinparam linetype ortho
 hide empty members
 
-title UML-Klassendiagramm — Kundenverwaltung (Komponente C), Stand 3.0
+title UML-Klassendiagramm — Kundenverwaltung (Komponente C), Stand 3.3
 
 ' ===================== Domänenmodell =====================
 
@@ -18,6 +18,7 @@ class Kunde {
   - strasse : String
   - plz : String
   - ort : String
+  - land : String
   - eMail : String
   - telefon : String
   - ustIdNr : String

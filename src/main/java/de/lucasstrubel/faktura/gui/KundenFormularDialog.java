@@ -1,14 +1,17 @@
 package de.lucasstrubel.faktura.gui;
 
+import de.lucasstrubel.faktura.gemeinsam.Laender;
 import de.lucasstrubel.faktura.gemeinsam.Validierung;
 import de.lucasstrubel.faktura.gemeinsam.ValidierungsException;
 import de.lucasstrubel.faktura.kunden.Kunde;
 import de.lucasstrubel.faktura.kunden.KundenVerwaltungsService;
 
+import javafx.beans.binding.Bindings;
 import javafx.geometry.Insets;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.Control;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
@@ -17,6 +20,7 @@ import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.GridPane;
 import javafx.stage.Stage;
 import javafx.stage.Window;
+import javafx.util.StringConverter;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -38,6 +42,8 @@ public class KundenFormularDialog extends Stage {
     private final TextField strasseFeld = new TextField();
     private final TextField plzFeld = new TextField();
     private final TextField ortFeld = new TextField();
+    private final ComboBox<String> landWahl = new ComboBox<>();
+    private final Label auslandshinweis = new Label(RechnungsWizardController.AUSLANDSHINWEIS);
     private final TextField eMailFeld = new TextField();
     private final TextField telefonFeld = new TextField();
     private final TextField ustIdNrFeld = new TextField();
@@ -57,9 +63,25 @@ public class KundenFormularDialog extends Stage {
         felder.put("Straße", strasseFeld);
         felder.put("PLZ", plzFeld);
         felder.put("Ort", ortFeld);
+        felder.put("Land", landWahl);
         felder.put("E-Mail", eMailFeld);
         felder.put("Telefon", telefonFeld);
         felder.put("USt-IdNr.", ustIdNrFeld);
+
+        landWahl.getItems().addAll(Laender.auswahl());
+        landWahl.setConverter(new StringConverter<>() {
+            @Override
+            public String toString(String code) {
+                return Laender.name(code);
+            }
+
+            @Override
+            public String fromString(String text) {
+                return null;
+            }
+        });
+        landWahl.setValue(Laender.DEUTSCHLAND);
+        Dialoge.springeBeiBuchstaben(landWahl);
 
         Scene szene = new Scene(baueOberflaeche());
         Dialoge.uebernimmStil(szene, besitzer);
@@ -80,7 +102,17 @@ public class KundenFormularDialog extends Stage {
         GridPane formular = new GridPane();
         formular.setHgap(8);
         formular.setVgap(6);
-        plzFeld.setTooltip(new Tooltip("Pflichtfeld — Postleitzahl, z. B. 68163"));
+        plzFeld.setTooltip(new Tooltip(
+                "Postleitzahl, z. B. 68163 — Pflichtfeld bei Kunden in Deutschland"));
+        ustIdNrFeld.setTooltip(new Tooltip(
+                "Optional — USt-IdNr. eines EU-Mitgliedstaats, z. B. DE123456789 oder ATU12345678"));
+        // Der Hinweis belegt nur bei Auslandskunden Platz
+        auslandshinweis.setWrapText(true);
+        auslandshinweis.setMaxWidth(420);
+        auslandshinweis.getStyleClass().add("ansicht-untertitel");
+        auslandshinweis.managedProperty().bind(auslandshinweis.visibleProperty());
+        auslandshinweis.visibleProperty().bind(Bindings.createBooleanBinding(
+                () -> Laender.istAusland(landWahl.getValue()), landWahl.valueProperty()));
         eMailFeld.setTooltip(new Tooltip("Optional — Format: name@domain.de"));
 
         int zeile = 0;
@@ -88,6 +120,8 @@ public class KundenFormularDialog extends Stage {
         zeile = formularZeile(formular, zeile, "Straße: *", strasseFeld);
         zeile = formularZeile(formular, zeile, "PLZ: *", plzFeld);
         zeile = formularZeile(formular, zeile, "Ort: *", ortFeld);
+        zeile = formularZeile(formular, zeile, "Land: *", landWahl);
+        formular.add(auslandshinweis, 0, zeile++, 2, 1);
         zeile = formularZeile(formular, zeile, "E-Mail:", eMailFeld);
         zeile = formularZeile(formular, zeile, "Telefon:", telefonFeld);
         zeile = formularZeile(formular, zeile, "USt-IdNr.:", ustIdNrFeld);
@@ -133,8 +167,9 @@ public class KundenFormularDialog extends Stage {
     private void fuelleFelder(Kunde kunde) {
         nameFeld.setText(kunde.getName());
         strasseFeld.setText(kunde.getStrasse());
-        plzFeld.setText(kunde.getPlz());
+        plzFeld.setText(kunde.getPlz() == null ? "" : kunde.getPlz());
         ortFeld.setText(kunde.getOrt());
+        landWahl.setValue(kunde.getLand());
         eMailFeld.setText(kunde.getEMail() == null ? "" : kunde.getEMail());
         telefonFeld.setText(kunde.getTelefon() == null ? "" : kunde.getTelefon());
         ustIdNrFeld.setText(kunde.getUstIdNr() == null ? "" : kunde.getUstIdNr());
@@ -149,6 +184,12 @@ public class KundenFormularDialog extends Stage {
                 pruefeLive();
             });
         }
+        landWahl.valueProperty().addListener((beobachtbar, alt, neu) -> {
+            ungespeichert = true;
+            // Der Hinweis zu Auslandskunden verändert die Höhe der Maske
+            sizeToScene();
+            pruefeLive();
+        });
     }
 
     /**
@@ -163,7 +204,7 @@ public class KundenFormularDialog extends Stage {
         liveMeldung.setText("");
         try {
             if (!plzFeld.getText().isBlank()) {
-                Validierung.pruefePlz(plzFeld.getText());
+                Validierung.pruefePlz(plzFeld.getText(), landWahl.getValue());
             }
             Validierung.pruefeEMail(eMailFeld.getText());
             Validierung.pruefeTelefon(telefonFeld.getText());
@@ -184,8 +225,9 @@ public class KundenFormularDialog extends Stage {
                     : service.findeKunde(vorhandeneNummer);
             kunde.setName(nameFeld.getText().strip());
             kunde.setStrasse(strasseFeld.getText().strip());
-            kunde.setPlz(plzFeld.getText().strip());
+            kunde.setPlz(leerZuNull(plzFeld.getText()));
             kunde.setOrt(ortFeld.getText().strip());
+            kunde.setLand(landWahl.getValue());
             kunde.setEMail(leerZuNull(eMailFeld.getText()));
             kunde.setTelefon(leerZuNull(telefonFeld.getText()));
             kunde.setUstIdNr(leerZuNull(ustIdNrFeld.getText()));

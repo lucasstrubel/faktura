@@ -1,6 +1,7 @@
 package de.lucasstrubel.faktura.dokumente;
 
 import de.lucasstrubel.faktura.firma.Firmenprofil;
+import de.lucasstrubel.faktura.produkte.Nullsteuergrund;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -47,6 +48,7 @@ public class JdbcDokumentRepository implements DokumentRepository {
     public Dokument speichere(Dokument dokument) {
         Rechnung rechnung = dokument instanceof Rechnung r ? r : null;
         Firmenprofil aussteller = dokument.getAussteller();
+        Empfaenger empfaenger = dokument.getEmpfaenger();
         jdbc.update("""
                 INSERT INTO dokument (belegnummer, typ, datum, kunden_referenz, kunde_name,
                                       kunde_anschrift, status, vorgaenger_nr, summe_netto,
@@ -56,9 +58,10 @@ public class JdbcDokumentRepository implements DokumentRepository {
                                       aussteller_name, aussteller_strasse, aussteller_plz,
                                       aussteller_ort, aussteller_ust_id_nr, aussteller_steuernummer,
                                       aussteller_telefon, aussteller_e_mail, aussteller_iban,
-                                      aussteller_bic, aussteller_bank)
+                                      aussteller_bic, aussteller_bank, kunde_strasse, kunde_plz,
+                                      kunde_ort, kunde_land, kunde_ust_id_nr)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
-                        ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT (belegnummer) DO UPDATE SET
                     datum = excluded.datum, kunden_referenz = excluded.kunden_referenz,
                     kunde_name = excluded.kunde_name, kunde_anschrift = excluded.kunde_anschrift,
@@ -79,7 +82,12 @@ public class JdbcDokumentRepository implements DokumentRepository {
                     aussteller_e_mail = excluded.aussteller_e_mail,
                     aussteller_iban = excluded.aussteller_iban,
                     aussteller_bic = excluded.aussteller_bic,
-                    aussteller_bank = excluded.aussteller_bank
+                    aussteller_bank = excluded.aussteller_bank,
+                    kunde_strasse = excluded.kunde_strasse,
+                    kunde_plz = excluded.kunde_plz,
+                    kunde_ort = excluded.kunde_ort,
+                    kunde_land = excluded.kunde_land,
+                    kunde_ust_id_nr = excluded.kunde_ust_id_nr
                 """,
                 dokument.getBelegnummer(), dokument.belegtyp().name(), text(dokument.getDatum()),
                 dokument.getKundenReferenz(), dokument.getKundeName(), dokument.getKundeAnschrift(),
@@ -90,8 +98,8 @@ public class JdbcDokumentRepository implements DokumentRepository {
                 dokument instanceof Lieferschein lieferschein ? text(lieferschein.getLieferdatum()) : null,
                 rechnung == null ? null : text(rechnung.getLeistungsdatum()),
                 rechnung == null ? null : text(rechnung.getZahlungsziel()),
-                rechnung == null ? null : text(rechnung.getStorniertAm()),
-                rechnung == null ? null : rechnung.getStorniertVon(),
+                text(dokument.getStorniertAm()),
+                dokument.getStorniertVon(),
                 rechnung == null ? null : text(rechnung.getBezahltAm()),
                 rechnung == null ? null : rechnung.getStornoZu(),
                 aussteller == null ? null : aussteller.name(),
@@ -104,18 +112,25 @@ public class JdbcDokumentRepository implements DokumentRepository {
                 aussteller == null ? null : aussteller.eMail(),
                 aussteller == null ? null : aussteller.iban(),
                 aussteller == null ? null : aussteller.bic(),
-                aussteller == null ? null : aussteller.bank());
+                aussteller == null ? null : aussteller.bank(),
+                empfaenger == null ? null : empfaenger.strasse(),
+                empfaenger == null ? null : empfaenger.plz(),
+                empfaenger == null ? null : empfaenger.ort(),
+                empfaenger == null ? null : empfaenger.land(),
+                empfaenger == null ? null : empfaenger.ustIdNr());
 
         jdbc.update("DELETE FROM dokumentposition WHERE belegnummer = ?", dokument.getBelegnummer());
         int position = 1;
         for (Dokumentposition p : dokument.getPositionen()) {
             jdbc.update("""
                     INSERT INTO dokumentposition (belegnummer, position, produkt_referenz,
-                                                  bezeichnung, menge, einzelpreis_netto, steuersatz, einheit, einheit_code, positionssumme_netto)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                                                  bezeichnung, menge, einzelpreis_netto, steuersatz, einheit, einheit_code,
+                                                  positionssumme_netto, nullsteuergrund, steuerhinweis)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
                     dokument.getBelegnummer(), position++, p.getProduktReferenz(), p.getBezeichnung(),
-                    p.getMenge(), text(p.getEinzelpreisNetto()), text(p.getSteuersatz()), p.getEinheit(), p.getEinheitCode(), text(p.getPositionssummeNetto()));
+                    p.getMenge(), text(p.getEinzelpreisNetto()), text(p.getSteuersatz()), p.getEinheit(), p.getEinheitCode(), text(p.getPositionssummeNetto()),
+                    p.getNullsteuergrund() == null ? null : p.getNullsteuergrund().name(), p.getSteuerhinweis());
         }
         Betragssnapshot snapshot = dokument.getBetragssnapshot();
         jdbc.update("UPDATE dokument SET berechnungsart = ? WHERE belegnummer = ?",
@@ -146,6 +161,16 @@ public class JdbcDokumentRepository implements DokumentRepository {
         Map<String, List<Steuerzeile>> steuern = ladeSteuern("");
         return jdbc.query("SELECT * FROM dokument ORDER BY belegnummer",
                 (rs, zeilenNr) -> baueDokument(rs, positionen, steuern));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Dokument> folgebelege(String belegnummer) {
+        String filter = " WHERE belegnummer IN (SELECT belegnummer FROM dokument WHERE vorgaenger_nr = ?)";
+        Map<String, List<Dokumentposition>> positionen = ladePositionen(filter, belegnummer);
+        Map<String, List<Steuerzeile>> steuern = ladeSteuern(filter, belegnummer);
+        return jdbc.query("SELECT * FROM dokument WHERE vorgaenger_nr = ? ORDER BY belegnummer",
+                (rs, zeilenNr) -> baueDokument(rs, positionen, steuern), belegnummer);
     }
 
     @Override
@@ -187,6 +212,7 @@ public class JdbcDokumentRepository implements DokumentRepository {
         dokument.setDatum(datum(rs.getString("datum")));
         dokument.setzeKunde(rs.getString("kunden_referenz"), rs.getString("kunde_name"),
                 rs.getString("kunde_anschrift"));
+        dokument.setzeEmpfaenger(empfaenger(rs));
         dokument.setzeAussteller(aussteller(rs));
         dokument.setVorgaengerNr(rs.getString("vorgaenger_nr"));
         dokument.stellePositionenWiederHer(positionen.getOrDefault(belegnummer, List.of()));
@@ -203,9 +229,8 @@ public class JdbcDokumentRepository implements DokumentRepository {
                 ? Betragssnapshot.ausAltbestand(dokument.getPositionen(), netto, steuer, brutto)
                 : new Betragssnapshot(netto, steuer, brutto, steuern.getOrDefault(belegnummer, List.of()), Berechnungsart.valueOf(art)));
         LocalDate bezahltAm = datum(rs.getString("bezahlt_am"));
-        if (status == DokumentStatus.STORNIERT && dokument instanceof Rechnung rechnung) {
-            rechnung.setzeStatus(DokumentStatus.OFFEN);
-            rechnung.storniere(datum(rs.getString("storniert_am")), rs.getString("storniert_von"));
+        if (status == DokumentStatus.STORNIERT) {
+            dokument.kennzeichneAlsStorniert(datum(rs.getString("storniert_am")), rs.getString("storniert_von"));
         } else {
             dokument.setzeStatus(status);
             if (bezahltAm != null && dokument instanceof Rechnung rechnung) {
@@ -229,6 +254,14 @@ public class JdbcDokumentRepository implements DokumentRepository {
                 rs.getString("aussteller_bank"));
     }
 
+    /** Empfänger-Snapshot; Belege vor v3.3 haben keinen (A-F-38). */
+    private static Empfaenger empfaenger(ResultSet rs) throws SQLException {
+        String land = rs.getString("kunde_land");
+        return land == null ? null : new Empfaenger(rs.getString("kunde_strasse"),
+                rs.getString("kunde_plz"), rs.getString("kunde_ort"), land,
+                rs.getString("kunde_ust_id_nr"));
+    }
+
     private Map<String, List<Dokumentposition>> ladePositionen(String filter, Object... argumente) {
         Map<String, List<Dokumentposition>> ergebnis = new HashMap<>();
         jdbc.query("SELECT * FROM dokumentposition" + filter + " ORDER BY belegnummer, position",
@@ -237,8 +270,14 @@ public class JdbcDokumentRepository implements DokumentRepository {
                         .add(Dokumentposition.wiederhergestellt(rs.getString("produkt_referenz"), rs.getString("bezeichnung"),
                                 rs.getInt("menge"), betragOderNull(rs.getString("einzelpreis_netto")),
                                 betragOderNull(rs.getString("steuersatz")), rs.getString("einheit"), rs.getString("einheit_code"),
-                                betragOderNull(rs.getString("positionssumme_netto")))), argumente);
+                                betragOderNull(rs.getString("positionssumme_netto")))
+                                .mitNullsteuergrund(nullsteuergrund(rs), rs.getString("steuerhinweis"))), argumente);
         return ergebnis;
+    }
+
+    private static Nullsteuergrund nullsteuergrund(ResultSet rs) throws SQLException {
+        String grund = rs.getString("nullsteuergrund");
+        return grund == null ? null : Nullsteuergrund.valueOf(grund);
     }
 
     private Map<String, List<Steuerzeile>> ladeSteuern(String filter, Object... argumente) {

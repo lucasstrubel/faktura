@@ -116,6 +116,7 @@ public class ProduktVerwaltungsService implements ProduktService {
         produkt.setBezeichnung(Validierung.bereinige(produkt.getBezeichnung()));
         produkt.setBeschreibung(Validierung.bereinige(produkt.getBeschreibung()));
         produkt.setEinheit(Einheiten.normalisiere(produkt.getEinheit()));
+        produkt.setSteuerhinweis(Validierung.bereinige(produkt.getSteuerhinweis()));
     }
 
     /** Pflichtfeld- und Wertebereichsprüfung (F-03, F-04); benennt das betroffene Feld (Q-09). */
@@ -147,6 +148,32 @@ public class ProduktVerwaltungsService implements ProduktService {
         if (!zulaessig) {
             throw new ValidierungsException("Steuersatz",
                     "Unzulässiger 'Steuersatz' " + steuersatz + "; zulässig sind 0.00, 0.07 und 0.19.");
+        }
+        pruefeNullsteuergrund(produkt);
+    }
+
+    /**
+     * 0 % braucht einen Grund, sonst fehlt dem Beleg der gesetzliche Hinweis
+     * (B-F-16). Angaben, die zur Auswahl nicht passen, entfallen: Ein Grund an
+     * einem besteuerten Produkt käme bei einem späteren Wechsel auf 0 %
+     * unbemerkt auf den Beleg.
+     */
+    private static void pruefeNullsteuergrund(Produkt produkt) {
+        if (produkt.getSteuersatz().signum() != 0) {
+            produkt.setNullsteuergrund(null);
+            produkt.setSteuerhinweis(null);
+            return;
+        }
+        Nullsteuergrund grund = produkt.getNullsteuergrund();
+        if (grund == null) {
+            throw new ValidierungsException("Grund für 0 %",
+                    "Bei 0 % Umsatzsteuer ist der 'Grund für 0 %' ein Pflichtfeld (B-F-16).");
+        }
+        if (!grund.brauchtEigenenHinweis()) {
+            produkt.setSteuerhinweis(null);
+        } else if (produkt.getSteuerhinweis() == null) {
+            throw new ValidierungsException("Steuerhinweis", "Der 'Steuerhinweis' fehlt; er nennt auf "
+                    + "dem Beleg die Befreiung, z. B. „Umsatzsteuerfrei nach § 4 Nr. 21 UStG“ (B-F-16).");
         }
     }
 }

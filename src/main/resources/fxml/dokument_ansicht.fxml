@@ -30,22 +30,27 @@
 
     <top>
         <VBox>
-            <VBox styleClass="ansicht-kopf">
-                <Label text="Belege" styleClass="ansicht-titel"/>
-                <Label text="Angebot → Auftragsbestätigung → Lieferschein → Rechnung"
-                       styleClass="ansicht-untertitel"/>
-            </VBox>
-            <!-- Erste Reihe: Aktionen. Zweite Reihe: Filter. Beides in eine
-                 Reihe zu packen ließ bei üblicher Fensterbreite jede
-                 Beschriftung abschneiden. -->
-            <HBox styleClass="werkzeugleiste" alignment="CENTER_LEFT">
+            <!-- Kopfzeile: neue Belege. Erste Reihe: Aktionen zum gewählten
+                 Beleg. Zweite Reihe: Filter. Alles in eine Reihe zu packen
+                 ließ bei üblicher Fensterbreite jede Beschriftung
+                 abschneiden. -->
+            <HBox styleClass="ansicht-kopf" alignment="CENTER_LEFT" spacing="8">
+                <VBox HBox.hgrow="ALWAYS">
+                    <Label text="Belege" styleClass="ansicht-titel"/>
+                    <Label text="Angebot → Auftragsbestätigung → Lieferschein → Rechnung"
+                           styleClass="ansicht-untertitel"/>
+                </VBox>
                 <Button text="Neue Rechnung" onAction="#oeffneWizard" styleClass="accent">
                     <tooltip><Tooltip text="Geführte Rechnungserstellung in fünf Schritten (Strg+N)"/></tooltip>
                 </Button>
                 <Button text="Neuer Beleg" onAction="#oeffneBelegDialog">
                     <tooltip><Tooltip text="Angebot, Auftragsbestätigung oder Lieferschein erstellen"/></tooltip>
                 </Button>
-                <Separator orientation="VERTICAL"/>
+            </HBox>
+            <HBox styleClass="werkzeugleiste" alignment="CENTER_LEFT">
+                <Button fx:id="bearbeitenKnopf" text="Bearbeiten" onAction="#bearbeite">
+                    <tooltip><Tooltip text="Angebot, Auftragsbestätigung oder Lieferschein im Entwurf ändern"/></tooltip>
+                </Button>
                 <Button fx:id="folgebelegKnopf" text="Folgebeleg" onAction="#erzeugeFolgebeleg">
                     <tooltip><Tooltip text="Nächsten Beleg im Dokumentenzyklus erzeugen"/></tooltip>
                 </Button>
@@ -55,8 +60,12 @@
                 <Button fx:id="bezahltKnopf" text="Bezahlt" onAction="#markiereBezahlt">
                     <tooltip><Tooltip text="Zahlungseingang erfassen; zählt dann nicht mehr als offen"/></tooltip>
                 </Button>
+                <Button fx:id="zahlungZurueckKnopf" text="Zahlung zurücknehmen" onAction="#nimmZahlungZurueck"
+                        visible="false" managed="false">
+                    <tooltip><Tooltip text="Irrtümlich erfassten Zahlungseingang entfernen; die Rechnung ist wieder offen"/></tooltip>
+                </Button>
                 <Button fx:id="stornierenKnopf" text="Stornieren" onAction="#storniere">
-                    <tooltip><Tooltip text="Rechnung stornieren; versendete Rechnungen über eine Stornorechnung. Belege werden nie gelöscht (GR-01)"/></tooltip>
+                    <tooltip><Tooltip text="Beleg stornieren; versendete Rechnungen über eine Stornorechnung. Belege werden nie gelöscht (GR-01)"/></tooltip>
                 </Button>
                 <Separator orientation="VERTICAL"/>
                 <MenuButton fx:id="ausgabeMenue" text="Exportieren">

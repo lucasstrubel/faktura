@@ -189,6 +189,16 @@ class KennzahlenDienstTest {
         }
 
         @Override
+        public Dokument erzeugeFolgebeleg(String belegnummer, boolean weitererErlaubt) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public List<Dokument> gueltigeFolgebelege(String belegnummer) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
         public void versende(String belegnummer) {
             throw new UnsupportedOperationException();
         }
@@ -199,7 +209,28 @@ class KennzahlenDienstTest {
         }
 
         @Override
+        public Rechnung storniere(String rechnungsnummer, boolean beimKunden) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
         public void markiereBezahlt(String rechnungsnummer, LocalDate bezahltAm) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public Dokument aendere(String belegnummer, String kundenNr, List<Positionsangabe> positionen,
+                                LocalDate datum) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public Dokument zieheZurueck(String belegnummer) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public void nimmZahlungZurueck(String rechnungsnummer) {
             throw new UnsupportedOperationException();
         }
 

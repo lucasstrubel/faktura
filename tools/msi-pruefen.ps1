@@ -10,6 +10,7 @@ try {
     if ($prozess.ExitCode -notin @(0,3010)) { throw "Installation fehlgeschlagen: $($prozess.ExitCode)" }
     $installiert = $true
     if (!(Test-Path -LiteralPath (Join-Path $installation 'runtime/bin/java.dll'))) { throw 'Gebündelte Java-Laufzeit fehlt' }
+    if (!(Select-String -LiteralPath (Join-Path $installation 'runtime/release') -Pattern 'jdk.localedata' -SimpleMatch -Quiet)) { throw 'Deutsche Sprachdaten fehlen in der Java-Laufzeit (jdk.localedata)' }
     if (!(Test-Path -LiteralPath (Join-Path $installation 'app/lib'))) { throw 'Entpacktes Layout fehlt (app/lib, Q-04)' }
     $info = [Diagnostics.ProcessStartInfo]::new((Join-Path $installation 'Faktura.exe'))
     $info.UseShellExecute = $false

@@ -2,11 +2,10 @@ name: Abhaengigkeitssicherheit
 
 # OWASP Dependency-Check gegen die NVD; High/Critical (CVSS >= 7) bricht ab.
 # Voraussetzung für release.yml. Braucht das Repository-Secret NVD_API_KEY.
+# Bewusst ohne Zeitplan: Geprüft wird vor jedem Release, was veröffentlicht wird.
 on:
   workflow_call:
   workflow_dispatch:
-  schedule:
-    - cron: '17 5 * * 1'
 
 permissions:
   contents: read
@@ -26,8 +25,8 @@ jobs:
 
       # Jeder Lauf startet mit dem jüngsten gesicherten NVD-Stand und lädt nur
       # die Änderungen seitdem nach, statt die ganze Datenbank neu zu holen.
-      # Caches aus Läufen auf main (z. B. dem wöchentlichen Zeitplan) stehen
-      # auch Tag-Läufen des Release-Workflows zur Verfügung.
+      # Caches aus Läufen auf main stehen auch Tag-Läufen des Release-Workflows
+      # zur Verfügung; ohne Cache lädt der Lauf die ganze Datenbank.
       - name: NVD-Daten wiederherstellen
         uses: actions/cache/restore@v6
         with:

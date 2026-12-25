@@ -59,7 +59,8 @@ class SchemastandTest {
     @DisplayName("SST-04: Eine fehlgeschlagene Migration in der Historie ist nicht aktuell")
     void fehlgeschlageneMigrationNichtAktuell() {
         Flyway.configure().dataSource(quelle).load().migrate();
-        new JdbcTemplate(quelle).update("UPDATE flyway_schema_history SET success = 0 WHERE version = '6'");
+        new JdbcTemplate(quelle).update("UPDATE flyway_schema_history SET success = 0 WHERE version = ?",
+                String.valueOf(Schemastand.AUSGELIEFERTE_VERSION));
 
         assertFalse(Schemastand.istAktuell(quelle));
     }
@@ -71,7 +72,7 @@ class SchemastandTest {
         new JdbcTemplate(quelle).update("INSERT INTO flyway_schema_history"
                 + " (installed_rank, version, description, type, script, checksum, installed_by,"
                 + " installed_on, execution_time, success)"
-                + " VALUES (99, '7', 'neuer', 'SQL', 'V7__neuer.sql', 0, 'test', CURRENT_TIMESTAMP, 0, 1)");
+                + " VALUES (99, '99', 'neuer', 'SQL', 'V99__neuer.sql', 0, 'test', CURRENT_TIMESTAMP, 0, 1)");
 
         assertFalse(Schemastand.istAktuell(quelle));
     }

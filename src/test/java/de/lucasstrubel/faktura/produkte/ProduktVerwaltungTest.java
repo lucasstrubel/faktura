@@ -193,7 +193,7 @@ class ProduktVerwaltungTest {
         List<String> zeilen = Files.readAllLines(ziel, StandardCharsets.UTF_8);
         assertEquals(4, zeilen.size());
         // Byte-Order-Mark, damit Excel die Datei als UTF-8 erkennt (IF-04)
-        assertEquals("\uFEFFproduktnummer;bezeichnung;beschreibung;einzelpreisNetto;steuersatz;einheit",
+        assertEquals("\uFEFFproduktnummer;bezeichnung;beschreibung;einzelpreisNetto;steuersatz;einheit;nullsteuergrund;steuerhinweis",
                 zeilen.get(0));
         assertTrue(zeilen.get(1).startsWith("P-000001;Anker;"));
     }
@@ -216,5 +216,38 @@ class ProduktVerwaltungTest {
         ValidierungsException fehler = assertThrows(ValidierungsException.class,
                 () -> serviceAusRepository().aendere(produkt));
         assertEquals("Produktnummer", fehler.getFeldname());
+    }
+
+    @Test
+    @DisplayName("TC-17: 0 % Umsatzsteuer verlangt einen Grund, eine Steuerbefreiung zusätzlich den Hinweistext (B-F-16)")
+    void tc17GrundFuerNullsteuer() {
+        ProduktVerwaltungsService service = serviceAusRepository();
+        Produkt produkt = produkt("Nachhilfe", "30.00", "0.00");
+        assertEquals("Grund für 0 %", assertThrows(ValidierungsException.class,
+                () -> service.legeAn(produkt)).getFeldname());
+        produkt.setNullsteuergrund(Nullsteuergrund.STEUERBEFREIUNG);
+        assertEquals("Steuerhinweis", assertThrows(ValidierungsException.class,
+                () -> service.legeAn(produkt)).getFeldname());
+        produkt.setSteuerhinweis(" Umsatzsteuerfrei nach § 4 Nr. 21 UStG ");
+
+        Produkt gelesen = repository.findeNachNummer(service.legeAn(produkt).getProduktnummer());
+
+        assertEquals(Nullsteuergrund.STEUERBEFREIUNG, gelesen.getNullsteuergrund());
+        assertEquals("Umsatzsteuerfrei nach § 4 Nr. 21 UStG", gelesen.getSteuerhinweis());
+    }
+
+    @Test
+    @DisplayName("TC-18: Unpassende Angaben zum Steuergrund entfallen beim Speichern (B-F-16)")
+    void tc18UnpassenderSteuergrundEntfaellt() {
+        ProduktVerwaltungsService service = serviceAusRepository();
+        Produkt klein = produkt("Beratung", "30.00", "0");
+        klein.setNullsteuergrund(Nullsteuergrund.KLEINUNTERNEHMER);
+        klein.setSteuerhinweis("eigener Text");
+        service.legeAn(klein);
+        assertNull(klein.getSteuerhinweis(), "der Text für Kleinunternehmer steht fest");
+
+        klein.setSteuersatz(new BigDecimal("0.19"));
+        service.aendere(klein);
+        assertNull(klein.getNullsteuergrund());
     }
 }

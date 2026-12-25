@@ -1,5 +1,7 @@
 package de.lucasstrubel.faktura.dokumente;
 
+import de.lucasstrubel.faktura.produkte.Nullsteuergrund;
+
 import com.fasterxml.jackson.annotation.JsonAutoDetect;
 
 import java.math.BigDecimal;
@@ -25,6 +27,8 @@ public class Dokumentposition {
     private BigDecimal positionssummeNetto;
     private String einheit;
     private String einheitCode;
+    private Nullsteuergrund nullsteuergrund;
+    private String steuerhinweis;
 
     public Dokumentposition() {
     }
@@ -80,7 +84,27 @@ public class Dokumentposition {
     Dokumentposition negiert() {
         return wiederhergestellt(produktReferenz, bezeichnung, -menge,
                 einzelpreisNetto, steuersatz, einheit, einheitCode,
-                positionssummeNetto == null ? null : positionssummeNetto.negate());
+                positionssummeNetto == null ? null : positionssummeNetto.negate())
+                .mitNullsteuergrund(nullsteuergrund, steuerhinweis);
+    }
+
+    /**
+     * Dieselbe Position mit anderer Menge (A-F-35): Bezeichnung, Preis,
+     * Steuersatz und Einheit bleiben beim Bearbeiten eines Entwurfs erhalten.
+     */
+    Dokumentposition mitMenge(int neueMenge) {
+        return new Dokumentposition(produktReferenz, bezeichnung, neueMenge,
+                einzelpreisNetto, steuersatz, einheit, einheitCode)
+                .mitNullsteuergrund(nullsteuergrund, steuerhinweis);
+    }
+
+    /** Dieselbe Position mit dem Grund für 0 % Umsatzsteuer und seinem Hinweistext (A-F-37). */
+    Dokumentposition mitNullsteuergrund(Nullsteuergrund grund, String hinweis) {
+        Dokumentposition position = wiederhergestellt(produktReferenz, bezeichnung, menge,
+                einzelpreisNetto, steuersatz, einheit, einheitCode, positionssummeNetto);
+        position.nullsteuergrund = grund;
+        position.steuerhinweis = hinweis;
+        return position;
     }
 
     /** Persistierte Werte unverändert übernehmen; keine erneute Rundung beim Laden. */
@@ -96,6 +120,21 @@ public class Dokumentposition {
         position.einheitCode = code;
         position.positionssummeNetto = netto;
         return position;
+    }
+
+    /** Ob auf die Position 0 % Umsatzsteuer entfallen; ein unbekannter Satz zählt nicht dazu. */
+    boolean istNullbesteuert() {
+        return steuersatz != null && steuersatz.signum() == 0;
+    }
+
+    /** Grund für 0 % Umsatzsteuer; {@code null} bei besteuerten Positionen und vor v3.3 (A-F-37). */
+    public Nullsteuergrund getNullsteuergrund() {
+        return nullsteuergrund;
+    }
+
+    /** Hinweistext für den Beleg zum Erstellzeitpunkt (A-F-37). */
+    public String getSteuerhinweis() {
+        return steuerhinweis;
     }
 
     public String getEinheit() { return einheit; }

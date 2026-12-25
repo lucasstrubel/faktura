@@ -1,6 +1,7 @@
 package de.lucasstrubel.faktura.kunden;
 
 import de.lucasstrubel.faktura.gemeinsam.Sortierung;
+import de.lucasstrubel.faktura.gemeinsam.Validierung;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
@@ -20,11 +21,12 @@ public class JdbcKundenRepository implements KundenRepository {
 
     private static final RowMapper<Kunde> ZEILE = (rs, zeilenNr) -> {
         Kunde kunde = new Kunde(rs.getString("name"), rs.getString("strasse"),
-                rs.getString("plz"), rs.getString("ort"));
+                Validierung.bereinige(rs.getString("plz")), rs.getString("ort"));
         kunde.setKundennummer(rs.getString("kundennummer"));
         kunde.setEMail(rs.getString("e_mail"));
         kunde.setTelefon(rs.getString("telefon"));
         kunde.setUstIdNr(rs.getString("ust_id_nr"));
+        kunde.setLand(rs.getString("land"));
         return kunde;
     };
 
@@ -37,15 +39,18 @@ public class JdbcKundenRepository implements KundenRepository {
     @Override
     public Kunde speichere(Kunde kunde) {
         jdbc.update("""
-                INSERT INTO kunde (kundennummer, name, strasse, plz, ort, e_mail, telefon, ust_id_nr)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                INSERT INTO kunde (kundennummer, name, strasse, plz, ort, e_mail, telefon, ust_id_nr, land)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT (kundennummer) DO UPDATE SET
                     name = excluded.name, strasse = excluded.strasse, plz = excluded.plz,
                     ort = excluded.ort, e_mail = excluded.e_mail, telefon = excluded.telefon,
-                    ust_id_nr = excluded.ust_id_nr
+                    ust_id_nr = excluded.ust_id_nr, land = excluded.land
                 """,
-                kunde.getKundennummer(), kunde.getName(), kunde.getStrasse(), kunde.getPlz(),
-                kunde.getOrt(), kunde.getEMail(), kunde.getTelefon(), kunde.getUstIdNr());
+                kunde.getKundennummer(), kunde.getName(), kunde.getStrasse(),
+                // Die Spalte ist NOT NULL (V1); eine fehlende PLZ (C-F-16) steht als leerer Text
+                kunde.getPlz() == null ? "" : kunde.getPlz(),
+                kunde.getOrt(), kunde.getEMail(), kunde.getTelefon(), kunde.getUstIdNr(),
+                kunde.getLand());
         return kunde;
     }
 

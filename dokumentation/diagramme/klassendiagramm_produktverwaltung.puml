@@ -8,7 +8,7 @@ skinparam classAttributeIconSize 0
 skinparam linetype ortho
 hide empty members
 
-title UML-Klassendiagramm — Produktverwaltung (Komponente B), Stand 3.0
+title UML-Klassendiagramm — Produktverwaltung (Komponente B), Stand 3.3
 
 ' ===================== Domänenmodell =====================
 
@@ -19,7 +19,18 @@ class Produkt {
   - einzelpreisNetto : BigDecimal
   - steuersatz : BigDecimal
   - einheit : String
+  - nullsteuergrund : Nullsteuergrund
+  - steuerhinweis : String
 }
+
+enum Nullsteuergrund {
+  KLEINUNTERNEHMER
+  STEUERBEFREIUNG
+  NULLSTEUERSATZ
+  + kategorie() : String
+  + hinweis(eigener : String) : String
+}
+Produkt --> Nullsteuergrund
 
 ' ===================== Service-Schicht =====================
 

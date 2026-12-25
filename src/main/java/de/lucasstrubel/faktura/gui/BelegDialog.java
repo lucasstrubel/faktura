@@ -3,7 +3,6 @@ package de.lucasstrubel.faktura.gui;
 import de.lucasstrubel.faktura.dokumente.Belegtyp;
 import de.lucasstrubel.faktura.dokumente.Dokument;
 import de.lucasstrubel.faktura.dokumente.DokumentService;
-import de.lucasstrubel.faktura.dokumente.Positionsangabe;
 import de.lucasstrubel.faktura.gemeinsam.ValidierungsException;
 import de.lucasstrubel.faktura.kunden.Kunde;
 import de.lucasstrubel.faktura.kunden.KundenService;
@@ -11,6 +10,7 @@ import de.lucasstrubel.faktura.produkte.Produkt;
 import de.lucasstrubel.faktura.produkte.ProduktService;
 
 import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
@@ -23,23 +23,25 @@ import javafx.scene.control.Tooltip;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.util.StringConverter;
 import javafx.stage.Stage;
 import javafx.stage.Window;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * Dialog zur direkten Erstellung von Angebot, Auftragsbestätigung oder
- * Lieferschein (BA-09 bis BA-11). Rechnungen werden über die geführte
- * Erstellung (Wizard, D-F-09) angelegt; Folgebelege über die Dokumentliste.
+ * Lieferschein (BA-09 bis BA-11) und zum Ändern eines Entwurfs (D-F-29).
+ * Rechnungen werden über die geführte Erstellung (Wizard, D-F-09) angelegt;
+ * Folgebelege über die Dokumentliste. Zustand und Speichern liegen in der
+ * GUI-freien {@link BelegErfassung}.
  */
-public class BelegDialog extends Stage {
+public final class BelegDialog extends Stage {
 
-    private final DokumentService dokumentService;
+    private final BelegErfassung erfassung;
 
     private final ComboBox<Belegtyp> typWahl = new ComboBox<>();
     private final ComboBox<Kunde> kundenWahl = new ComboBox<>();
@@ -49,12 +51,13 @@ public class BelegDialog extends Stage {
     private final Label datumBeschriftung = new Label("Gültig bis (leer = +30 Tage):");
     private final DatePicker datumFeld = Dialoge.datumsfeld(null);
 
-    private final List<Positionsangabe> positionen = new ArrayList<>();
-
+    /** {@code vorhandener} ist der zu ändernde Entwurf oder {@code null} für einen neuen Beleg. */
     public BelegDialog(Window besitzer, DokumentService dokumentService,
-                       KundenService kundenService, ProduktService produktService) {
-        this.dokumentService = dokumentService;
-        Dialoge.richteEin(this, besitzer, "Neuen Beleg erstellen");
+                       KundenService kundenService, ProduktService produktService,
+                       Dokument vorhandener) {
+        this.erfassung = new BelegErfassung(dokumentService, vorhandener);
+        Dialoge.richteEin(this, besitzer, vorhandener == null ? "Neuen Beleg erstellen"
+                : vorhandener.belegtyp().anzeigename() + " " + vorhandener.getBelegnummer() + " bearbeiten");
 
         typWahl.getItems().addAll(Belegtyp.ANGEBOT, Belegtyp.AUFTRAGSBESTAETIGUNG,
                 Belegtyp.LIEFERSCHEIN);
@@ -99,7 +102,14 @@ public class BelegDialog extends Stage {
             }
         });
 
-        Scene szene = new Scene(baueOberflaeche(), 680, 520);
+        if (vorhandener != null) {
+            uebernimm(vorhandener);
+        }
+        // Erst nach dem Vorbefüllen anmelden, damit nur Nutzereingaben zählen
+        kundenWahl.valueProperty().addListener((beobachtbar, alt, neu) -> erfassung.merkeAenderung());
+        datumFeld.valueProperty().addListener((beobachtbar, alt, neu) -> erfassung.merkeAenderung());
+
+        Scene szene = new Scene(baueOberflaeche(), 760, 520);
         Dialoge.uebernimmStil(szene, besitzer);
         setMinWidth(560);
         setMinHeight(460);
@@ -109,6 +119,19 @@ public class BelegDialog extends Stage {
                 ereignis.consume();
             }
         });
+    }
+
+    /** Belegt die Maske mit dem Entwurf vor; der Belegtyp steht mit der Nummer fest. */
+    private void uebernimm(Dokument vorhandener) {
+        typWahl.setValue(vorhandener.belegtyp());
+        typWahl.setDisable(true);
+        kundenWahl.getItems().stream()
+                .filter(kunde -> kunde.getKundennummer().equals(vorhandener.getKundenReferenz()))
+                .findFirst()
+                .ifPresent(kundenWahl::setValue);
+        kundenWahl.setDisable(!erfassung.kundeWaehlbar());
+        datumFeld.setValue(erfassung.datumsvorgabe());
+        positionsListe.getItems().setAll(erfassung.positionen());
     }
 
     private BorderPane baueOberflaeche() {
@@ -128,13 +151,35 @@ public class BelegDialog extends Stage {
 
         Button hinzufuegen = new Button("Hinzufügen");
         hinzufuegen.setOnAction(e -> fuegePositionHinzu());
+        Button mengeAendern = new Button("Menge ändern");
+        mengeAendern.setTooltip(new Tooltip(
+                "Übernimmt die Menge in die markierte Position; Preis und Steuersatz bleiben"));
+        mengeAendern.setOnAction(e -> aendereMenge());
         Button entfernen = new Button("Entfernen");
         entfernen.setOnAction(e -> entfernePosition());
-        HBox eingabe = new HBox(8, new Label("Produkt:"), produktWahl,
-                new Label("Menge:"), mengeWahl, hinzufuegen, entfernen);
+        for (Button knopf : new Button[]{mengeAendern, entfernen}) {
+            knopf.disableProperty().bind(
+                    positionsListe.getSelectionModel().selectedItemProperty().isNull());
+        }
+        for (Region element : new Region[]{hinzufuegen, mengeAendern, entfernen}) {
+            element.setMinWidth(Region.USE_PREF_SIZE);
+        }
+        mengeWahl.setPrefWidth(90);
+        mengeWahl.setMinWidth(Region.USE_PREF_SIZE);
+        produktWahl.setMaxWidth(Double.MAX_VALUE);
+        HBox.setHgrow(produktWahl, Priority.ALWAYS);
+        // Die Menge der markierten Position ist der Ausgangspunkt für ihre Änderung
+        positionsListe.getSelectionModel().selectedIndexProperty().addListener((beobachtbar, alt, neu) -> {
+            if (neu.intValue() >= 0) {
+                mengeWahl.getValueFactory().setValue(erfassung.menge(neu.intValue()));
+            }
+        });
+        HBox eingabe = new HBox(8, beschriftung("Produkt:"), produktWahl,
+                beschriftung("Menge:"), mengeWahl, hinzufuegen, mengeAendern, entfernen);
+        eingabe.setAlignment(Pos.CENTER_LEFT);
         eingabe.setPadding(new Insets(8, 0, 4, 0));
         VBox mitte = new VBox(4, eingabe, positionsListe);
-        VBox.setVgrow(positionsListe, javafx.scene.layout.Priority.ALWAYS);
+        VBox.setVgrow(positionsListe, Priority.ALWAYS);
 
         Button abbrechen = new Button("Abbrechen");
         abbrechen.setCancelButton(true);
@@ -143,13 +188,13 @@ public class BelegDialog extends Stage {
                 close();
             }
         });
-        Button erstellen = new Button("Erstellen");
-        erstellen.setDefaultButton(true);
-        erstellen.setOnAction(e -> erstelle());
+        Button speichern = new Button(erfassung.istBearbeitung() ? "Speichern" : "Erstellen");
+        speichern.setDefaultButton(true);
+        speichern.setOnAction(e -> speichere());
         ButtonBar knoepfe = new ButtonBar();
         ButtonBar.setButtonData(abbrechen, ButtonBar.ButtonData.CANCEL_CLOSE);
-        ButtonBar.setButtonData(erstellen, ButtonBar.ButtonData.OK_DONE);
-        knoepfe.getButtons().addAll(abbrechen, erstellen);
+        ButtonBar.setButtonData(speichern, ButtonBar.ButtonData.OK_DONE);
+        knoepfe.getButtons().addAll(abbrechen, speichern);
         knoepfe.setPadding(new Insets(10, 0, 0, 0));
 
         BorderPane wurzel = new BorderPane();
@@ -162,15 +207,23 @@ public class BelegDialog extends Stage {
 
     /** Schutz vor Datenverlust: Nachfrage, wenn bereits Positionen erfasst wurden (D-F-02). */
     private boolean darfVerwerfen() {
-        return positionen.isEmpty() || FxMeldung.bestaetige("Eingaben verwerfen",
-                "Die erfassten Positionen gehen verloren. Dialog wirklich schließen?");
+        return !erfassung.hatUngespeicherteEingaben() || FxMeldung.bestaetige("Eingaben verwerfen",
+                "Die Eingaben gehen verloren. Dialog wirklich schließen?");
+    }
+
+    /** Beschriftung, die in der Eingabezeile nicht schrumpft. */
+    private static Label beschriftung(String text) {
+        Label label = new Label(text);
+        label.setMinWidth(Region.USE_PREF_SIZE);
+        return label;
     }
 
     private void aktualisiereDatumsfeld() {
         Belegtyp typ = typWahl.getValue();
         datumBeschriftung.setText(switch (typ) {
             case ANGEBOT -> "Gültig bis (leer = +30 Tage):";
-            case LIEFERSCHEIN -> "Lieferdatum (leer = heute):";
+            case LIEFERSCHEIN -> erfassung.istBearbeitung()
+                    ? "Lieferdatum (leer = Belegdatum):" : "Lieferdatum (leer = heute):";
             default -> "Datum (entfällt):";
         });
         datumFeld.setDisable(typ != Belegtyp.ANGEBOT && typ != Belegtyp.LIEFERSCHEIN);
@@ -181,41 +234,42 @@ public class BelegDialog extends Stage {
         if (produkt == null) {
             return;
         }
-        int menge = mengeWahl.getValue();
-        positionen.add(new Positionsangabe(produkt.getProduktnummer(), menge));
-        positionsListe.getItems().add(menge + " x " + produkt.getBezeichnung()
-                + " (" + produkt.getProduktnummer() + ")");
+        erfassung.fuegeHinzu(produkt, mengeWahl.getValue());
+        positionsListe.getItems().setAll(erfassung.positionen());
+    }
+
+    private void aendereMenge() {
+        int index = positionsListe.getSelectionModel().getSelectedIndex();
+        if (index >= 0) {
+            erfassung.aendereMenge(index, mengeWahl.getValue());
+            positionsListe.getItems().setAll(erfassung.positionen());
+            positionsListe.getSelectionModel().select(index);
+        }
     }
 
     private void entfernePosition() {
         int index = positionsListe.getSelectionModel().getSelectedIndex();
         if (index >= 0) {
-            positionen.remove(index);
-            positionsListe.getItems().remove(index);
+            erfassung.entferne(index);
+            positionsListe.getItems().setAll(erfassung.positionen());
         }
     }
 
-    private void erstelle() {
+    private void speichere() {
         Kunde kunde = kundenWahl.getValue();
-        String kundenNr = kunde == null ? null : kunde.getKundennummer();
+        Belegtyp typ = typWahl.getValue();
+        LocalDate datum;
         try {
-            Belegtyp typ = typWahl.getValue();
             // Getippten Text mit übernehmen; unlesbarer Text wird gemeldet
-            LocalDate datum = Dialoge.datum(datumFeld,
-                    typ == Belegtyp.LIEFERSCHEIN ? "Lieferdatum" : "Gültig bis");
-            Dokument beleg = switch (typ) {
-                case ANGEBOT -> dokumentService.erstelleAngebot(kundenNr, positionen, datum);
-                case AUFTRAGSBESTAETIGUNG -> dokumentService.erstelleAuftragsbestaetigung(kundenNr, positionen);
-                case LIEFERSCHEIN -> dokumentService.erstelleLieferschein(kundenNr, positionen, datum);
-                default -> throw new IllegalStateException("Unerwarteter Belegtyp: " + typ);
-            };
-            FxMeldung.zeige(Meldung.erfolg(beleg.belegtyp().anzeigename() + " "
-                    + beleg.getBelegnummer() + " wurde erstellt."), null);
-            positionen.clear();
-            close();
-        } catch (RuntimeException e) {
-            // Validierung mit Feldnamen, übrige Fehler im Klartext (FxMeldung)
+            datum = Dialoge.datum(datumFeld, typ == Belegtyp.LIEFERSCHEIN ? "Lieferdatum" : "Gültig bis");
+        } catch (ValidierungsException e) {
             FxMeldung.zeige(FxMeldung.zuMeldung(e), null);
+            return;
+        }
+        Meldung meldung = erfassung.speichere(typ, kunde == null ? null : kunde.getKundennummer(), datum);
+        FxMeldung.zeige(meldung, null);
+        if (meldung.typ() == MeldungsTyp.ERFOLG) {
+            close();
         }
     }
 }

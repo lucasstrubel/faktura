@@ -64,7 +64,7 @@ public final class PaketXmlPruefung {
                 .map(MigrationInfo::getVersion)
                 .map(Object::toString)
                 .collect(Collectors.toSet());
-        for (String erwartet : List.of("1", "2", "3", "4", "5", "6")) {
+        for (String erwartet : List.of("1", "2", "3", "4", "5", "6", "7", "8")) {
             if (!versionen.contains(erwartet)) {
                 throw new AssertionError("Migration V" + erwartet + " fehlt im Release-JAR; gefunden: " + versionen);
             }
