@@ -848,7 +848,8 @@ Die Startzeiten des JAR schwanken zwischen den Runnern: 3.3.0 brauchte in beiden
 lässt sich daraus nicht sicher ableiten. Im Upgrade-Test war das installierte Paket nach
 2.733 ms (3.2.0, leerer Bestand) und 2.914 ms (3.3.0, mit Migration) bereit.
 
-**Offen** bleiben zwei Prüfungen, die der Workflow nicht enthält:
+Lucas Strubel hat den Installer am 25.12.2026 auf einem eigenen Windows-Rechner installiert und
+gestartet. Beträge erscheinen dort richtig, also als `1.234,56`.
 
-- drei Starts des installierten Pakets mit Referenzbestand auf dem Referenzrechner (Q-04, Grenze 5 s)
-- Sichtprüfung der Beträge im installierten Paket unter Windows
+**Offen** bleibt eine Prüfung, die der Workflow nicht enthält: drei Starts des installierten Pakets
+mit Referenzbestand auf dem Referenzrechner (Q-04, Grenze 5 s).
