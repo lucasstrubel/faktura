@@ -29,6 +29,19 @@ try {
         throw 'Entpacktes Layout unvollständig (Anwendungs-JAR oder lib/ fehlt)'
     }
 
+    # Module der gebündelten Laufzeit. jpackage 25 bindet Dienstmodule nicht mehr von selbst ein; ohne
+    # jdk.localedata fehlt das deutsche Zahlenformat, Beträge erschienen als 1,234.56 statt 1.234,56.
+    # Sobald --add-modules gesetzt ist, entfällt die Voreinstellung von jpackage, auch mit ALL-DEFAULT.
+    # Deshalb steht sie hier ausgeschrieben. --bind-services scheidet aus: Es zieht jdk.jlink mit, und
+    # das kann ein JDK ohne jmods (JEP 493, z. B. Temurin 25) nicht in eine Laufzeit übernehmen.
+    $module = @(
+        'java.se', 'java.smartcardio', 'jdk.accessibility', 'jdk.dynalink', 'jdk.httpserver',
+        'jdk.incubator.vector', 'jdk.jartool', 'jdk.javadoc', 'jdk.jconsole', 'jdk.jshell', 'jdk.jsobject',
+        'jdk.management.jfr', 'jdk.net', 'jdk.nio.mapmode', 'jdk.sctp', 'jdk.security.auth',
+        'jdk.security.jgss', 'jdk.unsupported', 'jdk.unsupported.desktop', 'jdk.xml.dom',
+        'jdk.localedata'
+    )
+
     # jpackage verlangt eine rein numerische Version; ein RC (3.1.0-rc.1) wird zu "3.1.0"
     $version = ([xml](Get-Content pom.xml)).project.version -replace '-.*$', ''
     $argumente = @(
@@ -37,10 +50,7 @@ try {
         '--description', 'Faktura - Desktop-Fakturierungsanwendung',
         '--input', $eingabe, '--main-jar', $hauptJar,
         '--java-options', '--enable-native-access=ALL-UNNAMED',
-        # jpackage 25 bindet Dienstmodule nicht mehr von selbst ein. Ohne jdk.localedata kennt die
-        # Laufzeit kein deutsches Zahlenformat: Beträge erschienen als 1,234.56 statt 1.234,56.
-        # Die übrigen Optionen sind die Voreinstellung von jpackage.
-        '--jlink-options', '--strip-native-commands --strip-debug --no-man-pages --no-header-files --bind-services',
+        '--add-modules', ($module -join ','),
         '--icon', 'installer/faktura.ico',
         '--dest', $Ziel
     )
