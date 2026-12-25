@@ -52,6 +52,7 @@ von V6 auf V8 und sichert den Bestand vorher.
 - CSV-Export: neue Spalten am Zeilenende für Land, Empfänger und Steuergrund; die
   bisherigen Spalten bleiben unverändert.
 - Abdeckungsschwelle auf 87 % Anweisungen und 74 % Zweige angehoben.
+- Der Abhängigkeitsscan läuft nicht mehr wöchentlich, sondern vor jedem Release und von Hand.
 
 ## Dokumentation nach 3.2.0 — 2026-12-22
 
