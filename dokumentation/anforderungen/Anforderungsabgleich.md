@@ -18,7 +18,7 @@ lang: de-DE
 | 2.3 | 18.10.2026 | Installer-Upgrade mit Daten (MSI-UPG-01) |
 | 2.4 | 12.12.2026 | Abschluss 3.2.0: Q-06 durch Netzwerk-Monitoring nachgewiesen (NET-01) |
 | 2.5 | 22.12.2026 | Status auf den Abschlussstand 3.2.0 gebracht (Release-Lauf vom 12.12.2026); Einträge für A-F-33, D-F-19, D-F-21, D-F-23, IF-02, IF-03 und RC-01 bis RC-08 ergänzt; Ablauf der Abnahme klargestellt |
-| 2.6 | 25.12.2026 | Version 3.3.0: Einträge für A-F-34 bis A-F-38, B-F-16, C-F-21 und D-F-26 bis D-F-30; A-F-28 bis A-F-30 und C-F-16 erweitert. Die Freigabeprüfungen für 3.3.0 stehen aus |
+| 2.6 | 25.12.2026 | Version 3.3.0: Einträge für A-F-34 bis A-F-38, B-F-16, C-F-21 und D-F-26 bis D-F-30; A-F-28 bis A-F-30 und C-F-16 erweitert. Installer-Upgrade und Scan für 3.3.0 bestanden |
 
 # Zweck
 
@@ -182,11 +182,11 @@ belegen weder SQLite-Performance noch die Startzeit des gepackten Programms.
 | Normvalidierung (RC-04) | ERechnungsPruefung, Mustang 2.24.0 | ERE-01 bis ERE-14, ERE-PAKET-01 |
 | CSV-Vollständigkeit (RC-06) | DokumentCsvExport, GesamtExport | REM-06 |
 | Sortierung/Einstellungen (RC-07) | Bausteine, SchliessSchutz | GUI-REM-02/03 |
-| Sicherung/Upgrade (RC-06) | AtomareDatei, Datensicherung, UpgradeSicherung; Installer-Upgrade im Release | REM-04/06/08, MSI-UPG-01 (3.0.0 → 3.1.0, 3.1.0 → 3.2.0 und 3.0.0 → 3.2.0 mit Daten bestanden) |
+| Sicherung/Upgrade (RC-06) | AtomareDatei, Datensicherung, UpgradeSicherung; Installer-Upgrade im Release | REM-04/06/08, MSI-UPG-01 (3.0.0 → 3.1.0, 3.1.0 → 3.2.0, 3.0.0 → 3.2.0 und 3.2.0 → 3.3.0 mit Daten bestanden) |
 | Datenzugriff/Leistung (RC-08) | Bulk-Abfragen, gezieltes COUNT/EXISTS | REM-05, PERF-01, Paketstart |
-| Liefersicherheit (RC-08) | Wrapper-SHA512, Scans, Release-Abhängigkeiten | Release-Lauf 3.2.0 bestanden (Modultestbericht 11.3) |
+| Liefersicherheit (RC-08) | Wrapper-SHA512, Scans, Release-Abhängigkeiten | Release-Lauf 3.2.0 (Modultestbericht 11.3) und Testlauf 3.3.0 (12.4) bestanden |
 
 Der aktuelle Testbericht ist maßgeblich für den Nachweisstatus. Ein implementierter
 Prüfschritt gilt erst nach erfolgreicher Ausführung als bestanden. Die Plattform-, MSI- und
-Sicherheitsprüfungen für 3.2.0 sind bestanden (Modultestbericht 11.3); für 3.3.0 stehen sie aus
-(Modultestbericht 12.4).
+Sicherheitsprüfungen für 3.2.0 und 3.3.0 sind bestanden (Modultestbericht 11.3 und 12.4). Der
+Start des installierten Pakets von 3.3.0 mit Referenzbestand (Q-04) ist noch zu messen.

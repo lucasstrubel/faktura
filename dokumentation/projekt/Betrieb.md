@@ -21,7 +21,7 @@ entstanden mit 3.1.0-rc.1.
   und bringt die Java-25-Laufzeit mit. Beim ersten Start sichert Faktura den Bestand
   (`daten/sicherungen/vor-upgrade-<UUID>.zip`), prüft die Migration an einer Kopie und hebt
   das Schema dann auf V8 (siehe unten). Für 3.2.0 wurde das Upgrade von 3.1.0 und 3.0.0 mit
-  Daten geprüft (Modultestbericht 11.3); für 3.3.0 steht diese Prüfung aus.
+  Daten geprüft (Modultestbericht 11.3); das Upgrade von 3.2.0 auf 3.3.0 ebenfalls (12.4).
 - **Nach dem Upgrade auf 3.3.0** zwei Angaben durchsehen: das Land der Kunden im Ausland und
   den Grund bei Produkten mit 0 % (siehe „Kunden im Ausland“ und „0 % Umsatzsteuer“).
 - **Von 3.1.0-rc.1:** Diese Vorabversion trägt im Installer die Version 3.1.0. Wer sie noch

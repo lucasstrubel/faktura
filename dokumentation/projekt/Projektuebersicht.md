@@ -215,8 +215,8 @@ Das Review fand sieben Lücken, die im Alltag stören oder zu falschen Belegen f
 
 Zwei Migrationen (V7, V8) ergänzen das Schema. Zusätzlich enthält das Windows-Paket wieder die
 deutschen Sprachdaten, die im Installer von 3.2.0 fehlen. Die Prüfungen stehen im
-[Modultestbericht](../tests/Modultestbericht.md), Kapitel 12; die Freigabeprüfungen auf Windows
-stehen aus.
+[Modultestbericht](../tests/Modultestbericht.md), Kapitel 12; ein Testlauf des
+Release-Workflows ohne Veröffentlichung bestand sie einschließlich Installer und Upgrade.
 
 ## Grenzen des Projekts
 
