@@ -220,7 +220,7 @@ bei Ausstellerdaten, Zahlungszustand, Stornierung und strukturiertem Export best
 Dies ist kein Nachweis vollständiger rechtlicher Konformität. Die Funktionen sind durch die
 Testfälle DZ-01 bis DZ-10, ERE-01 bis ERE-08, PDF-01 bis PDF-06, FP-01 bis FP-09 und
 KZ-06 belegt (Modultestplan, Kapitel 3), F-33 durch REM-05, REM-09, REM-10 und ERE-10, die
-Änderungen ab Version 3.3 durch DZ-11 bis DZ-26, ERE-12 bis ERE-14, EMP-01 bis EMP-06,
+Änderungen ab Version 3.3 durch DZ-11 bis DZ-28, ERE-12 bis ERE-14, EMP-01 bis EMP-07,
 JDB-08 bis JDB-10, PDF-07, PDF-08, DL-07 bis DL-10 und BE-01 bis BE-04.
 
 **F-25 (Umsatzsteuer je Steuersatz):** Das System MUSS die Umsatzsteuer eines Belegs je
@@ -308,7 +308,9 @@ Grund MUSS abgelehnt werden, ohne eine Nummer zu verbrauchen. Auf einem Beleg D�
 zwei verschiedene Gründe und NICHT die Kleinunternehmerregelung neben besteuerten Positionen
 stehen. In der E-Rechnung MÜSSEN befreite Umsätze die Kategorie `E` mit Grund (BT-120) und
 Umsätze zum Nullsteuersatz die Kategorie `Z` tragen; ohne gespeicherten Grund DARF KEINE
-E-Rechnung entstehen, das PDF bleibt möglich.
+E-Rechnung entstehen, das PDF bleibt möglich. Belege aus der Zeit vor Version 3.3 kennen keinen
+Grund: Folgebeleg, Änderung und Stornorechnung übernehmen ihn vom Produkt. Fehlt er auch dort,
+MUSS die Stornorechnung trotzdem entstehen.
 
 **F-38 (Empfänger-Snapshot, ab Version 3.3):** WENN ein Beleg erstellt wird, DANN MUSS das
 System Straße, PLZ, Ort, Land und USt-IdNr. des Kunden als Snapshot ablegen. Das PDF MUSS bei
@@ -316,7 +318,7 @@ Empfängern im Ausland das Land in Großbuchstaben als letzte Anschriftzeile und
 Kunden nennen; die E-Rechnung MUSS Land (BT-55) und USt-IdNr. (BT-48) des Käufers enthalten.
 Folgebelege und Stornorechnungen übernehmen den Snapshot (GR-05). Belege aus der Zeit vor
 Version 3.3 DÜRFEN das Land aus den Stammdaten nur übernehmen, solange die Anschrift des Kunden
-unverändert ist.
+unverändert ist, und die USt-IdNr. nur, solange zusätzlich der Name unverändert ist.
 
 > **Abgrenzung zu F-38:** Das System berechnet auch für Kunden im Ausland die deutsche
 > Umsatzsteuer. Innergemeinschaftliche Lieferungen, Reverse Charge und Ausfuhren unterstützt es

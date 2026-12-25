@@ -54,7 +54,8 @@ V7 ergänzt das Land am Kunden. Kunden mit ausländischer USt-IdNr. erhalten der
 eine Herleitung, die man prüfen sollte. Alle übrigen gelten als deutsch, auch ausländische
 Kunden ohne USt-IdNr.; ihr Land von Hand nachtragen. Neue Belege speichern Straße, PLZ, Ort,
 Land und USt-IdNr. einzeln. Ältere Belege bleiben unverändert und übernehmen das Land in PDF und
-E-Rechnung nur, solange die Anschrift des Kunden noch dieselbe ist.
+E-Rechnung nur, solange die Anschrift des Kunden noch dieselbe ist. Die USt-IdNr. des Kunden
+kommt nur mit, wenn auch der Name gleich geblieben ist.
 
 Faktura berechnet auch diesen Kunden deutsche Umsatzsteuer. Innergemeinschaftliche Lieferungen,
 Reverse Charge und Ausfuhren unterstützt es nicht.
@@ -69,7 +70,10 @@ Kleinunternehmer wählen den Grund je Produkt; eine Firmeneinstellung gibt es ni
 
 Bestehende Belege ändern sich nicht. Ihr PDF bleibt verfügbar; eine E-Rechnung zu einer
 Rechnung mit 0 % ohne gespeicherten Grund entsteht nicht mehr, weil die richtige
-Steuerkategorie unbekannt ist.
+Steuerkategorie unbekannt ist. Folgebelege und Stornorechnungen übernehmen den Grund vom
+Produkt. Trägt das Produkt inzwischen 19 % oder 7 %, lehnt Faktura den Folgebeleg eines solchen
+Altbelegs ab: Produkt vorübergehend auf 0 % mit Grund stellen, Folgebeleg erzeugen, Steuersatz
+zurückstellen. Preis und Steuersatz des Belegs bleiben dabei unverändert.
 
 ## Einheiten und XML
 

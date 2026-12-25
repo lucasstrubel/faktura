@@ -225,7 +225,7 @@ Sprache der Fachlichkeit und ihrer Regularien.
 
 # Ergebnisse
 
-- **278 automatisierte Testausführungen** im Stand 3.3.0, kein Fehlschlag (fünf davon,
+- **281 automatisierte Testausführungen** im Stand 3.3.0, kein Fehlschlag (fünf davon,
   Oberfläche und Produktionsleistung, laufen nur auf Schalter und im Release); mit 3.2.0 waren es 232, mit
   Version 3.0 waren es 201, zur Abnahme der Version 1.0 waren es 71.
 - **Abdeckungsschwelle im Build**: `verify` bricht unterhalb von 87 % Anweisungs- und 74 %

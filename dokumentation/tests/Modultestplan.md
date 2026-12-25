@@ -29,7 +29,7 @@ Performance-Nachweise).
 | 3.3 | 18.10.2026 | Lucas Strubel | MSI-UPG-01: Upgrade-Prüfung des Installers mit Daten |
 | 3.4 | 12.12.2026 | Lucas Strubel | NET-01: Netzwerk-Monitoring für Q-06 (`tools/netzwerk-pruefen.ps1`) |
 | 3.5 | 22.12.2026 | Lucas Strubel | Abschnitt 4.3: Testumfang der Version 3.2.0 (195 Testmethoden, 232 Ausführungen) |
-| 3.6 | 25.12.2026 | Lucas Strubel | Testfälle der Version 3.3.0 (DZ-11 bis DZ-26, ERE-12 bis ERE-14, EMP, BE und weitere); Abschnitt 4.4 mit dem Testumfang (241 Testmethoden, 278 Ausführungen) |
+| 3.6 | 25.12.2026 | Lucas Strubel | Testfälle der Version 3.3.0 (DZ-11 bis DZ-28, ERE-12 bis ERE-14, EMP, BE und weitere); Abschnitt 4.4 mit dem Testumfang (244 Testmethoden, 281 Ausführungen) |
 
 
 ## 1. Einleitung
@@ -257,6 +257,8 @@ Zwei Testfälle aus Kapitel 2 wurden mit Version 3.0 fachlich angepasst:
 | DZ-24 | 0 % ohne Grund am Produkt wird abgelehnt, ohne eine Nummer zu verbrauchen; mit Grund steht der Hinweis an der Position (A-F-37, GR-01) |
 | DZ-25 | Verschiedene Gründe für 0 % oder § 19 UStG neben besteuerten Positionen gehören nicht auf einen Beleg (A-F-37) |
 | DZ-26 | Positionen vor 3.3 mit 0 % übernehmen den Grund beim Folgebeleg und beim Ändern vom Produkt (A-F-37) |
+| DZ-27 | Ist das Produkt eines Belegs vor 3.3 inzwischen besteuert, nennt die Ablehnung den Weg zum Folgebeleg (A-F-37) |
+| DZ-28 | Die Stornorechnung zu einer 0-%-Rechnung vor 3.3 übernimmt den Grund vom Produkt; ohne ihn entsteht sie trotzdem (A-F-29, A-F-37) |
 
 ### 3.2 A – Dokumentenzyklus: `ERechnungExportTest`
 
@@ -467,6 +469,7 @@ Steht ein Bestand auf der ausgelieferten Schemaversion, startet die Anwendung oh
 | EMP-04 | PDF zeigt das Land in Großbuchstaben als letzte Anschriftzeile und die USt-IdNr. des Kunden (A-F-38) |
 | EMP-05 | V7 leitet das Land aus einer ausländischen USt-IdNr. ab und lässt Belege unverändert (C-F-21, GR-02) |
 | EMP-06 | Ein Kunde ohne PLZ übersteht die Rundreise in der Datenbank (C-F-16) |
+| EMP-07 | Nach einer Umfirmierung erhält ein Beleg vor 3.3 das Land, aber nicht die USt-IdNr. des neuen Unternehmens (A-F-38) |
 
 ### 3.20 D – Programmoberfläche: `BelegErfassungTest`
 
@@ -571,13 +574,13 @@ zusätzlich aus.
 
 ### 4.4 Stand Version 3.3.0
 
-Gegenüber 3.2.0 kamen 46 Testmethoden hinzu, zwei Testklassen sind neu. Nicht genannte Klassen
+Gegenüber 3.2.0 kamen 49 Testmethoden hinzu, zwei Testklassen sind neu. Nicht genannte Klassen
 sind unverändert.
 
 | Testklasse | Bereich | Testmethoden 3.2.0 | Testmethoden 3.3.0 | Ausführungen |
 |------------|---------|-------------------:|-------------------:|-------------:|
-| `dokumente/DokumentzyklusTest` | A – Dokumentenzyklus | 23 | 39 | 39 |
-| `dokumente/EmpfaengerTest` | A – Dokumentenzyklus | – | 6 | 6 |
+| `dokumente/DokumentzyklusTest` | A – Dokumentenzyklus | 23 | 41 | 41 |
+| `dokumente/EmpfaengerTest` | A – Dokumentenzyklus | – | 7 | 7 |
 | `dokumente/ERechnungExportTest` | A – Dokumentenzyklus | 11 | 14 | 14 |
 | `dokumente/JdbcDokumentRepositoryTest` | A – Dokumentenzyklus | 7 | 10 | 10 |
 | `dokumente/PdfBoxPdfExporterTest` | A – Dokumentenzyklus | 9 | 11 | 11 |
@@ -587,7 +590,7 @@ sind unverändert.
 | `gui/DokumentListenControllerTest` | D – Programmoberfläche | 6 | 10 | 10 |
 | `gui/OberflaechenControllerTest` | D – Programmoberfläche | 17 | 20 | 20 |
 | `gemeinsam/ValidierungTest` | Gemeinsame Infrastruktur | 15 | 17 | 40 |
-| **Summe aller Klassen** | | **195** | **241** | **278** |
+| **Summe aller Klassen** | | **195** | **244** | **281** |
 
 ## 5. Abkürzungen
 | Abkürzung | Bedeutung |

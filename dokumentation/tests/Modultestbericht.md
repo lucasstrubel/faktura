@@ -2,8 +2,8 @@
 title: "Modultestbericht"
 subtitle: "Faktura — Desktop-Fakturierungsanwendung"
 author: "Lucas Strubel"
-date: "22.12.2026"
-version: "1.7"
+date: "25.12.2026"
+version: "1.8"
 lang: de-DE
 ---
 
@@ -17,9 +17,9 @@ Modultests des Gesamtsystems *Desktop-Fakturierungsanwendung* (Komponenten A–D
 Infrastruktur sowie Performance-Nachweise) gemäß Modultestplan v2.0. Es ist nach Prüfung und
 Freigabe durch den Modulverantwortlichen verbindlicher Nachweis des durchgeführten Modultests.
 
-**Abschließender Freigabestand (12.12.2026):** Version 3.2.0, die letzte Version des
-Projekts. Kapitel 10 prüft den Wechsel auf Java 25, Kapitel 11 den Abschluss: Sicherheitsscan,
-Netzwerk-Monitoring (Q-06), Plattformen, Installer und Upgrade von 3.1.0. Die historische
+**Letzter Freigabestand (12.12.2026):** Version 3.2.0. Version 3.3.0 ist noch nicht
+freigegeben (Kapitel 12). Kapitel 10 prüft den Wechsel auf Java 25, Kapitel 11 die Freigabe von
+3.2.0: Sicherheitsscan, Netzwerk-Monitoring (Q-06), Plattformen, Installer und Upgrade von 3.1.0. Die historische
 Abnahme bleibt unten erhalten; Kapitel 8 und 9 dokumentieren den Stand von 3.1.0.
 
 ## Dokumentenhistorie
@@ -34,6 +34,7 @@ Abnahme bleibt unten erhalten; Kapitel 8 und 9 dokumentieren den Stand von 3.1.0
 | 1.5 | 12.12.2026 | Lucas Strubel | Kapitel 10: Wechsel auf Java 25 (3.2.0); Regressionen, Startzeit im A/B-Vergleich, AOT-Cache untersucht |
 | 1.6 | 12.12.2026 | Lucas Strubel | Kapitel 11: Abschluss 3.2.0 (Sicherheitsscan, NET-01, Release-Prüfungen); Projekt abgeschlossen |
 | 1.7 | 22.12.2026 | Lucas Strubel | Nachträge: Reichweite der Aussagen zu Q-04 und Q-09 in Kapitel 6; Ergebnis des Release-Laufs zu `v3.2.0` und direktes Upgrade 3.0.0 → 3.2.0 in 11.3 |
+| 1.8 | 25.12.2026 | Lucas Strubel | Kapitel 12: Prüfungen der Version 3.3.0 vor dem Pull Request; Freigabeprüfungen auf Windows offen |
 
 
 ## 1. Einleitung
@@ -713,7 +714,7 @@ für 3.2.0 stehen in Kapitel 11.
 
 ## 11. Abschluss mit Version 3.2.0 (12.12.2026)
 
-Version 3.2.0 ist die letzte Version des Projekts. Dieses Kapitel dokumentiert die Prüfungen
+Version 3.2.0 war als letzte Version des Projekts vorgesehen. Dieses Kapitel dokumentiert die Prüfungen
 vor ihrer Veröffentlichung.
 
 ### 11.1 Sicherheitsscan
@@ -783,3 +784,53 @@ selbst erfolgt über den Tag `v3.2.0`, der dieselben Prüfungen erneut durchläu
 Lauf ohne Veröffentlichung (Lauf 50935428804, derselbe Commit, `upgrade_von` = `v3.0.0`)
 zusätzlich das direkte Upgrade 3.0.0 → 3.2.0 mit Daten: **bestanden**; eine Installation, Schema
 V4 → V6 mit bestandener Upgradeprobe und Sicherung vor dem Upgrade, Prüfkunde erhalten.
+
+## 12. Version 3.3.0 vor der Freigabe (25.12.2026)
+
+### 12.1 Gegenstand und Umgebung
+
+Version 3.3.0 schließt sieben Lücken aus einem Review von 3.2.0 (Pflichtenheft 2.8: A-F-28 bis
+A-F-30, A-F-34 bis A-F-38, B-F-16, C-F-16, C-F-21, D-F-26 bis D-F-30). Geprüft wurde in einem
+Linux-Container (Ubuntu, x64) mit OpenJDK 25. Dieses Kapitel ersetzt keine Freigabe: Die
+Prüfungen, die einen Windows-Runner brauchen, stehen in 12.4.
+
+### 12.2 Regressionen
+
+| Prüfung | Ergebnis |
+|---|---|
+| `mvnw verify` | 281 Ausführungen, 0 Fehlschläge, 5 übersprungen (GUI- und Produktionsleistungstests nur auf Schalter) |
+| Abdeckung im nicht-grafischen Code | 91,1 % Anweisungen, 79,9 % Zweige (3.2.0: 89,3 % und 76,1 %); Schwelle auf 87 % und 74 % angehoben |
+| SpotBugs | keine Befunde, keine neuen Ausnahmen |
+| `GuiRegressionTest` unter Xvfb | 4 Ausführungen, 0 Fehlschläge |
+| `ProduktionsPerformanceTest` PERF-01 | bestanden |
+
+Neu sind 49 Testmethoden (Modultestplan 4.4). Die E-Rechnungen für Aussteller ohne USt-IdNr.
+(ERE-12), mit befreiten Umsätzen und Nullsteuersatz (ERE-13) und an einen Käufer in Österreich
+(EMP-02) durchlaufen die Schema- und Schematron-Prüfung.
+
+Die Durchsicht des gesamten Zweigs fand drei Fehler im Umgang mit Belegen aus der Zeit vor 3.3.
+Sie sind behoben und durch DZ-27, DZ-28 und EMP-07 abgesichert.
+
+### 12.3 Oberfläche und Windows-Paket
+
+Die geänderten Ansichten und Dialoge wurden mit fiktiven Daten bei 1.180 und 900 Pixeln
+Fensterbreite aufgerufen und als Bild durchgesehen. Zwei Fehler fielen dabei auf und sind
+behoben: Die Werkzeugleiste der Belege schnitt bei Standardbreite ihre Beschriftungen ab, ebenso
+der längste Knopf der Stornorückfrage.
+
+Der Installer von 3.2.0 enthält das Modul `jdk.localedata` nicht (gelesen aus der Datei
+`runtime/release` im MSI). Mit einer gleich zusammengesetzten Laufzeit formatiert Java
+`1234.5` für Deutschland als `1,234.50` statt `1.234,50`; nachgestellt unter Linux. Mit den
+geänderten jpackage-Optionen enthält die Laufzeit das Modul wieder und formatiert richtig.
+
+### 12.4 Offene Freigabeprüfungen
+
+Nicht ausgeführt und deshalb **offen**:
+
+- Bau des MSI mit den geänderten Optionen, Installation, Start und Deinstallation unter Windows
+- Upgrade 3.2.0 → 3.3.0 mit Daten über den Installer (MSI-UPG-01, Schema V6 → V8)
+- drei gepackte Starts mit Referenzbestand (Q-04); die größere Laufzeit könnte sie beeinflussen
+- JAR-Start auf Windows und macOS
+- vollständiger Abhängigkeitsscan mit NVD-Schlüssel
+
+Diese Prüfungen laufen im Release-Workflow.
