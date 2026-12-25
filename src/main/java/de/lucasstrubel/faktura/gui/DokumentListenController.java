@@ -113,17 +113,34 @@ public class DokumentListenController {
     }
 
     /**
-     * Storniert erst nach Bestätigung der Anwender:in (F-15); ohne
-     * Bestätigung erfolgt kein Aufruf an die Fachkomponente. Bei einer
-     * versendeten Rechnung nennt die Meldung die neu erzeugte Stornorechnung,
-     * die dem Kunden zugestellt werden muss (A-F-29).
+     * Text der Rückfrage vor dem Stornieren (F-15, D-F-27): Rechnungsnummer,
+     * Bruttosumme und die Folge. Bei einer offenen Rechnung fragt er, ob der
+     * Kunde sie schon hat — der Status allein belegt das nicht (A-F-29).
      */
-    public Meldung storniere(String rechnungsnummer, boolean bestaetigt) {
+    public static String rueckfrageStornierung(Dokument dokument) {
+        String frage = "Rechnung " + dokument.getBelegnummer() + " über "
+                + TabellenFormat.betrag(dokument.getSummeBrutto()) + " (brutto) ";
+        if (dokument.getStatus() == DokumentStatus.VERSENDET) {
+            return frage + "wirklich stornieren?\n\nDie Rechnung wurde bereits versendet. Es wird eine "
+                    + "Stornorechnung mit negativen Beträgen erstellt, die Sie dem Kunden zusenden (A-F-29).";
+        }
+        return frage + "wird storniert.\n\nHat der Kunde diese Rechnung bereits erhalten, etwa als PDF, "
+                + "Ausdruck oder per E-Mail? Dann wird zusätzlich eine Stornorechnung mit negativen "
+                + "Beträgen erstellt, die Sie ihm zusenden (A-F-29).";
+    }
+
+    /**
+     * Storniert erst nach Bestätigung der Anwender:in (F-15); ohne
+     * Bestätigung erfolgt kein Aufruf an die Fachkomponente. Liegt die
+     * Rechnung beim Kunden, nennt die Meldung die neu erzeugte Stornorechnung,
+     * die ihm zugestellt werden muss (A-F-29).
+     */
+    public Meldung storniere(String rechnungsnummer, boolean bestaetigt, boolean beimKunden) {
         if (!bestaetigt) {
             return null;
         }
         try {
-            Rechnung ergebnis = dokumentService.storniere(rechnungsnummer);
+            Rechnung ergebnis = dokumentService.storniere(rechnungsnummer, beimKunden);
             String meldung = "Die Rechnung " + rechnungsnummer + " wurde storniert"
                     + protokoll(rechnungsnummer) + ".";
             if (ergebnis != null && ergebnis.istStornorechnung()) {

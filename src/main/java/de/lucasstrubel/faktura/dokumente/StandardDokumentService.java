@@ -245,30 +245,37 @@ public class StandardDokumentService implements DokumentService {
         ereignisse.publishEvent(new DatenGeaendertEreignis(DatenBereich.DOKUMENTE));
     }
 
-    /**
-     * Storniert eine Rechnung (F-19, F-20, A-F-29). Eine noch nicht
-     * versendete Rechnung hat den Empfänger nie erreicht und wird nur
-     * gekennzeichnet. Eine versendete Rechnung dagegen liegt beim Kunden;
-     * sie wird durch eine neue Stornorechnung mit negativen Mengen
-     * ausgeglichen, die eine eigene Nummer aus dem lückenlosen Rechnungskreis
-     * erhält (F-24). Kennzeichnung und Stornorechnung entstehen in einer
-     * Transaktion.
-     */
+    /** Überschrieben statt geerbt, damit der Aufruf über den Transaktions-Proxy läuft (GR-01). */
     @Override
     @Transactional
     public Rechnung storniere(String rechnungsnummer) {
+        return storniere(rechnungsnummer, false);
+    }
+
+    /**
+     * Storniert eine Rechnung (F-19, F-20, A-F-29). Eine Rechnung, die den
+     * Empfänger nie erreicht hat, wird nur gekennzeichnet. Liegt sie beim
+     * Kunden, gleicht sie eine neue Stornorechnung mit negativen Mengen aus,
+     * die eine eigene Nummer aus dem lückenlosen Rechnungskreis erhält (F-24).
+     * Der Status {@code OFFEN} beweist das nicht: Auch ein exportiertes PDF
+     * kann beim Kunden sein, deshalb entscheidet zusätzlich {@code beimKunden}.
+     * Kennzeichnung und Stornorechnung entstehen in einer Transaktion.
+     */
+    @Override
+    @Transactional
+    public Rechnung storniere(String rechnungsnummer, boolean beimKunden) {
         Dokument dokument = pruefeBeleg(rechnungsnummer);
         if (!(dokument instanceof Rechnung rechnung)) {
             throw new ValidierungsException("Beleg",
                     "Nur Rechnungen können storniert werden (F-19).");
         }
-        boolean warVersendet = rechnung.getStatus() == DokumentStatus.VERSENDET;
+        boolean stornorechnungNoetig = beimKunden || rechnung.getStatus() == DokumentStatus.VERSENDET;
         LocalDate heute = LocalDate.now();
         rechnung.storniere(heute, SYSTEM_BENUTZER);
         repository.speichere(rechnung);
 
         Rechnung ergebnis = rechnung;
-        if (warVersendet) {
+        if (stornorechnungNoetig) {
             ergebnis = erstelleStornorechnung(rechnung, heute);
         }
         ereignisse.publishEvent(new DatenGeaendertEreignis(DatenBereich.DOKUMENTE));
@@ -276,7 +283,7 @@ public class StandardDokumentService implements DokumentService {
     }
 
     /**
-     * Stornorechnung zu einer versendeten Rechnung (A-F-29): gleiche Kunden-,
+     * Stornorechnung zu einer Rechnung, die der Kunde hat (A-F-29): gleiche Kunden-,
      * Aussteller- und Leistungsdaten, alle Mengen negiert, ohne Zahlungsziel.
      */
     private Rechnung erstelleStornorechnung(Rechnung original, LocalDate datum) {

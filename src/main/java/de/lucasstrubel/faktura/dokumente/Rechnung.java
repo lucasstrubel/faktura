@@ -29,8 +29,8 @@ public class Rechnung extends Dokument {
     /**
      * Storniert die Rechnung (BA-14, F-19, F-20, A-F-29): Status wird
      * {@code STORNIERT}, der Vorgang wird mit Datum und Benutzer protokolliert.
-     * Zulässig für offene und versendete Rechnungen; bei einer versendeten
-     * Rechnung erzeugt die Fachlogik zusätzlich die Stornorechnung. Der Inhalt
+     * Zulässig für offene und versendete Rechnungen; liegt die Rechnung beim
+     * Kunden, erzeugt die Fachlogik zusätzlich die Stornorechnung. Der Inhalt
      * der Rechnung bleibt unberührt — nur der Status wechselt (GR-02).
      */
     public void storniere(LocalDate datum, String benutzer) {

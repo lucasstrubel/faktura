@@ -461,4 +461,21 @@ class DokumentzyklusTest {
         assertEquals(lieferschein.getBelegnummer(),
                 service.erzeugeFolgebeleg(lieferschein.getBelegnummer()).getVorgaengerNr());
     }
+
+    @Test
+    @DisplayName("DZ-13: Eine offene Rechnung, die der Kunde schon hat, erhält beim Storno eine Stornorechnung (A-F-29)")
+    void dz13OffeneRechnungBeimKunden() {
+        Rechnung offen = service.erstelleRechnung(KUNDE_NR,
+                List.of(new Positionsangabe(PRODUKT_NR, 2)), LocalDate.now(), null);
+
+        Rechnung storno = service.storniere(offen.getBelegnummer(), true);
+
+        assertEquals(offen.getBelegnummer(), storno.getStornoZu());
+        assertEquals(new BigDecimal("-119.00"), storno.getSummeBrutto());
+        assertEquals(DokumentStatus.STORNIERT,
+                repository.findeNachNummer(offen.getBelegnummer()).getStatus());
+        Rechnung versendet = versendeteRechnung();
+        assertTrue(service.storniere(versendet.getBelegnummer(), false).istStornorechnung(),
+                "nach dem Versand entsteht sie immer");
+    }
 }

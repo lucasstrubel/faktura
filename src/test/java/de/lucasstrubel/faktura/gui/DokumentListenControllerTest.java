@@ -113,6 +113,18 @@ class DokumentListenControllerTest {
         assertEquals(MeldungsTyp.ERFOLG, controller.erzeugeFolgebeleg(lieferschein, true).typ());
     }
 
+    @Test
+    @DisplayName("DL-08: Die Stornorückfrage nennt Nummer und Betrag; bei offenen Rechnungen fragt sie nach dem Kunden (D-F-15, D-F-27)")
+    void rueckfrageVorDerStornierung() {
+        String offen = DokumentListenController.rueckfrageStornierung(bestand.get(0));
+        assertTrue(offen.contains("R-2026-000001") && offen.contains("119,00"), offen);
+        assertTrue(offen.contains("Hat der Kunde diese Rechnung bereits erhalten"), offen);
+
+        String versendet = DokumentListenController.rueckfrageStornierung(bestand.get(1));
+        assertTrue(versendet.contains("bereits versendet"), versendet);
+        assertTrue(versendet.contains("Stornorechnung"), versendet);
+    }
+
     private static Rechnung rechnung(String nummer, String kunde, String kundenNr,
                                      boolean versendet) {
         Rechnung rechnung = new Rechnung();
@@ -197,6 +209,11 @@ class DokumentListenControllerTest {
 
         @Override
         public Rechnung storniere(String rechnungsnummer) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public Rechnung storniere(String rechnungsnummer, boolean beimKunden) {
             throw new UnsupportedOperationException();
         }
 

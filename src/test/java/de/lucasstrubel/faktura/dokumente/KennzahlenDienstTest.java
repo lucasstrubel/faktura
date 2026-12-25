@@ -209,6 +209,11 @@ class KennzahlenDienstTest {
         }
 
         @Override
+        public Rechnung storniere(String rechnungsnummer, boolean beimKunden) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
         public void markiereBezahlt(String rechnungsnummer, LocalDate bezahltAm) {
             throw new UnsupportedOperationException();
         }

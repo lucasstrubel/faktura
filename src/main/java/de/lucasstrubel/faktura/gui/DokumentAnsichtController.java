@@ -458,21 +458,27 @@ public class DokumentAnsichtController {
         });
     }
 
-    /** Stornierung mit Bestätigungsdialog: Rechnungsnummer und Bruttosumme (F-15). */
+    /**
+     * Stornierung mit Bestätigungsdialog: Rechnungsnummer und Bruttosumme
+     * (F-15). Bei einer offenen Rechnung entscheidet die Antwort, ob der Kunde
+     * sie schon hat und deshalb eine Stornorechnung entsteht (D-F-27).
+     */
     @FXML
     private void storniere() {
         Dokument dokument = auswahl();
         if (dokument == null) {
             return;
         }
-        String frage = "Rechnung " + dokument.getBelegnummer() + " über "
-                + TabellenFormat.betrag(dokument.getSummeBrutto()) + " (brutto) wirklich stornieren?";
+        String frage = DokumentListenController.rueckfrageStornierung(dokument);
         if (dokument.getStatus() == DokumentStatus.VERSENDET) {
-            frage += "\n\nDie Rechnung wurde bereits versendet. Es wird eine Stornorechnung "
-                    + "mit negativen Beträgen erstellt, die Sie dem Kunden zusenden (A-F-29).";
+            boolean bestaetigt = FxMeldung.bestaetige("Rechnung stornieren", frage);
+            FxMeldung.zeige(controller.storniere(dokument.getBelegnummer(), bestaetigt, true), null);
+            return;
         }
-        boolean bestaetigt = FxMeldung.bestaetige("Rechnung stornieren", frage);
-        FxMeldung.zeige(controller.storniere(dokument.getBelegnummer(), bestaetigt), null);
+        FxMeldung.frageAlternative("Rechnung stornieren", frage,
+                        "Ja, mit Stornorechnung", "Nein, nur stornieren")
+                .ifPresent(beimKunden -> FxMeldung.zeige(
+                        controller.storniere(dokument.getBelegnummer(), true, beimKunden), null));
     }
 
     /** Zahlungseingang erfassen; das Datum ist mit heute vorbelegt (A-F-28). */

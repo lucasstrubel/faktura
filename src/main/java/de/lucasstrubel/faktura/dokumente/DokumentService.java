@@ -58,14 +58,25 @@ public interface DokumentService {
     void versende(String belegnummer);
 
     /**
-     * Storniert eine Rechnung (F-19, F-20, A-F-29). Eine offene Rechnung wird
-     * in-place storniert; eine versendete zusätzlich durch eine neue
-     * Stornorechnung mit negativen Mengen ausgeglichen (F-24).
+     * Storniert eine Rechnung, die den Kunden im Status {@code OFFEN} noch
+     * nicht erreicht hat; siehe {@link #storniere(String, boolean)}.
+     */
+    Rechnung storniere(String rechnungsnummer);
+
+    /**
+     * Storniert eine Rechnung (F-19, F-20, A-F-29). Hat der Kunde sie noch
+     * nicht, wird sie nur gekennzeichnet; eine versendete Rechnung oder eine
+     * offene, die der Kunde schon hat, gleicht zusätzlich eine neue
+     * Stornorechnung mit negativen Mengen aus (F-24).
      *
+     * @param beimKunden {@code true}, wenn der Kunde eine Rechnung im Status
+     *                   {@code OFFEN} bereits erhalten hat (Export, Druck und
+     *                   Mail ändern den Status nicht); bei {@code VERSENDET}
+     *                   ohne Bedeutung
      * @return die erzeugte Stornorechnung, oder die stornierte Rechnung
      *         selbst, wenn keine Stornorechnung nötig war
      */
-    Rechnung storniere(String rechnungsnummer);
+    Rechnung storniere(String rechnungsnummer, boolean beimKunden);
 
     /** Erfasst den Zahlungseingang einer offenen oder versendeten Rechnung (A-F-28). */
     void markiereBezahlt(String rechnungsnummer, LocalDate bezahltAm);

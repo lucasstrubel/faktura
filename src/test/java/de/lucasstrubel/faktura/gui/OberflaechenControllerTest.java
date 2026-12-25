@@ -223,10 +223,10 @@ class OberflaechenControllerTest {
     void tc11StornoNurNachBestaetigung() {
         DokumentListenController controller = new DokumentListenController(dokumentService);
 
-        assertNull(controller.storniere("R-2026-000124", false));
+        assertNull(controller.storniere("R-2026-000124", false, false));
         assertEquals(0, dokumentService.storniereAufrufe);
 
-        controller.storniere("R-2026-000124", true);
+        controller.storniere("R-2026-000124", true, false);
         assertEquals(1, dokumentService.storniereAufrufe);
         assertEquals("R-2026-000124", dokumentService.letzteStornierteNummer);
     }
@@ -307,6 +307,11 @@ class OberflaechenControllerTest {
 
         @Override
         public Rechnung storniere(String rechnungsnummer) {
+            return storniere(rechnungsnummer, false);
+        }
+
+        @Override
+        public Rechnung storniere(String rechnungsnummer, boolean beimKunden) {
             storniereAufrufe++;
             letzteStornierteNummer = rechnungsnummer;
             return null;
