@@ -25,7 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * E-Rechnung nach EN 16931 (ERE-01 bis ERE-08): Das erzeugte CII-XML ist
+ * E-Rechnung nach EN 16931 (ERE-01 bis ERE-16): Das erzeugte CII-XML ist
  * wohlgeformt, trägt die EN-16931-Guideline und enthält Belegnummer,
  * Parteien und Summen aus den Beleg-Snapshots — mit denselben Beträgen wie
  * das PDF (A-F-25) und der Stornorechnung als korrigierter Rechnung (A-F-29).
@@ -167,7 +167,7 @@ class ERechnungExportTest {
     }
 
     @Test
-    @DisplayName("ERE-08: Ohne Steuernummer und USt-IdNr. wird keine E-Rechnung erzeugt (BR-CO-26)")
+    @DisplayName("ERE-08: Ohne Steuernummer und USt-IdNr. wird keine E-Rechnung erzeugt (A-F-26)")
     void ohneSteuerkennungAbgelehnt() {
         Rechnung rechnung = rechnung();
         rechnung.setzeAussteller(new Firmenprofil("Faktura Software", "Musterstraße 1", "68163",
@@ -210,5 +210,20 @@ class ERechnungExportTest {
         Path ziel = tempDir.resolve("bestehend.xml"); Files.writeString(ziel, "vorher");
         assertThrows(ValidierungsException.class, () -> export(null).exportiereXml(r, ziel));
         assertEquals("vorher", Files.readString(ziel));
+    }
+
+    @Test
+    @DisplayName("ERE-12: Eine Steuernummer ohne USt-IdNr. genügt; sie dient als Verkäuferkennung BT-29 (BR-CO-26, A-F-30)")
+    void nurSteuernummer() throws Exception {
+        Rechnung rechnung = rechnung();
+        rechnung.setzeAussteller(new Firmenprofil("Faktura Software", "Musterstraße 1", "68163",
+                "Mannheim", null, "37/123/45678", null, null, null, null, null));
+
+        String xml = exportiere(rechnung);
+
+        assertTrue(xml.contains("<ram:ID>37/123/45678</ram:ID>"), "BT-29 Verkäuferkennung");
+        assertTrue(xml.contains("<ram:ID schemeID=\"FC\">37/123/45678</ram:ID>"), "BT-32 Steuernummer");
+        assertFalse(exportiere(rechnung()).contains("<ram:ID>37/123/45678</ram:ID>"),
+                "mit USt-IdNr. bleibt das XML unverändert");
     }
 }

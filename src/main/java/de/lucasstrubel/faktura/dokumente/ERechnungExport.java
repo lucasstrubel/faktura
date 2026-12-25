@@ -89,7 +89,7 @@ public class ERechnungExport {
     private Invoice baueInvoice(Rechnung rechnung) {
         Firmenprofil firma = aussteller(rechnung);
         if (!firma.hatSteuerkennung()) {
-            // EN 16931 BR-CO-26: ohne Steuerkennung des Verkäufers ungültig
+            // § 14 Abs. 4 Nr. 2 UStG: ohne Steuernummer oder USt-IdNr. keine Rechnung
             throw new ValidierungsException("Steuernummer",
                     "Für die E-Rechnung ist im Firmenprofil eine Steuernummer oder USt-IdNr. "
                             + "erforderlich (A-F-26).");
@@ -98,6 +98,11 @@ public class ERechnungExport {
                 firma.plz(), firma.ort(), "DE");
         if (firma.ustIdNr() != null && !firma.ustIdNr().isBlank()) {
             verkaeufer.addVATID(firma.ustIdNr());
+        } else {
+            // EN 16931 BR-CO-26 verlangt eine Verkäuferkennung (BT-29), Registernummer
+            // (BT-30) oder USt-IdNr. (BT-31). Die Steuernummer steht in BT-32 und zählt
+            // dafür nicht; ohne USt-IdNr. dient sie deshalb zusätzlich als BT-29 (A-F-30).
+            verkaeufer.setID(firma.steuernummer());
         }
         if (firma.steuernummer() != null && !firma.steuernummer().isBlank()) {
             verkaeufer.addTaxID(firma.steuernummer());
