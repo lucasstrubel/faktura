@@ -3,8 +3,10 @@ package de.lucasstrubel.faktura.gui;
 import de.lucasstrubel.faktura.gemeinsam.ValidierungsException;
 import de.lucasstrubel.faktura.produkte.Produkt;
 import de.lucasstrubel.faktura.produkte.Einheiten;
+import de.lucasstrubel.faktura.produkte.Nullsteuergrund;
 import de.lucasstrubel.faktura.produkte.ProduktVerwaltungsService;
 
+import javafx.beans.binding.Bindings;
 import javafx.geometry.Insets;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
@@ -18,6 +20,7 @@ import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.GridPane;
 import javafx.stage.Stage;
 import javafx.stage.Window;
+import javafx.util.StringConverter;
 
 import java.math.BigDecimal;
 import java.util.LinkedHashMap;
@@ -30,7 +33,8 @@ import java.util.Map;
  */
 public class ProduktFormularDialog extends Stage {
 
-    private static final String[] STEUERSAETZE = {"19 %", "7 %", "0 %"};
+    private static final String NULLSATZ = "0 %";
+    private static final String[] STEUERSAETZE = {"19 %", "7 %", NULLSATZ};
 
     private final ProduktVerwaltungsService service;
     /** Produktnummer des bearbeiteten Produkts; {@code null} = Neuanlage. */
@@ -42,6 +46,8 @@ public class ProduktFormularDialog extends Stage {
     private final ComboBox<String> steuersatzWahl = new ComboBox<>();
     private final ComboBox<String> einheitWahl = new ComboBox<>();
     private final TextField einheitFeld = einheitWahl.getEditor();
+    private final ComboBox<Nullsteuergrund> grundWahl = new ComboBox<>();
+    private final TextField steuerhinweisFeld = new TextField();
     private final Label liveMeldung = new Label();
     private final Map<String, Control> felder = new LinkedHashMap<>();
 
@@ -63,6 +69,9 @@ public class ProduktFormularDialog extends Stage {
         felder.put("Bezeichnung", bezeichnungFeld);
         felder.put("Einzelpreis", preisFeld);
         felder.put("Steuersatz", steuersatzWahl);
+        felder.put("Grund für 0 %", grundWahl);
+        felder.put("Steuerhinweis", steuerhinweisFeld);
+        richteNullsteuergrundEin();
 
         Scene szene = new Scene(baueOberflaeche());
         Dialoge.uebernimmStil(szene, besitzer);
@@ -79,6 +88,40 @@ public class ProduktFormularDialog extends Stage {
         });
     }
 
+    /**
+     * Grund und Hinweis sind nur bei 0 % wählbar (B-F-16). Der Hinweis zeigt
+     * immer den Text, der auf dem Beleg steht; selbst formuliert wird er nur
+     * bei einer Steuerbefreiung, deren Vorschrift vom Umsatz abhängt.
+     */
+    private void richteNullsteuergrundEin() {
+        grundWahl.getItems().addAll(Nullsteuergrund.values());
+        grundWahl.setMaxWidth(Double.MAX_VALUE);
+        grundWahl.setConverter(new StringConverter<>() {
+            @Override
+            public String toString(Nullsteuergrund grund) {
+                return grund == null ? "" : grund.anzeigename();
+            }
+
+            @Override
+            public Nullsteuergrund fromString(String text) {
+                return null;
+            }
+        });
+        steuerhinweisFeld.setPromptText("z. B. Umsatzsteuerfrei nach § 4 Nr. 21 UStG");
+        steuerhinweisFeld.setTooltip(new Tooltip("Erscheint unter den Summen jedes Belegs und in der E-Rechnung"));
+        grundWahl.disableProperty().bind(steuersatzWahl.valueProperty().isNotEqualTo(NULLSATZ));
+        grundWahl.valueProperty().addListener((beobachtbar, alt, neu) ->
+                steuerhinweisFeld.setText(neu == null || neu.brauchtEigenenHinweis() ? "" : neu.hinweis(null)));
+        steuersatzWahl.valueProperty().addListener((beobachtbar, alt, neu) -> {
+            if (!NULLSATZ.equals(neu)) {
+                grundWahl.setValue(null);
+            }
+        });
+        steuerhinweisFeld.disableProperty().bind(Bindings.createBooleanBinding(
+                () -> grundWahl.getValue() == null || !grundWahl.getValue().brauchtEigenenHinweis(),
+                grundWahl.valueProperty()));
+    }
+
     private BorderPane baueOberflaeche() {
         GridPane formular = new GridPane();
         formular.setHgap(8);
@@ -91,6 +134,8 @@ public class ProduktFormularDialog extends Stage {
         zeile = formularZeile(formular, zeile, "Beschreibung:", beschreibungFeld);
         zeile = formularZeile(formular, zeile, "Einzelpreis (netto): *", preisFeld);
         zeile = formularZeile(formular, zeile, "Steuersatz: *", steuersatzWahl);
+        zeile = formularZeile(formular, zeile, "Grund für 0 %:", grundWahl);
+        zeile = formularZeile(formular, zeile, "Steuerhinweis:", steuerhinweisFeld);
         zeile = formularZeile(formular, zeile, "Einheit:", einheitWahl);
         Label legende = new Label("* Pflichtfeld");
         legende.getStyleClass().add("pflichtfeld-legende");
@@ -142,18 +187,24 @@ public class ProduktFormularDialog extends Stage {
                     default -> 2;
                 });
         einheitWahl.setValue(produkt.getEinheit() == null ? "" : produkt.getEinheit());
+        grundWahl.setValue(produkt.getNullsteuergrund());
+        if (produkt.getSteuerhinweis() != null) {
+            steuerhinweisFeld.setText(produkt.getSteuerhinweis());
+        }
     }
 
     /** Erst nach dem Vorbefüllen anmelden, damit nur Nutzereingaben zählen. */
     private void beobachteAenderungen() {
         for (TextField feld : new TextField[]{bezeichnungFeld, beschreibungFeld,
-                preisFeld, einheitFeld}) {
+                preisFeld, einheitFeld, steuerhinweisFeld}) {
             feld.textProperty().addListener((beobachtbar, alt, neu) -> {
                 ungespeichert = true;
                 pruefeLive();
             });
         }
         steuersatzWahl.valueProperty().addListener(
+                (beobachtbar, alt, neu) -> ungespeichert = true);
+        grundWahl.valueProperty().addListener(
                 (beobachtbar, alt, neu) -> ungespeichert = true);
     }
 
@@ -192,6 +243,8 @@ public class ProduktFormularDialog extends Stage {
             produkt.setEinzelpreisNetto(parsePreis(preisFeld.getText()));
             produkt.setSteuersatz(gewaehlterSteuersatz());
             produkt.setEinheit(leerZuNull(einheitFeld.getText()));
+            produkt.setNullsteuergrund(grundWahl.getValue());
+            produkt.setSteuerhinweis(leerZuNull(steuerhinweisFeld.getText()));
 
             Produkt gespeichert = vorhandeneNummer == null
                     ? service.legeAn(produkt)

@@ -1,6 +1,7 @@
 package de.lucasstrubel.faktura.dokumente;
 
 import de.lucasstrubel.faktura.firma.Firmenprofil;
+import de.lucasstrubel.faktura.produkte.Nullsteuergrund;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -123,11 +124,13 @@ public class JdbcDokumentRepository implements DokumentRepository {
         for (Dokumentposition p : dokument.getPositionen()) {
             jdbc.update("""
                     INSERT INTO dokumentposition (belegnummer, position, produkt_referenz,
-                                                  bezeichnung, menge, einzelpreis_netto, steuersatz, einheit, einheit_code, positionssumme_netto)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                                                  bezeichnung, menge, einzelpreis_netto, steuersatz, einheit, einheit_code,
+                                                  positionssumme_netto, nullsteuergrund, steuerhinweis)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
                     dokument.getBelegnummer(), position++, p.getProduktReferenz(), p.getBezeichnung(),
-                    p.getMenge(), text(p.getEinzelpreisNetto()), text(p.getSteuersatz()), p.getEinheit(), p.getEinheitCode(), text(p.getPositionssummeNetto()));
+                    p.getMenge(), text(p.getEinzelpreisNetto()), text(p.getSteuersatz()), p.getEinheit(), p.getEinheitCode(), text(p.getPositionssummeNetto()),
+                    p.getNullsteuergrund() == null ? null : p.getNullsteuergrund().name(), p.getSteuerhinweis());
         }
         Betragssnapshot snapshot = dokument.getBetragssnapshot();
         jdbc.update("UPDATE dokument SET berechnungsart = ? WHERE belegnummer = ?",
@@ -267,8 +270,14 @@ public class JdbcDokumentRepository implements DokumentRepository {
                         .add(Dokumentposition.wiederhergestellt(rs.getString("produkt_referenz"), rs.getString("bezeichnung"),
                                 rs.getInt("menge"), betragOderNull(rs.getString("einzelpreis_netto")),
                                 betragOderNull(rs.getString("steuersatz")), rs.getString("einheit"), rs.getString("einheit_code"),
-                                betragOderNull(rs.getString("positionssumme_netto")))), argumente);
+                                betragOderNull(rs.getString("positionssumme_netto")))
+                                .mitNullsteuergrund(nullsteuergrund(rs), rs.getString("steuerhinweis"))), argumente);
         return ergebnis;
+    }
+
+    private static Nullsteuergrund nullsteuergrund(ResultSet rs) throws SQLException {
+        String grund = rs.getString("nullsteuergrund");
+        return grund == null ? null : Nullsteuergrund.valueOf(grund);
     }
 
     private Map<String, List<Steuerzeile>> ladeSteuern(String filter, Object... argumente) {

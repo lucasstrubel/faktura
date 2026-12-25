@@ -58,6 +58,8 @@ public class GesamtExport {
                     Ausstellerfelder sind historische Snapshots; firmenprofil.csv enthält das aktuelle Profil.
                     kundeStrasse bis kundeUstIdNr (ab 3.3): leer heißt nicht gespeichert, kundeAnschrift gilt.
                     land: ISO-3166-1-Code.
+                    nullsteuergrund: KLEINUNTERNEHMER, STEUERBEFREIUNG oder NULLSTEUERSATZ; leer bei besteuerten
+                    Positionen und bei 0 % aus der Zeit vor 3.3.
                     Einheiten ohne Code sind nicht XML-fähig; historische leere Einheiten bleiben unbekannt.
                     Neue Positionen aus Produkten ohne Einheit tragen Stück (C62).
                     berechnungsart: JE_STEUERSATZ, ALTE_POSITIONSRUNDUNG oder UNGEKLAERT.

@@ -25,6 +25,7 @@ import java.time.ZoneId;
 import java.util.Date;
 import de.lucasstrubel.faktura.gemeinsam.AtomareDatei;
 import de.lucasstrubel.faktura.gemeinsam.Laender;
+import de.lucasstrubel.faktura.produkte.Nullsteuergrund;
 import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -75,6 +76,11 @@ public class ERechnungExport {
             if (position.getEinheitCode() == null) {
                 throw new ValidierungsException("Einheit", "Für die Position '" + position.getBezeichnung()
                         + "' ist keine verlässliche XML-Einheit gespeichert. Der PDF-Export bleibt verfügbar.");
+            }
+            if (position.istNullbesteuert() && position.getNullsteuergrund() == null) {
+                throw new ValidierungsException("Grund für 0 %", "Für die Position '" + position.getBezeichnung()
+                        + "' mit 0 % Umsatzsteuer ist kein Grund gespeichert, den die E-Rechnung nennen muss "
+                        + "(A-F-37). Der PDF-Export bleibt verfügbar.");
             }
         }
         ZUGFeRD2PullProvider provider = new ZUGFeRD2PullProvider();
@@ -140,6 +146,13 @@ public class ERechnungExport {
                     : position.getSteuersatz().multiply(new BigDecimal("100"));
             Product produkt = new Product(position.getBezeichnung(), "",
                     position.getEinheitCode(), steuersatzProzent);
+            Nullsteuergrund grund = position.getNullsteuergrund();
+            if (grund != null) {
+                produkt.setTaxCategoryCode(grund.kategorie());
+                if (grund.istBefreiung()) {
+                    produkt.setTaxExemptionReason(position.getSteuerhinweis());
+                }
+            }
             invoice.addItem(new Item(produkt,
                     position.getEinzelpreisNetto() == null
                             ? BigDecimal.ZERO : position.getEinzelpreisNetto(),

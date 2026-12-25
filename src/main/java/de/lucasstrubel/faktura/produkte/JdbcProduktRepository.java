@@ -26,6 +26,9 @@ public class JdbcProduktRepository implements ProduktRepository {
         produkt.setProduktnummer(rs.getString("produktnummer"));
         produkt.setBeschreibung(rs.getString("beschreibung"));
         produkt.setEinheit(rs.getString("einheit"));
+        String grund = rs.getString("nullsteuergrund");
+        produkt.setNullsteuergrund(grund == null ? null : Nullsteuergrund.valueOf(grund));
+        produkt.setSteuerhinweis(rs.getString("steuerhinweis"));
         return produkt;
     };
 
@@ -39,16 +42,20 @@ public class JdbcProduktRepository implements ProduktRepository {
     public Produkt speichere(Produkt produkt) {
         jdbc.update("""
                 INSERT INTO produkt (produktnummer, bezeichnung, beschreibung,
-                                     einzelpreis_netto, steuersatz, einheit)
-                VALUES (?, ?, ?, ?, ?, ?)
+                                     einzelpreis_netto, steuersatz, einheit,
+                                     nullsteuergrund, steuerhinweis)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT (produktnummer) DO UPDATE SET
                     bezeichnung = excluded.bezeichnung, beschreibung = excluded.beschreibung,
                     einzelpreis_netto = excluded.einzelpreis_netto,
-                    steuersatz = excluded.steuersatz, einheit = excluded.einheit
+                    steuersatz = excluded.steuersatz, einheit = excluded.einheit,
+                    nullsteuergrund = excluded.nullsteuergrund, steuerhinweis = excluded.steuerhinweis
                 """,
                 produkt.getProduktnummer(), produkt.getBezeichnung(), produkt.getBeschreibung(),
                 produkt.getEinzelpreisNetto().toPlainString(),
-                produkt.getSteuersatz().toPlainString(), produkt.getEinheit());
+                produkt.getSteuersatz().toPlainString(), produkt.getEinheit(),
+                produkt.getNullsteuergrund() == null ? null : produkt.getNullsteuergrund().name(),
+                produkt.getSteuerhinweis());
         return produkt;
     }
 

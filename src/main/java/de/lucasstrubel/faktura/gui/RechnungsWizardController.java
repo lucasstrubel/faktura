@@ -121,7 +121,13 @@ public class RechnungsWizardController {
                 return Meldung.fehler("Menge", "Die Menge muss größer als 0 sein.");
             }
         }
-        return null;
+        try {
+            // Fachliche Prüfung schon hier: In der Zusammenfassung wäre der Fehler nicht mehr zu beheben
+            dokumentService.berechneSummen(positionsangaben());
+            return null;
+        } catch (ValidierungsException e) {
+            return Meldung.fehler(e.getFeldname(), e.getMessage());
+        }
     }
 
     /**

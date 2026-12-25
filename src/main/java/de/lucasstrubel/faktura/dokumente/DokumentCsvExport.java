@@ -43,7 +43,8 @@ public class DokumentCsvExport {
                 "ausstellerName", "ausstellerStrasse", "ausstellerPlz", "ausstellerOrt",
                 "ausstellerUstIdNr", "ausstellerSteuernummer", "ausstellerTelefon", "ausstellerEMail",
                 "ausstellerIban", "ausstellerBic", "ausstellerBank", "einheit", "einheitCode", "berechnungsart",
-                "kundeStrasse", "kundePlz", "kundeOrt", "kundeLand", "kundeUstIdNr"));
+                "kundeStrasse", "kundePlz", "kundeOrt", "kundeLand", "kundeUstIdNr",
+                "nullsteuergrund", "steuerhinweis"));
         for (Dokument dokument : repository.alle()) {
             if (dokument.getPositionen().isEmpty()) {
                 zeilen.add(belegFelder(dokument) + TRENNZEICHEN + leerePositionsFelder() + TRENNZEICHEN + ergaenzung(dokument, null));
@@ -84,7 +85,10 @@ public class DokumentCsvExport {
                 feld(empfaenger == null ? null : empfaenger.plz()),
                 feld(empfaenger == null ? null : empfaenger.ort()),
                 feld(empfaenger == null ? null : empfaenger.land()),
-                feld(empfaenger == null ? null : empfaenger.ustIdNr()));
+                feld(empfaenger == null ? null : empfaenger.ustIdNr()),
+                feld(position == null || position.getNullsteuergrund() == null
+                        ? null : position.getNullsteuergrund().name()),
+                feld(position == null ? null : position.getSteuerhinweis()));
     }
 
     private static String belegFelder(Dokument dokument) {

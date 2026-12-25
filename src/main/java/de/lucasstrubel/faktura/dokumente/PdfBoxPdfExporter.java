@@ -332,7 +332,8 @@ public class PdfBoxPdfExporter implements PdfExporter {
 
     /**
      * Summen rechtsbündig unter der Tabelle (F-03): Entgelt, Steuerbetrag je
-     * Steuersatz (A-F-25, § 14 Abs. 4 Nr. 7/8 UStG), Bruttosumme hervorgehoben.
+     * Steuersatz (A-F-25, § 14 Abs. 4 Nr. 7/8 UStG), Bruttosumme hervorgehoben,
+     * darunter der Hinweis zu Umsätzen mit 0 % (A-F-37).
      */
     private void schreibeSummenblock(Schreiber schreiber, Dokument dokument) throws IOException {
         summenzeile(schreiber, schreiber.normal, 10, "Summe netto:", dokument.getSummeNetto());
@@ -341,11 +342,25 @@ public class PdfBoxPdfExporter implements PdfExporter {
             schreiber.absatz(schreiber.normal, 10,
                     "Historischer Beleg: Aufschlüsselung nach Steuersätzen nicht verfügbar.");
         }
+        Dokumentposition nullposition = dokument.getPositionen().stream()
+                .filter(position -> position.getNullsteuergrund() != null)
+                .findFirst()
+                .orElse(null);
         for (Steuerzeile zeile : dokument.steueraufschluesselung()) {
+            if (zeile.steuersatz().signum() == 0 && nullposition != null
+                    && nullposition.getNullsteuergrund().istBefreiung()) {
+                summenzeile(schreiber, schreiber.normal, 10, "davon umsatzsteuerfrei:", zeile.netto());
+                continue;
+            }
             summenzeile(schreiber, schreiber.normal, 10, "Umsatzsteuer " + prozent(zeile.steuersatz())
                     + " % auf " + betrag(zeile.netto()) + " EUR:", zeile.steuer());
         }
         summenzeile(schreiber, schreiber.fett, 11, "Summe brutto:", dokument.getSummeBrutto());
+        if (nullposition != null) {
+            // Ein Beleg trägt nur einen Grund für 0 %, deshalb genügt der erste (A-F-37)
+            schreiber.leer();
+            schreiber.absatz(schreiber.normal, 10, nullposition.getSteuerhinweis());
+        }
         schreiber.leer();
     }
 

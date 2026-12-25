@@ -12,6 +12,7 @@ import java.math.BigDecimal;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.List;
+import de.lucasstrubel.faktura.produkte.Nullsteuergrund;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -226,5 +227,23 @@ class JdbcDokumentRepositoryTest {
         assertEquals("Anwender", gelesen.getStorniertVon());
         assertEquals(LocalDate.of(2026, 7, 9), gelesen.getGueltigBis());
         assertEquals(new BigDecimal("190.40"), gelesen.getSummeBrutto());
+    }
+
+    @Test
+    @DisplayName("JDB-10: Der Grund für 0 % Umsatzsteuer übersteht die Rundreise; ohne Angabe bleibt er unbekannt (A-F-37)")
+    void grundFuerNullsteuer() {
+        Rechnung rechnung = rechnung("R-2026-000010");
+        rechnung.setzePositionen(List.of(
+                new Dokumentposition("P-000001", "Unterricht", 1, new BigDecimal("30.00"), new BigDecimal("0.00"))
+                        .mitNullsteuergrund(Nullsteuergrund.STEUERBEFREIUNG, "Umsatzsteuerfrei nach § 4 Nr. 21 UStG"),
+                new Dokumentposition("P-000002", "Alt", 1, new BigDecimal("30.00"), new BigDecimal("0.00"))));
+        repository.speichere(rechnung);
+
+        List<Dokumentposition> gelesen = repository.findeNachNummer("R-2026-000010").getPositionen();
+
+        assertEquals(Nullsteuergrund.STEUERBEFREIUNG, gelesen.get(0).getNullsteuergrund());
+        assertEquals("Umsatzsteuerfrei nach § 4 Nr. 21 UStG", gelesen.get(0).getSteuerhinweis());
+        assertNull(gelesen.get(1).getNullsteuergrund());
+        assertNull(gelesen.get(1).getSteuerhinweis());
     }
 }

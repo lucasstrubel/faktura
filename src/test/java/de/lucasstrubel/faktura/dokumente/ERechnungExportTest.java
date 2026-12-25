@@ -3,6 +3,7 @@ package de.lucasstrubel.faktura.dokumente;
 import de.lucasstrubel.faktura.firma.Firmenprofil;
 import de.lucasstrubel.faktura.firma.FirmenprofilService;
 import de.lucasstrubel.faktura.gemeinsam.ValidierungsException;
+import de.lucasstrubel.faktura.produkte.Nullsteuergrund;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -19,13 +20,14 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * E-Rechnung nach EN 16931 (ERE-01 bis ERE-16): Das erzeugte CII-XML ist
+ * E-Rechnung nach EN 16931 (ERE-01 bis ERE-14): Das erzeugte CII-XML ist
  * wohlgeformt, trägt die EN-16931-Guideline und enthält Belegnummer,
  * Parteien und Summen aus den Beleg-Snapshots — mit denselben Beträgen wie
  * das PDF (A-F-25) und der Stornorechnung als korrigierter Rechnung (A-F-29).
@@ -184,7 +186,8 @@ class ERechnungExportTest {
         r.setzePositionen(List.of(
                 new Dokumentposition("A", "Normal", 3, new BigDecimal("10"), new BigDecimal("0.19"), "kg", "KGM"),
                 new Dokumentposition("B", "Ermäßigt", 2, new BigDecimal("5"), new BigDecimal("0.07"), "Tag", "DAY"),
-                new Dokumentposition("C", "Nullsatz", 1, new BigDecimal("3"), BigDecimal.ZERO, "Liter", "LTR")));
+                new Dokumentposition("C", "Nullsatz", 1, new BigDecimal("3"), BigDecimal.ZERO, "Liter", "LTR")
+                        .mitNullsteuergrund(Nullsteuergrund.NULLSTEUERSATZ, "Steuersatz 0 %")));
         assertTrue(exportiere(r).contains("49.40"));
     }
 
@@ -225,5 +228,48 @@ class ERechnungExportTest {
         assertTrue(xml.contains("<ram:ID schemeID=\"FC\">37/123/45678</ram:ID>"), "BT-32 Steuernummer");
         assertFalse(exportiere(rechnung()).contains("<ram:ID>37/123/45678</ram:ID>"),
                 "mit USt-IdNr. bleibt das XML unverändert");
+    }
+
+    @Test
+    @DisplayName("ERE-13: Befreite Umsätze stehen als Kategorie E mit Grund (BT-120), der Nullsteuersatz als Z ohne Grund (A-F-30, A-F-37)")
+    void kategorieJeNullsteuergrund() throws Exception {
+        Rechnung rechnung = rechnung();
+        String hinweis = Nullsteuergrund.KLEINUNTERNEHMER.hinweis(null);
+        rechnung.setzePositionen(List.of(nullposition(Nullsteuergrund.KLEINUNTERNEHMER, hinweis)));
+        String klein = exportiere(rechnung);
+        assertTrue(klein.contains("<ram:ExemptionReason>" + hinweis + "</ram:ExemptionReason>"));
+        assertTrue(klein.contains("<ram:CategoryCode>E</ram:CategoryCode>"));
+
+        // Steuerfreie neben besteuerten Umsätzen, Aussteller nur mit Steuernummer
+        rechnung.setzeAussteller(new Firmenprofil("Faktura Software", "Musterstraße 1", "68163",
+                "Mannheim", null, "37/123/45678", null, null, null, null, null));
+        rechnung.setzePositionen(List.of(
+                nullposition(Nullsteuergrund.STEUERBEFREIUNG, "Umsatzsteuerfrei nach § 4 Nr. 21 UStG"),
+                new Dokumentposition("P-000002", "Lehrbuch", 1, new BigDecimal("20.00"),
+                        new BigDecimal("0.07"), "Stück", "C62")));
+        String gemischt = exportiere(rechnung);
+        assertTrue(gemischt.contains("<ram:ExemptionReason>Umsatzsteuerfrei nach § 4 Nr. 21 UStG</ram:ExemptionReason>"));
+        assertTrue(gemischt.contains("<ram:CategoryCode>S</ram:CategoryCode>"));
+
+        rechnung.setzePositionen(List.of(nullposition(Nullsteuergrund.NULLSTEUERSATZ, "Steuersatz 0 %")));
+        String nullsatz = exportiere(rechnung);
+        assertTrue(nullsatz.contains("<ram:CategoryCode>Z</ram:CategoryCode>"));
+        assertFalse(nullsatz.contains("ExemptionReason"));
+    }
+
+    @Test
+    @DisplayName("ERE-14: 0 % ohne gespeicherten Grund ergibt keine E-Rechnung, das PDF bleibt möglich (A-F-37)")
+    void nullsteuerOhneGrund() {
+        Rechnung rechnung = rechnung();
+        rechnung.setzePositionen(List.of(nullposition(null, null)));
+
+        assertEquals("Grund für 0 %", assertThrows(ValidierungsException.class,
+                () -> exportiere(rechnung)).getFeldname());
+        assertDoesNotThrow(() -> new PdfBoxPdfExporter().exportiere(rechnung, tempDir.resolve("alt.pdf")));
+    }
+
+    private static Dokumentposition nullposition(Nullsteuergrund grund, String hinweis) {
+        return new Dokumentposition("P-000001", "Unterricht", 1, new BigDecimal("30.00"),
+                new BigDecimal("0.00"), "Stunde", "HUR").mitNullsteuergrund(grund, hinweis);
     }
 }

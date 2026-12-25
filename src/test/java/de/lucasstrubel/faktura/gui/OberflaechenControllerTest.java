@@ -183,6 +183,20 @@ class OberflaechenControllerTest {
     }
 
     @Test
+    @DisplayName("TC-17: Ein fachlicher Fehler in den Positionen hält den Wizard in Schritt 2 und benennt das Feld (F-10, A-F-37)")
+    void tc17FachlicherFehlerInPositionen() {
+        fuelleGueltigesModell();
+        dokumentService.berechneSummenFehler =
+                new ValidierungsException("Grund für 0 %", "Für 'Unterricht' fehlt der Grund.");
+        assertTrue(wizard.weiter());
+
+        assertFalse(wizard.weiter());
+
+        assertEquals(WizardSchritt.POSITIONEN_ERFASSEN, wizard.getModel().getAktuellerSchritt());
+        assertEquals("Grund für 0 %", wizard.getLetzteMeldung().feldname());
+    }
+
+    @Test
     @DisplayName("TC-08: speichern() löst genau einen Aufruf aus; Erfolgsmeldung nennt Rechnungsnummer (F-13)")
     void tc08GenauEinSpeicheraufruf() {
         fuelleGueltigesModell();
@@ -300,6 +314,7 @@ class OberflaechenControllerTest {
         int storniereAufrufe;
         String letzteStornierteNummer;
         ValidierungsException erstelleRechnungFehler;
+        ValidierungsException berechneSummenFehler;
         Summen summen = new Summen(BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO);
         final List<Dokument> dokumente = new ArrayList<>();
 
@@ -349,6 +364,9 @@ class OberflaechenControllerTest {
 
         @Override
         public Summen berechneSummen(List<Positionsangabe> positionen) {
+            if (berechneSummenFehler != null) {
+                throw berechneSummenFehler;
+            }
             return summen;
         }
 

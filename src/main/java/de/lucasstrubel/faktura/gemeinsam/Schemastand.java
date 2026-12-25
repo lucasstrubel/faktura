@@ -20,7 +20,7 @@ public final class Schemastand {
      * Höchste ausgelieferte Migration ({@code V<n>__…}); mit jeder neuen
      * Migration erhöhen — {@code SchemastandTest} (SST-01) schlägt sonst fehl.
      */
-    public static final int AUSGELIEFERTE_VERSION = 7;
+    public static final int AUSGELIEFERTE_VERSION = 8;
 
     private Schemastand() {
     }

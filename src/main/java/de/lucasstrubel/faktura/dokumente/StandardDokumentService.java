@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 import de.lucasstrubel.faktura.kunden.Kunde;
 import de.lucasstrubel.faktura.kunden.KundenService;
 import de.lucasstrubel.faktura.produkte.Einheiten;
+import de.lucasstrubel.faktura.produkte.Nullsteuergrund;
 import de.lucasstrubel.faktura.produkte.Produkt;
 import de.lucasstrubel.faktura.produkte.ProduktService;
 
@@ -203,6 +204,10 @@ public class StandardDokumentService implements DokumentService {
             case RECHNUNG -> throw new ValidierungsException("Beleg",
                     "Für eine Rechnung kann kein Folgebeleg erzeugt werden.");
         };
+        List<Dokumentposition> positionen = vorgaenger.getPositionen().stream()
+                .map(this::ergaenzeNullsteuergrund)
+                .toList();
+        pruefeNullsteuergruende(positionen);
         Firmenprofil aussteller = firmenprofilService.fuerBeleg(folgebeleg instanceof Rechnung);
 
         vergebeNummer(folgebeleg, datum);
@@ -213,7 +218,7 @@ public class StandardDokumentService implements DokumentService {
         folgebeleg.setzeEmpfaenger(Empfaenger.ermittle(vorgaenger,
                 kundenService.findeKunde(vorgaenger.getKundenReferenz())));
         folgebeleg.setzeAussteller(aussteller);
-        folgebeleg.setzePositionen(new ArrayList<>(vorgaenger.getPositionen()));
+        folgebeleg.setzePositionen(positionen);
         folgebeleg.setVorgaengerNr(vorgaenger.getBelegnummer());
         if (folgebeleg instanceof Rechnung rechnung) {
             rechnung.setzeStatus(DokumentStatus.OFFEN);
@@ -505,7 +510,8 @@ public class StandardDokumentService implements DokumentService {
                     throw new ValidierungsException("Position", "Die Position "
                             + (angabe.bestehendePosition() + 1) + " gibt es auf dem Beleg nicht (A-F-35).");
                 }
-                ergebnis.add(bestehende.get(angabe.bestehendePosition()).mitMenge(angabe.menge()));
+                ergebnis.add(ergaenzeNullsteuergrund(
+                        bestehende.get(angabe.bestehendePosition()).mitMenge(angabe.menge())));
                 continue;
             }
             Produkt produkt = produktService.findeProdukt(angabe.produktnummer());
@@ -518,8 +524,56 @@ public class StandardDokumentService implements DokumentService {
             String einheit = Einheiten.fuerBeleg(produkt.getEinheit());
             ergebnis.add(new Dokumentposition(produkt.getProduktnummer(), produkt.getBezeichnung(),
                     angabe.menge(), produkt.getEinzelpreisNetto(), produkt.getSteuersatz(),
-                    einheit, Einheiten.code(einheit)));
+                    einheit, Einheiten.code(einheit))
+                    .mitNullsteuergrund(produkt.getNullsteuergrund(), steuerhinweis(produkt)));
         }
+        pruefeNullsteuergruende(ergebnis);
         return ergebnis;
+    }
+
+    private static String steuerhinweis(Produkt produkt) {
+        return produkt.getNullsteuergrund() == null ? null
+                : produkt.getNullsteuergrund().hinweis(produkt.getSteuerhinweis());
+    }
+
+    /**
+     * Positionen vor Version 3.3 nennen keinen Grund für 0 % Umsatzsteuer; der
+     * neue Beleg übernimmt ihn vom Produkt, sobald er dort hinterlegt ist (A-F-37).
+     */
+    private Dokumentposition ergaenzeNullsteuergrund(Dokumentposition position) {
+        if (!position.istNullbesteuert() || position.getNullsteuergrund() != null) {
+            return position;
+        }
+        Produkt produkt = produktService.findeProdukt(position.getProduktReferenz());
+        return produkt == null ? position
+                : position.mitNullsteuergrund(produkt.getNullsteuergrund(), steuerhinweis(produkt));
+    }
+
+    /**
+     * 0 % Umsatzsteuer braucht auf neuen Belegen einen Grund, und zwar einen
+     * einheitlichen (A-F-37): Die Steueraufschlüsselung führt je Steuersatz eine
+     * Zeile, zu der genau ein Hinweis gehört. Kleinunternehmer dürfen daneben
+     * keine Umsatzsteuer ausweisen; sie schuldeten sie sonst (§ 14c UStG).
+     */
+    private static void pruefeNullsteuergruende(List<Dokumentposition> positionen) {
+        List<Dokumentposition> nullbesteuert = positionen.stream()
+                .filter(Dokumentposition::istNullbesteuert)
+                .toList();
+        for (Dokumentposition position : nullbesteuert) {
+            if (position.getNullsteuergrund() == null) {
+                throw new ValidierungsException("Grund für 0 %", "Für '" + position.getBezeichnung()
+                        + "' (" + position.getProduktReferenz() + ") mit 0 % Umsatzsteuer fehlt der Grund. "
+                        + "Bitte am Produkt ergänzen (A-F-37).");
+            }
+        }
+        if (nullbesteuert.stream().map(Dokumentposition::getSteuerhinweis).distinct().count() > 1) {
+            throw new ValidierungsException("Grund für 0 %", "Positionen mit 0 % Umsatzsteuer aus "
+                    + "verschiedenen Gründen gehören auf getrennte Belege (A-F-37).");
+        }
+        if (nullbesteuert.size() < positionen.size() && nullbesteuert.stream()
+                .anyMatch(p -> p.getNullsteuergrund() == Nullsteuergrund.KLEINUNTERNEHMER)) {
+            throw new ValidierungsException("Steuersatz", "Kleinunternehmer (§ 19 UStG) weisen keine "
+                    + "Umsatzsteuer aus; der Beleg enthält aber auch besteuerte Positionen (A-F-37).");
+        }
     }
 }

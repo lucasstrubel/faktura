@@ -5,6 +5,7 @@ import de.lucasstrubel.faktura.firma.FirmenprofilService;
 import de.lucasstrubel.faktura.gemeinsam.ValidierungsException;
 import de.lucasstrubel.faktura.kunden.Kunde;
 import de.lucasstrubel.faktura.kunden.KundenService;
+import de.lucasstrubel.faktura.produkte.Nullsteuergrund;
 import de.lucasstrubel.faktura.produkte.Produkt;
 import de.lucasstrubel.faktura.produkte.ProduktService;
 import org.junit.jupiter.api.BeforeEach;
@@ -661,5 +662,72 @@ class DokumentzyklusTest {
 
         Dokument neu = service.erzeugeFolgebeleg(lieferschein.getBelegnummer());
         assertEquals(lieferschein.getBelegnummer(), neu.getVorgaengerNr());
+    }
+
+    @Test
+    @DisplayName("DZ-24: 0 % ohne Grund am Produkt wird abgelehnt, ohne eine Nummer zu verbrauchen; mit Grund steht der Hinweis an der Position (A-F-37, GR-01)")
+    void dz24GrundFuerNullsteuer() {
+        Produkt nachhilfe = produkt("P-000002", "Nachhilfe", "30.00", "0.00");
+        produkte.put("P-000002", nachhilfe);
+        List<Positionsangabe> positionen = List.of(new Positionsangabe("P-000002", 1));
+        assertEquals("Grund für 0 %", assertThrows(ValidierungsException.class,
+                () -> service.erstelleRechnung(KUNDE_NR, positionen, LocalDate.now(), null)).getFeldname());
+
+        nachhilfe.setNullsteuergrund(Nullsteuergrund.KLEINUNTERNEHMER);
+        Rechnung rechnung = service.erstelleRechnung(KUNDE_NR, positionen, LocalDate.now(), null);
+
+        assertTrue(rechnung.getBelegnummer().endsWith("-000001"));
+        Dokumentposition gelesen = repository.findeNachNummer(rechnung.getBelegnummer()).getPositionen().get(0);
+        assertEquals(Nullsteuergrund.KLEINUNTERNEHMER, gelesen.getNullsteuergrund());
+        assertTrue(gelesen.getSteuerhinweis().contains("§ 19 UStG"));
+        Dokumentposition storno = service.storniere(rechnung.getBelegnummer(), true).getPositionen().get(0);
+        assertEquals(gelesen.getSteuerhinweis(), storno.getSteuerhinweis());
+    }
+
+    @Test
+    @DisplayName("DZ-25: Verschiedene Gründe für 0 % oder § 19 UStG neben besteuerten Positionen gehören nicht auf einen Beleg (A-F-37)")
+    void dz25UnvereinbareSteuergruende() {
+        Produkt klein = produkt("P-000002", "Beratung klein", "30.00", "0.00");
+        klein.setNullsteuergrund(Nullsteuergrund.KLEINUNTERNEHMER);
+        Produkt unterricht = produkt("P-000003", "Unterricht", "30.00", "0.00");
+        unterricht.setNullsteuergrund(Nullsteuergrund.STEUERBEFREIUNG);
+        unterricht.setSteuerhinweis("Umsatzsteuerfrei nach § 4 Nr. 21 UStG");
+        produkte.put("P-000002", klein);
+        produkte.put("P-000003", unterricht);
+
+        assertEquals("Grund für 0 %", assertThrows(ValidierungsException.class, () -> service.berechneSummen(
+                List.of(new Positionsangabe("P-000002", 1), new Positionsangabe("P-000003", 1)))).getFeldname());
+        assertEquals("Steuersatz", assertThrows(ValidierungsException.class, () -> service.berechneSummen(
+                List.of(new Positionsangabe("P-000002", 1), new Positionsangabe(PRODUKT_NR, 1)))).getFeldname());
+        assertEquals(new BigDecimal("89.50"), service.berechneSummen(
+                List.of(new Positionsangabe("P-000003", 1), new Positionsangabe(PRODUKT_NR, 1))).brutto());
+    }
+
+    @Test
+    @DisplayName("DZ-26: Positionen vor 3.3 mit 0 % übernehmen den Grund beim Folgebeleg und beim Ändern vom Produkt (A-F-37)")
+    void dz26GrundAusDemProdukt() {
+        Produkt nachhilfe = produkt("P-000002", "Nachhilfe", "30.00", "0.00");
+        produkte.put("P-000002", nachhilfe);
+        Angebot alt = new Angebot();
+        alt.setBelegnummer("AN-2026-000900");
+        alt.setDatum(LocalDate.now());
+        alt.setzeKunde(kunde);
+        alt.setzePositionen(List.of(new Dokumentposition("P-000002", "Nachhilfe", 1,
+                new BigDecimal("30.00"), new BigDecimal("0.00"), "Stück", "C62")));
+        repository.speichere(alt);
+        List<Positionsangabe> behalten = List.of(new Positionsangabe("P-000002", 1, 0));
+        assertThrows(ValidierungsException.class, () -> service.erzeugeFolgebeleg("AN-2026-000900"));
+        assertThrows(ValidierungsException.class,
+                () -> service.aendere("AN-2026-000900", KUNDE_NR, behalten, null));
+
+        nachhilfe.setNullsteuergrund(Nullsteuergrund.KLEINUNTERNEHMER);
+
+        assertEquals(Nullsteuergrund.KLEINUNTERNEHMER, service.aendere("AN-2026-000900", KUNDE_NR, behalten, null)
+                .getPositionen().get(0).getNullsteuergrund());
+        alt.setzePositionen(List.of(new Dokumentposition("P-000002", "Nachhilfe", 1,
+                new BigDecimal("30.00"), new BigDecimal("0.00"), "Stück", "C62")));
+        repository.speichere(alt);
+        assertEquals(Nullsteuergrund.KLEINUNTERNEHMER, service.erzeugeFolgebeleg("AN-2026-000900")
+                .getPositionen().get(0).getNullsteuergrund());
     }
 }

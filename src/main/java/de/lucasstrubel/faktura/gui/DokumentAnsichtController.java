@@ -44,6 +44,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * Modulansicht Belege (D-F-06 bis F-08, F-14, F-15) als Master-Detail:
@@ -379,6 +380,12 @@ public class DokumentAnsichtController {
         }
         detailBereich.getChildren().add(
                 summenzeile("Brutto", TabellenFormat.betrag(dokument.getSummeBrutto())));
+        // Ein Beleg trägt nur einen Grund für 0 %, deshalb genügt der erste Hinweis (A-F-37)
+        dokument.getPositionen().stream()
+                .map(Dokumentposition::getSteuerhinweis)
+                .filter(Objects::nonNull)
+                .findFirst()
+                .ifPresent(hinweis -> detailBereich.getChildren().add(zeile("Steuerhinweis", hinweis)));
     }
 
     /**

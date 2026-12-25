@@ -1,6 +1,7 @@
 package de.lucasstrubel.faktura.dokumente;
 
 import de.lucasstrubel.faktura.gemeinsam.ValidierungsException;
+import de.lucasstrubel.faktura.produkte.Nullsteuergrund;
 
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
@@ -179,5 +180,25 @@ class PdfBoxPdfExporterTest {
         String text = exportiereUndLies(angebot);
         assertTrue(text.contains("*** STORNIERT ***"));
         assertFalse(text.contains("Dieses Angebot ist gültig"));
+    }
+
+    @Test
+    @DisplayName("PDF-08: Der Hinweis zu 0 % steht unter den Summen; befreite Entgelte erscheinen getrennt und ohne Steuerzeile (A-F-37)")
+    void hinweisZurNullsteuer() throws IOException {
+        Rechnung rechnung = TestBelege.rechnung("R-2026-000008", DokumentStatus.ENTWURF);
+        Dokumentposition unterricht = new Dokumentposition("P-000001", "Unterricht", 1,
+                new BigDecimal("30.00"), new BigDecimal("0.00"));
+        rechnung.setzePositionen(List.of(
+                unterricht.mitNullsteuergrund(Nullsteuergrund.STEUERBEFREIUNG, "Umsatzsteuerfrei nach § 4 Nr. 21 UStG"),
+                new Dokumentposition("P-000002", "Lehrbuch", 1, new BigDecimal("20.00"), new BigDecimal("0.07"))));
+        String text = exportiereUndLies(rechnung);
+        assertTrue(text.contains("davon umsatzsteuerfrei: 30,00 EUR"), text);
+        assertTrue(text.contains("Umsatzsteuer 7 % auf 20,00 EUR: 1,40 EUR"));
+        assertFalse(text.contains("Umsatzsteuer 0 %"));
+        assertTrue(text.indexOf("Umsatzsteuerfrei nach § 4 Nr. 21 UStG") > text.indexOf("Summe brutto:"));
+
+        rechnung.setzePositionen(List.of(unterricht));
+        assertTrue(exportiereUndLies(rechnung).contains("Umsatzsteuer 0 % auf 30,00 EUR"),
+                "Belege vor 3.3 behalten ihre Darstellung (GR-02)");
     }
 }
