@@ -2,6 +2,7 @@ package de.lucasstrubel.faktura.dokumente;
 
 import de.lucasstrubel.faktura.firma.Firmenprofil;
 import de.lucasstrubel.faktura.firma.FirmenprofilService;
+import de.lucasstrubel.faktura.gemeinsam.Laender;
 import de.lucasstrubel.faktura.gemeinsam.ValidierungsException;
 
 import org.apache.pdfbox.pdmodel.PDDocument;
@@ -150,11 +151,28 @@ public class PdfBoxPdfExporter implements PdfExporter {
         schreiber.linie();
         schreiber.absatz(schreiber.normal, 10, dokument.getKundeName()
                 + "  (Kundennr. " + dokument.getKundenReferenz() + ")");
-        for (String zeile : anschriftZeilen(dokument.getKundeAnschrift())) {
+        for (String zeile : empfaengerZeilen(dokument)) {
             schreiber.absatz(schreiber.normal, 10, zeile);
         }
         schreiber.leer();
         schreiber.leer();
+    }
+
+    /**
+     * Anschrift des Empfängers; das Land steht bei Auslandsbriefen in
+     * Großbuchstaben in der letzten Zeile (A-F-38). Belege ohne
+     * Empfänger-Snapshot behalten ihre bisherige Darstellung (GR-02).
+     */
+    static List<String> empfaengerZeilen(Dokument dokument) {
+        Empfaenger empfaenger = dokument.getEmpfaenger();
+        if (empfaenger == null) {
+            return anschriftZeilen(dokument.getKundeAnschrift());
+        }
+        List<String> zeilen = new ArrayList<>(List.of(empfaenger.strasse(), empfaenger.plzOrt()));
+        if (empfaenger.ausland()) {
+            zeilen.add(Laender.name(empfaenger.land()).toUpperCase(Locale.GERMAN));
+        }
+        return zeilen;
     }
 
     /**
@@ -194,6 +212,10 @@ public class PdfBoxPdfExporter implements PdfExporter {
             schreiber.absatz(schreiber.normal, 10, "Leistungsdatum: " + format(rechnung.getLeistungsdatum()));
             if (rechnung.getZahlungsziel() != null) {
                 schreiber.absatz(schreiber.normal, 10, "Zahlbar bis: " + format(rechnung.getZahlungsziel()));
+            }
+            if (rechnung.getEmpfaenger() != null && istGesetzt(rechnung.getEmpfaenger().ustIdNr())) {
+                schreiber.absatz(schreiber.normal, 10,
+                        "USt-IdNr. des Kunden: " + rechnung.getEmpfaenger().ustIdNr());
             }
         }
         if (rechnung != null && rechnung.istStornorechnung()) {

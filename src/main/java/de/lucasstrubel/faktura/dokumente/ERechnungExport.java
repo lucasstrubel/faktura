@@ -3,6 +3,7 @@ package de.lucasstrubel.faktura.dokumente;
 import de.lucasstrubel.faktura.firma.Firmenprofil;
 import de.lucasstrubel.faktura.firma.FirmenprofilService;
 import de.lucasstrubel.faktura.gemeinsam.ValidierungsException;
+import de.lucasstrubel.faktura.kunden.KundenService;
 
 import org.mustangproject.BankDetails;
 import org.mustangproject.Invoice;
@@ -23,6 +24,7 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Date;
 import de.lucasstrubel.faktura.gemeinsam.AtomareDatei;
+import de.lucasstrubel.faktura.gemeinsam.Laender;
 import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -31,9 +33,9 @@ import org.springframework.beans.factory.annotation.Autowired;
  * strukturierte CII-XML (ZUGFeRD-Profil EN 16931, Grundlage der
  * E-Rechnungspflicht im B2B-Bereich seit 01.01.2025) mit der
  * Mustang-Bibliothek (A-F-30). Verwendet ausschließlich die im Beleg
- * gespeicherten Snapshots von Kunde und Aussteller (C-F-06, A-F-27); nur
- * Belege ohne Aussteller-Snapshot (Altbestand) greifen auf das aktuelle
- * Firmenprofil zurück.
+ * gespeicherten Snapshots von Kunde und Aussteller (C-F-06, A-F-27, A-F-38);
+ * nur Belege ohne solchen Snapshot (Altbestand) greifen auf das aktuelle
+ * Firmenprofil und das Land aus den Kundenstammdaten zurück.
  *
  * <p>Eine Stornorechnung wird als korrigierte Rechnung (Dokumentart 384)
  * mit Verweis auf die stornierte Rechnung ausgegeben (A-F-29); eine
@@ -43,15 +45,20 @@ import org.springframework.beans.factory.annotation.Autowired;
 public class ERechnungExport {
 
     private final FirmenprofilService firmenprofilService;
+    /** Stammdaten für Belege ohne Empfänger-Snapshot (Altbestand vor v3.3). */
+    private final KundenService kundenService;
     private final ERechnungsPruefung pruefung;
 
+    /** Ohne Kundenstammdaten (Tests): Belege ohne Empfänger-Snapshot gelten als inländisch. */
     public ERechnungExport(FirmenprofilService firmenprofilService) {
-        this(firmenprofilService, new ERechnungsPruefung());
+        this(firmenprofilService, null, new ERechnungsPruefung());
     }
 
     @Autowired
-    public ERechnungExport(FirmenprofilService firmenprofilService, ERechnungsPruefung pruefung) {
+    public ERechnungExport(FirmenprofilService firmenprofilService, KundenService kundenService,
+                           ERechnungsPruefung pruefung) {
         this.firmenprofilService = firmenprofilService;
+        this.kundenService = kundenService;
         this.pruefung = pruefung;
     }
 
@@ -151,12 +158,33 @@ public class ERechnungExport {
     }
 
     /**
-     * Der Beleg speichert die Kundenanschrift als Snapshot
+     * Käufer mit Land (BT-55) und USt-IdNr. (BT-48) aus dem
+     * Empfänger-Snapshot (A-F-38).
+     */
+    private TradeParty kaeufer(Rechnung rechnung) {
+        Empfaenger empfaenger = Empfaenger.ermittle(rechnung, kundenService == null
+                ? null : kundenService.findeKunde(rechnung.getKundenReferenz()));
+        TradeParty kaeufer;
+        if (empfaenger == null) {
+            kaeufer = kaeuferAusText(rechnung);
+        } else {
+            kaeufer = new TradeParty(rechnung.getKundeName(), empfaenger.strasse(),
+                    empfaenger.plz(), empfaenger.ort(), empfaenger.land());
+            if (empfaenger.ustIdNr() != null) {
+                kaeufer.addVATID(empfaenger.ustIdNr());
+            }
+        }
+        kaeufer.setID(rechnung.getKundenReferenz());
+        return kaeufer;
+    }
+
+    /**
+     * Belege vor v3.3 speichern die Kundenanschrift nur als Text
      * {@code "Straße, PLZ Ort"} (C-F-06); für die E-Rechnung wird sie in
      * ihre Bestandteile zerlegt — an der letzten Trennstelle, damit ein Komma
      * in der Straßenangabe ("Hauptstr. 5, Hinterhaus") nicht die PLZ verschiebt.
      */
-    private static TradeParty kaeufer(Rechnung rechnung) {
+    private static TradeParty kaeuferAusText(Rechnung rechnung) {
         String anschrift = rechnung.getKundeAnschrift() == null ? "" : rechnung.getKundeAnschrift();
         String strasse = anschrift;
         String plz = "";
@@ -173,9 +201,7 @@ public class ERechnungExport {
                 ort = plzOrt;
             }
         }
-        TradeParty kaeufer = new TradeParty(rechnung.getKundeName(), strasse, plz, ort, "DE");
-        kaeufer.setID(rechnung.getKundenReferenz());
-        return kaeufer;
+        return new TradeParty(rechnung.getKundeName(), strasse, plz, ort, Laender.DEUTSCHLAND);
     }
 
     private static Date datum(LocalDate wert) {

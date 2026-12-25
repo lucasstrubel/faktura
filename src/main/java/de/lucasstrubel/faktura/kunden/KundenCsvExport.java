@@ -27,12 +27,12 @@ public class KundenCsvExport {
     public void exportiereCsv(Path zielDatei) {
         List<String> zeilen = new ArrayList<>();
         zeilen.add(String.join(TRENNZEICHEN,
-                "kundennummer", "name", "strasse", "plz", "ort", "eMail", "telefon", "ustIdNr"));
+                "kundennummer", "name", "strasse", "plz", "ort", "eMail", "telefon", "ustIdNr", "land"));
         for (Kunde k : repository.alleSortiertNachName()) {
             zeilen.add(String.join(TRENNZEICHEN,
                     feld(k.getKundennummer()), feld(k.getName()), feld(k.getStrasse()),
                     feld(k.getPlz()), feld(k.getOrt()), feld(k.getEMail()),
-                    feld(k.getTelefon()), feld(k.getUstIdNr())));
+                    feld(k.getTelefon()), feld(k.getUstIdNr()), feld(k.getLand())));
         }
         Csv.schreibe(zielDatei, zeilen);
     }

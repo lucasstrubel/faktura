@@ -1,6 +1,7 @@
 package de.lucasstrubel.faktura.kunden;
 
 import com.fasterxml.jackson.annotation.JsonAutoDetect;
+import de.lucasstrubel.faktura.gemeinsam.Laender;
 
 /**
  * Kundenstammdaten (Pflichtenheft Teil C, Kapitel 6.1).
@@ -21,6 +22,8 @@ public class Kunde {
     private String eMail;
     private String telefon;
     private String ustIdNr;
+    /** ISO-3166-1-Code; ältere JSON-Bestände ohne Land gelten als inländisch (C-F-21). */
+    private String land = Laender.DEUTSCHLAND;
 
     public Kunde() {
     }
@@ -101,9 +104,23 @@ public class Kunde {
         this.ustIdNr = ustIdNr;
     }
 
-    /** Anschrift einzeilig, z. B. für die Beleg-Übernahme durch Komponente A. */
+    public String getLand() {
+        return land;
+    }
+
+    public void setLand(String land) {
+        this.land = land;
+    }
+
+    /** Anschrift einzeilig, z. B. für die Beleg-Übernahme durch Komponente A; das Land nur im Ausland. */
     public String anschrift() {
-        return strasse + ", " + plz + " " + ort;
+        return Laender.istAusland(land)
+                ? anschriftOhneLand() + ", " + Laender.name(land) : anschriftOhneLand();
+    }
+
+    /** Anschrift in der Form, in der Belege sie vor Version 3.3 gespeichert haben. */
+    public String anschriftOhneLand() {
+        return strasse + ", " + (plz == null ? "" : plz + " ") + ort;
     }
 
     @Override

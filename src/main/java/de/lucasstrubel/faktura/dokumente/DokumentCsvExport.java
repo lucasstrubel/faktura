@@ -42,7 +42,8 @@ public class DokumentCsvExport {
                 "einzelpreisNetto", "steuersatz", "positionssummeNetto", "positionssummeBrutto",
                 "ausstellerName", "ausstellerStrasse", "ausstellerPlz", "ausstellerOrt",
                 "ausstellerUstIdNr", "ausstellerSteuernummer", "ausstellerTelefon", "ausstellerEMail",
-                "ausstellerIban", "ausstellerBic", "ausstellerBank", "einheit", "einheitCode", "berechnungsart"));
+                "ausstellerIban", "ausstellerBic", "ausstellerBank", "einheit", "einheitCode", "berechnungsart",
+                "kundeStrasse", "kundePlz", "kundeOrt", "kundeLand", "kundeUstIdNr"));
         for (Dokument dokument : repository.alle()) {
             if (dokument.getPositionen().isEmpty()) {
                 zeilen.add(belegFelder(dokument) + TRENNZEICHEN + leerePositionsFelder() + TRENNZEICHEN + ergaenzung(dokument, null));
@@ -70,6 +71,7 @@ public class DokumentCsvExport {
 
     private static String ergaenzung(Dokument dokument, Dokumentposition position) {
         var firma = dokument.getAussteller();
+        Empfaenger empfaenger = dokument.getEmpfaenger();
         return String.join(TRENNZEICHEN,
                 feld(firma == null ? null : firma.name()), feld(firma == null ? null : firma.strasse()),
                 feld(firma == null ? null : firma.plz()), feld(firma == null ? null : firma.ort()),
@@ -77,7 +79,12 @@ public class DokumentCsvExport {
                 feld(firma == null ? null : firma.telefon()), feld(firma == null ? null : firma.eMail()),
                 feld(firma == null ? null : firma.iban()), feld(firma == null ? null : firma.bic()),
                 feld(firma == null ? null : firma.bank()), feld(position == null ? null : position.getEinheit()),
-                feld(position == null ? null : position.getEinheitCode()), dokument.getBetragssnapshot().berechnungsart().name());
+                feld(position == null ? null : position.getEinheitCode()), dokument.getBetragssnapshot().berechnungsart().name(),
+                feld(empfaenger == null ? null : empfaenger.strasse()),
+                feld(empfaenger == null ? null : empfaenger.plz()),
+                feld(empfaenger == null ? null : empfaenger.ort()),
+                feld(empfaenger == null ? null : empfaenger.land()),
+                feld(empfaenger == null ? null : empfaenger.ustIdNr()));
     }
 
     private static String belegFelder(Dokument dokument) {

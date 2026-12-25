@@ -5,6 +5,7 @@ import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 
 import de.lucasstrubel.faktura.firma.Firmenprofil;
+import de.lucasstrubel.faktura.kunden.Kunde;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -41,6 +42,7 @@ public abstract class Dokument {
     private String kundenReferenz;
     private String kundeName;
     private String kundeAnschrift;
+    private Empfaenger empfaenger;
     private Firmenprofil aussteller;
     private List<Dokumentposition> positionen = new ArrayList<>();
     private DokumentStatus status = DokumentStatus.ENTWURF;
@@ -173,12 +175,29 @@ public abstract class Dokument {
         return kundeAnschrift;
     }
 
-    /** Übernimmt die Kundendaten als Snapshot zum Erstellzeitpunkt (GR-05, AC-C-03). */
+    /** Übernimmt Name und Anschriftstext als Snapshot zum Erstellzeitpunkt (GR-05, AC-C-03). */
     public void setzeKunde(String kundenReferenz, String kundeName, String kundeAnschrift) {
         pruefeAenderbar();
         this.kundenReferenz = kundenReferenz;
         this.kundeName = kundeName;
         this.kundeAnschrift = kundeAnschrift;
+        this.empfaenger = null;
+    }
+
+    /** Übernimmt die Kundendaten samt Land und USt-IdNr. als Snapshot (A-F-38). */
+    public void setzeKunde(Kunde kunde) {
+        setzeKunde(kunde.getKundennummer(), kunde.getName(), kunde.anschrift());
+        this.empfaenger = Empfaenger.aus(kunde);
+    }
+
+    /** Anschrift und USt-IdNr. des Kunden; {@code null} bei Belegen vor v3.3 (A-F-38). */
+    public Empfaenger getEmpfaenger() {
+        return empfaenger;
+    }
+
+    void setzeEmpfaenger(Empfaenger empfaenger) {
+        pruefeAenderbar();
+        this.empfaenger = empfaenger;
     }
 
     /** Ausstellerdaten zum Erstellzeitpunkt; {@code null} bei Belegen vor v3.0 (A-F-27). */

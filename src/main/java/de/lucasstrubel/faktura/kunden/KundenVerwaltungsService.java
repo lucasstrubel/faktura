@@ -2,6 +2,7 @@ package de.lucasstrubel.faktura.kunden;
 
 import de.lucasstrubel.faktura.gemeinsam.DatenBereich;
 import de.lucasstrubel.faktura.gemeinsam.DatenGeaendertEreignis;
+import de.lucasstrubel.faktura.gemeinsam.Laender;
 import de.lucasstrubel.faktura.gemeinsam.LoeschAbgelehntException;
 import de.lucasstrubel.faktura.gemeinsam.Validierung;
 import de.lucasstrubel.faktura.gemeinsam.ValidierungsException;
@@ -117,19 +118,23 @@ public class KundenVerwaltungsService implements KundenService {
         kunde.setEMail(Validierung.bereinige(kunde.getEMail()));
         kunde.setTelefon(Validierung.bereinige(kunde.getTelefon()));
         kunde.setUstIdNr(Validierung.normalisiereUstIdNr(kunde.getUstIdNr()));
+        kunde.setLand(Validierung.normalisiereLand(kunde.getLand()));
     }
 
     /**
-     * Pflichtfeld- und Formatprüfung (F-03, F-04 sowie F-16–F-18); benennt das
+     * Pflichtfeld- und Formatprüfung (F-03, F-04 sowie F-16–F-18, F-21); benennt das
      * betroffene Feld (Q-09). Die Formatregeln sind zentral in
      * {@link Validierung} definiert.
      */
     private void validiere(Kunde kunde) {
         Validierung.pruefePflichtfeld(kunde.getName(), "Name");
         Validierung.pruefePflichtfeld(kunde.getStrasse(), "Straße");
-        Validierung.pruefePflichtfeld(kunde.getPlz(), "PLZ");
+        if (!Laender.istAusland(kunde.getLand())) {
+            Validierung.pruefePflichtfeld(kunde.getPlz(), "PLZ");
+        }
         Validierung.pruefePflichtfeld(kunde.getOrt(), "Ort");
-        Validierung.pruefePlz(kunde.getPlz());
+        Validierung.pruefeLand(kunde.getLand());
+        Validierung.pruefePlz(kunde.getPlz(), kunde.getLand());
         Validierung.pruefeEMail(kunde.getEMail());
         Validierung.pruefeTelefon(kunde.getTelefon());
         Validierung.pruefeUstIdNr(kunde.getUstIdNr());

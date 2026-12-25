@@ -4,9 +4,11 @@ import javafx.event.ActionEvent;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.ButtonType;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
@@ -18,6 +20,8 @@ import de.lucasstrubel.faktura.gemeinsam.ValidierungsException;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.Objects;
 
@@ -183,6 +187,28 @@ public final class Dialoge {
         });
         dialog.setResultConverter(knopf -> knopf == ButtonType.OK ? feld.getValue() : null);
         return dialog.showAndWait();
+    }
+
+    /**
+     * Lange, nicht editierbare Auswahl per Tastatur: Ein Buchstabe springt zum
+     * nächsten Eintrag, dessen Anzeigetext damit beginnt.
+     */
+    public static void springeBeiBuchstaben(ComboBox<String> auswahl) {
+        auswahl.addEventHandler(KeyEvent.KEY_TYPED, ereignis -> {
+            String anfang = ereignis.getCharacter().toLowerCase(Locale.GERMAN);
+            if (anfang.isBlank()) {
+                return;
+            }
+            List<String> eintraege = auswahl.getItems();
+            int start = auswahl.getSelectionModel().getSelectedIndex();
+            for (int i = 1; i <= eintraege.size(); i++) {
+                String kandidat = eintraege.get((start + i) % eintraege.size());
+                if (auswahl.getConverter().toString(kandidat).toLowerCase(Locale.GERMAN).startsWith(anfang)) {
+                    auswahl.setValue(kandidat);
+                    return;
+                }
+            }
+        });
     }
 
     private static LocalDate liesText(DatePicker feld) {

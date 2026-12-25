@@ -157,7 +157,7 @@ public class StandardDokumentService implements DokumentService {
 
         vergebeNummer(beleg, datum);
         beleg.setDatum(datum);
-        beleg.setzeKunde(kunde.getKundennummer(), kunde.getName(), kunde.anschrift());
+        beleg.setzeKunde(kunde);
         beleg.setzeAussteller(aussteller);
         beleg.setzePositionen(dokumentpositionen);
         spezifisch.run();
@@ -208,6 +208,8 @@ public class StandardDokumentService implements DokumentService {
         // Übernahme von Kunde, Positionen und Mengen aus dem Vorgänger (GR-05, F-22)
         folgebeleg.setzeKunde(vorgaenger.getKundenReferenz(),
                 vorgaenger.getKundeName(), vorgaenger.getKundeAnschrift());
+        folgebeleg.setzeEmpfaenger(Empfaenger.ermittle(vorgaenger,
+                kundenService.findeKunde(vorgaenger.getKundenReferenz())));
         folgebeleg.setzeAussteller(aussteller);
         folgebeleg.setzePositionen(new ArrayList<>(vorgaenger.getPositionen()));
         folgebeleg.setVorgaengerNr(vorgaenger.getBelegnummer());
@@ -296,6 +298,7 @@ public class StandardDokumentService implements DokumentService {
         storno.setDatum(datum);
         storno.setzeKunde(original.getKundenReferenz(), original.getKundeName(),
                 original.getKundeAnschrift());
+        storno.setzeEmpfaenger(original.getEmpfaenger());
         storno.setzeAussteller(original.getAussteller() != null
                 ? original.getAussteller()
                 : firmenprofilService.fuerBeleg(true));

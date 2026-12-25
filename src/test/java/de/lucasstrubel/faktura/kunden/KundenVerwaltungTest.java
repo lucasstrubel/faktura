@@ -198,7 +198,7 @@ class KundenVerwaltungTest {
         List<String> zeilen = Files.readAllLines(ziel, StandardCharsets.UTF_8);
         assertEquals(4, zeilen.size());
         // Byte-Order-Mark, damit Excel die Datei als UTF-8 erkennt (IF-04)
-        assertEquals("\uFEFFkundennummer;name;strasse;plz;ort;eMail;telefon;ustIdNr", zeilen.get(0));
+        assertEquals("\uFEFFkundennummer;name;strasse;plz;ort;eMail;telefon;ustIdNr;land", zeilen.get(0));
         assertTrue(zeilen.get(1).startsWith("K-000001;Albrecht;"));
     }
 
@@ -265,5 +265,30 @@ class KundenVerwaltungTest {
         assertThrows(IllegalStateException.class, () -> service(new EinfacherKundennummernGenerator(1))
                 .legeAn(kunde("Neu GmbH", "Neuweg 1", "68163", "Mannheim")));
         assertEquals("Bestand", repository.findeNachNummer("K-000001").getName());
+    }
+
+    @Test
+    @DisplayName("TC-21: Kunde im Ausland — Land wird gespeichert, PLZ ist frei oder entfällt, die Anschrift nennt das Land (C-F-16, C-F-21)")
+    void tc21KundeImAusland() {
+        KundenVerwaltungsService service = serviceAusRepository();
+        Kunde wien = kunde("Wiener GmbH", "Ring 1", "1010", "Wien");
+        wien.setLand("at");
+        Kunde gespeichert = repository.findeNachNummer(service.legeAn(wien).getKundennummer());
+        assertEquals("AT", gespeichert.getLand());
+        assertEquals("Ring 1, 1010 Wien, Österreich", gespeichert.anschrift());
+
+        Kunde ohnePlz = kunde("Hong Kong Ltd", "Queen's Road 1", " ", "Hongkong");
+        ohnePlz.setLand("HK");
+        assertNull(service.legeAn(ohnePlz).getPlz());
+
+        Kunde inland = kunde("Muster GmbH", "Hauptstr. 1", "1010", "Mannheim");
+        inland.setLand(null);
+        assertEquals("PLZ", assertThrows(ValidierungsException.class,
+                () -> service.legeAn(inland)).getFeldname(), "ohne Land gilt Deutschland");
+
+        Kunde unbekannt = kunde("Muster GmbH", "Hauptstr. 1", "1010", "Wien");
+        unbekannt.setLand("XX");
+        assertEquals("Land", assertThrows(ValidierungsException.class,
+                () -> service.legeAn(unbekannt)).getFeldname());
     }
 }

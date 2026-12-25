@@ -172,6 +172,17 @@ class OberflaechenControllerTest {
     }
 
     @Test
+    @DisplayName("TC-16: Bei einem Kunden im Ausland nennt die Zusammenfassung die Grenze der Steuerberechnung (C-F-21)")
+    void tc16HinweisBeiAuslandskunden() {
+        fuelleGueltigesModell();
+        assertFalse(wizard.erzeugeZusammenfassung().contains(RechnungsWizardController.AUSLANDSHINWEIS));
+
+        kundenService.findeKunde("K-000017").setLand("AT");
+
+        assertTrue(wizard.erzeugeZusammenfassung().contains(RechnungsWizardController.AUSLANDSHINWEIS));
+    }
+
+    @Test
     @DisplayName("TC-08: speichern() löst genau einen Aufruf aus; Erfolgsmeldung nennt Rechnungsnummer (F-13)")
     void tc08GenauEinSpeicheraufruf() {
         fuelleGueltigesModell();

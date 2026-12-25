@@ -47,6 +47,7 @@ class DokumentzyklusTest {
 
     private JsonDokumentRepository repository;
     private EinfacherBelegnummernGenerator nummernGenerator;
+    private Kunde kunde;
     private Map<String, Produkt> produkte;
     private StandardDokumentService service;
     /** Aktuelles Firmenprofil des Stubs; {@code null} = noch keines gespeichert. */
@@ -57,7 +58,7 @@ class DokumentzyklusTest {
         repository = new JsonDokumentRepository(tempDir.resolve("dokumente.json"));
         nummernGenerator = new EinfacherBelegnummernGenerator();
 
-        Kunde kunde = new Kunde("Muster GmbH", "Hauptstr. 1", "68163", "Mannheim");
+        kunde = new Kunde("Muster GmbH", "Hauptstr. 1", "68163", "Mannheim");
         kunde.setKundennummer(KUNDE_NR);
         KundenService kundenStub = new KundenService() {
             @Override
@@ -508,5 +509,34 @@ class DokumentzyklusTest {
                 () -> service.markiereBezahlt(rechnung.getBelegnummer(), LocalDate.now().plusDays(1)))
                 .getFeldname());
         assertFalse(((Rechnung) repository.findeNachNummer(rechnung.getBelegnummer())).istBezahlt());
+    }
+
+    @Test
+    @DisplayName("DZ-16: Neue Belege speichern Land und USt-IdNr. des Kunden; Folgebeleg und Stornorechnung übernehmen sie (GR-05, A-F-38)")
+    void dz16EmpfaengerImZyklus() {
+        kunde.setLand("AT");
+        kunde.setUstIdNr("ATU12345678");
+        Angebot angebot = service.erstelleAngebot(KUNDE_NR, List.of(new Positionsangabe(PRODUKT_NR, 1)), null);
+        Empfaenger erwartet = new Empfaenger("Hauptstr. 1", "68163", "Mannheim", "AT", "ATU12345678");
+        assertEquals(erwartet, angebot.getEmpfaenger());
+
+        kunde.setLand("CH");
+        Dokument lieferschein = service.erzeugeFolgebeleg(
+                service.erzeugeFolgebeleg(angebot.getBelegnummer()).getBelegnummer());
+        Dokument rechnung = service.erzeugeFolgebeleg(lieferschein.getBelegnummer());
+        assertEquals(erwartet, rechnung.getEmpfaenger());
+        assertEquals(erwartet, repository.findeNachNummer(rechnung.getBelegnummer()).getEmpfaenger(), "JSON-Rundreise");
+        assertEquals(erwartet, service.storniere(rechnung.getBelegnummer(), true).getEmpfaenger());
+    }
+
+    @Test
+    @DisplayName("DZ-17: Der Folgebeleg eines Belegs vor 3.3 erhält das Land aus den Stammdaten (A-F-38)")
+    void dz17EmpfaengerAusAltbestand() {
+        Angebot angebot = service.erstelleAngebot(KUNDE_NR, List.of(new Positionsangabe(PRODUKT_NR, 1)), null);
+        angebot.setzeKunde(KUNDE_NR, "Muster GmbH", "Hauptstr. 1, 68163 Mannheim");
+        repository.speichere(angebot);
+        assertNull(repository.findeNachNummer(angebot.getBelegnummer()).getEmpfaenger());
+
+        assertEquals("DE", service.erzeugeFolgebeleg(angebot.getBelegnummer()).getEmpfaenger().land());
     }
 }

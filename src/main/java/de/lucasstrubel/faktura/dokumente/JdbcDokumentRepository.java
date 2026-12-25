@@ -47,6 +47,7 @@ public class JdbcDokumentRepository implements DokumentRepository {
     public Dokument speichere(Dokument dokument) {
         Rechnung rechnung = dokument instanceof Rechnung r ? r : null;
         Firmenprofil aussteller = dokument.getAussteller();
+        Empfaenger empfaenger = dokument.getEmpfaenger();
         jdbc.update("""
                 INSERT INTO dokument (belegnummer, typ, datum, kunden_referenz, kunde_name,
                                       kunde_anschrift, status, vorgaenger_nr, summe_netto,
@@ -56,9 +57,10 @@ public class JdbcDokumentRepository implements DokumentRepository {
                                       aussteller_name, aussteller_strasse, aussteller_plz,
                                       aussteller_ort, aussteller_ust_id_nr, aussteller_steuernummer,
                                       aussteller_telefon, aussteller_e_mail, aussteller_iban,
-                                      aussteller_bic, aussteller_bank)
+                                      aussteller_bic, aussteller_bank, kunde_strasse, kunde_plz,
+                                      kunde_ort, kunde_land, kunde_ust_id_nr)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
-                        ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT (belegnummer) DO UPDATE SET
                     datum = excluded.datum, kunden_referenz = excluded.kunden_referenz,
                     kunde_name = excluded.kunde_name, kunde_anschrift = excluded.kunde_anschrift,
@@ -79,7 +81,12 @@ public class JdbcDokumentRepository implements DokumentRepository {
                     aussteller_e_mail = excluded.aussteller_e_mail,
                     aussteller_iban = excluded.aussteller_iban,
                     aussteller_bic = excluded.aussteller_bic,
-                    aussteller_bank = excluded.aussteller_bank
+                    aussteller_bank = excluded.aussteller_bank,
+                    kunde_strasse = excluded.kunde_strasse,
+                    kunde_plz = excluded.kunde_plz,
+                    kunde_ort = excluded.kunde_ort,
+                    kunde_land = excluded.kunde_land,
+                    kunde_ust_id_nr = excluded.kunde_ust_id_nr
                 """,
                 dokument.getBelegnummer(), dokument.belegtyp().name(), text(dokument.getDatum()),
                 dokument.getKundenReferenz(), dokument.getKundeName(), dokument.getKundeAnschrift(),
@@ -104,7 +111,12 @@ public class JdbcDokumentRepository implements DokumentRepository {
                 aussteller == null ? null : aussteller.eMail(),
                 aussteller == null ? null : aussteller.iban(),
                 aussteller == null ? null : aussteller.bic(),
-                aussteller == null ? null : aussteller.bank());
+                aussteller == null ? null : aussteller.bank(),
+                empfaenger == null ? null : empfaenger.strasse(),
+                empfaenger == null ? null : empfaenger.plz(),
+                empfaenger == null ? null : empfaenger.ort(),
+                empfaenger == null ? null : empfaenger.land(),
+                empfaenger == null ? null : empfaenger.ustIdNr());
 
         jdbc.update("DELETE FROM dokumentposition WHERE belegnummer = ?", dokument.getBelegnummer());
         int position = 1;
@@ -197,6 +209,7 @@ public class JdbcDokumentRepository implements DokumentRepository {
         dokument.setDatum(datum(rs.getString("datum")));
         dokument.setzeKunde(rs.getString("kunden_referenz"), rs.getString("kunde_name"),
                 rs.getString("kunde_anschrift"));
+        dokument.setzeEmpfaenger(empfaenger(rs));
         dokument.setzeAussteller(aussteller(rs));
         dokument.setVorgaengerNr(rs.getString("vorgaenger_nr"));
         dokument.stellePositionenWiederHer(positionen.getOrDefault(belegnummer, List.of()));
@@ -237,6 +250,14 @@ public class JdbcDokumentRepository implements DokumentRepository {
                 rs.getString("aussteller_telefon"), rs.getString("aussteller_e_mail"),
                 rs.getString("aussteller_iban"), rs.getString("aussteller_bic"),
                 rs.getString("aussteller_bank"));
+    }
+
+    /** Empfänger-Snapshot; Belege vor v3.3 haben keinen (A-F-38). */
+    private static Empfaenger empfaenger(ResultSet rs) throws SQLException {
+        String land = rs.getString("kunde_land");
+        return land == null ? null : new Empfaenger(rs.getString("kunde_strasse"),
+                rs.getString("kunde_plz"), rs.getString("kunde_ort"), land,
+                rs.getString("kunde_ust_id_nr"));
     }
 
     private Map<String, List<Dokumentposition>> ladePositionen(String filter, Object... argumente) {

@@ -56,6 +56,8 @@ public class GesamtExport {
                     Leere Geldfelder bedeuten unbekannt, 0 bedeutet bekannte Null.
                     dokumente.csv: eine Zeile je Position; vorhandene 26 Spalten bleiben vorangestellt.
                     Ausstellerfelder sind historische Snapshots; firmenprofil.csv enthält das aktuelle Profil.
+                    kundeStrasse bis kundeUstIdNr (ab 3.3): leer heißt nicht gespeichert, kundeAnschrift gilt.
+                    land: ISO-3166-1-Code.
                     Einheiten ohne Code sind nicht XML-fähig; historische leere Einheiten bleiben unbekannt.
                     Neue Positionen aus Produkten ohne Einheit tragen Stück (C62).
                     berechnungsart: JE_STEUERSATZ, ALTE_POSITIONSRUNDUNG oder UNGEKLAERT.

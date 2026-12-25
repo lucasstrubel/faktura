@@ -7,7 +7,7 @@ import java.util.regex.Pattern;
 
 /**
  * Zentrale Eingabevalidierung der Stammdaten (Q-09; C-F-03, C-F-04 sowie die
- * erweiterten Formatprüfungen C-F-16 bis C-F-20). Jede Prüfung benennt bei
+ * erweiterten Formatprüfungen C-F-16 bis C-F-21). Jede Prüfung benennt bei
  * Ablehnung das betroffene Feld über eine {@link ValidierungsException}.
  *
  * <p>Optionale Felder (E-Mail, Telefon, USt-IdNr., IBAN, BIC, Steuernummer)
@@ -24,6 +24,9 @@ public final class Validierung {
 
     /** Deutsche Postleitzahl: genau 5 Ziffern, führende Nullen erlaubt (C-F-16). */
     private static final Pattern PLZ = Pattern.compile("\\d{5}");
+
+    /** Ausländische Postleitzahl, z. B. {@code 1010}, {@code 110 00} oder {@code SW1A 1AA} (C-F-16). */
+    private static final Pattern PLZ_AUSLAND = Pattern.compile("[A-Za-z0-9][A-Za-z0-9 -]{0,11}");
 
     /**
      * USt-IdNr. der EU-Mitgliedstaaten nach den Formaten des
@@ -124,6 +127,35 @@ public final class Validierung {
         if (wert == null || wert.isBlank()) {
             throw new ValidierungsException(feldname,
                     "Das Pflichtfeld '" + feldname + "' fehlt.");
+        }
+    }
+
+    /** Fehlt das Land, gilt der Kunde als inländisch (C-F-21). */
+    public static String normalisiereLand(String land) {
+        String kompakt = kompakt(land);
+        return kompakt == null ? Laender.DEUTSCHLAND : kompakt;
+    }
+
+    /** ISO-3166-1-Code des Landes (C-F-21). */
+    public static void pruefeLand(String land) {
+        if (!Laender.istBekannt(land)) {
+            throw new ValidierungsException("Land",
+                    "Das Feld 'Land' ist kein bekannter Ländercode (z. B. DE, AT): " + land);
+        }
+    }
+
+    /**
+     * PLZ je Land (C-F-16): im Inland genau 5 Ziffern, im Ausland nur die
+     * zulässigen Zeichen. Die Formate reichen dort von "1010" bis "SW1A 1AA";
+     * eine Liste je Land würde mit jeder Postreform veralten.
+     */
+    public static void pruefePlz(String plz, String land) {
+        if (!Laender.istAusland(land)) {
+            pruefePlz(plz);
+        } else if (plz != null && !plz.isBlank() && !PLZ_AUSLAND.matcher(plz.strip()).matches()) {
+            throw new ValidierungsException("PLZ",
+                    "Das Feld 'PLZ' darf höchstens 12 Buchstaben, Ziffern, Leerzeichen und "
+                            + "Bindestriche enthalten: " + plz);
         }
     }
 
