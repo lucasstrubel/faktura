@@ -21,7 +21,7 @@ Bestätigung rechtlicher Compliance.
 > Pflichtenheft, Entwurf, Modultest, Abnahme und Abschlusspräsentation —, jede Gruppe mit
 > einer der vier Komponenten. Ich habe dabei das Repository verwaltet und die
 > Projektdokumente verfasst, mit KI als Partner. Nach dem Modul habe ich Faktura allein zu
-> einer auslieferbaren Anwendung weiterentwickelt und mit Version 3.2.0 abgeschlossen.
+> einer auslieferbaren Anwendung weiterentwickelt; veröffentlicht ist Version 3.2.0.
 
 📄 **[Fallstudie lesen](dokumentation/projekt/Fallstudie.md)** ([PDF](dokumentation/pdf/Fallstudie.pdf))
 — das Compliance-Problem hinter der Fachlichkeit, die fünf Entscheidungen, die es tragen,
@@ -57,8 +57,8 @@ was ist überfällig, was wurde in diesem Jahr berechnet?
 ![Übersicht](dokumentation/bilder/uebersicht-hell.png)
 
 Belege als Master-Detail, dunkles Erscheinungsbild. Die Aktionen richten sich nach dem
-Status: Diese Rechnung ist bezahlt, deshalb sind *Versenden*, *Bezahlt* und *Stornieren*
-gesperrt — die Ausgabe bleibt verfügbar:
+Status: Dieses Angebot ist ein Entwurf und lässt sich bearbeiten, weiterführen, versenden oder
+stornieren; nur *Bezahlt* bleibt Rechnungen vorbehalten:
 
 ![Belege, dunkles Erscheinungsbild](dokumentation/bilder/belege-dunkel.png)
 
@@ -68,16 +68,19 @@ Rechnung als PDF, mit Steuernummer im Briefkopf und Umsatzsteuer je Steuersatz:
 
 *Alle gezeigten Daten sind erfundene Demodaten.*
 
-## Stand: abgeschlossen mit Version 3.2.0
+## Stand: 3.2.0 veröffentlicht, 3.3.0 in Arbeit
 
-**[3.2.0](https://github.com/lucasstrubel/faktura/releases/tag/v3.2.0) ist die letzte
-Version; das Projekt ist abgeschlossen.** Auch mit großem Datenbestand (5.000 Kunden,
-5.000 Produkte, 1.000 Belege) startet das Windows-Paket in rund 3 Sekunden und hält damit
-die Vorgabe von 5 Sekunden ein (Q-04). Ein Netzwerk-Monitoring zeigte in einem vollständigen
-Nutzungslauf keine Netzwerkaktivität (Q-06). Nachweise stehen im
-[Testbericht](dokumentation/tests/Modultestbericht.md), Kapitel 9 bis 11; die Windows-Demo
-und ihre Vorbereitung im [Portfolio-Abschluss](dokumentation/projekt/Portfolio-Abschluss.md).
-Eine Usability-Studie mit Testpersonen wurde nicht durchgeführt.
+**[3.2.0](https://github.com/lucasstrubel/faktura/releases/tag/v3.2.0) ist die aktuelle
+Veröffentlichung.** Der Quellcode steht auf 3.3.0 und schließt fachliche Lücken aus einem
+Review, etwa das Bearbeiten von Entwürfen, Kunden im Ausland und den Grund für 0 %
+Umsatzsteuer ([Änderungsprotokoll](CHANGELOG.md)). Die folgenden Nachweise gelten für 3.2.0.
+Auch mit großem Datenbestand (5.000 Kunden, 5.000 Produkte, 1.000 Belege) startet das
+Windows-Paket in rund 3 Sekunden und hält damit die Vorgabe von 5 Sekunden ein (Q-04). Ein
+Netzwerk-Monitoring zeigte in einem vollständigen Nutzungslauf keine Netzwerkaktivität
+(Q-06). Nachweise stehen im [Testbericht](dokumentation/tests/Modultestbericht.md), Kapitel
+9 bis 11; die Windows-Demo und ihre Vorbereitung im
+[Portfolio-Abschluss](dokumentation/projekt/Portfolio-Abschluss.md). Eine Usability-Studie
+mit Testpersonen wurde nicht durchgeführt.
 
 ## Download und Start
 
@@ -92,7 +95,7 @@ Installer aktualisiert 3.1.0 und 3.0.0 direkt (siehe [Betrieb und Upgrade](dokum
 starten:
 
 ```bash
-java -jar target/faktura-3.2.0.jar
+java -jar target/faktura-3.3.0.jar
 ```
 
 Die Daten liegen unter `<Benutzerverzeichnis>/Faktura/daten`. Ein anderes Verzeichnis
@@ -119,7 +122,7 @@ cd faktura
 ./mvnw verify      # Tests + Abdeckungsschwelle + SpotBugs (wie die CI)
 ./mvnw package     # ausführbares JAR unter target/
 
-java -jar target/faktura-3.2.0.jar
+java -jar target/faktura-3.3.0.jar
 ```
 
 Unter Windows ohne Git Bash `mvnw.cmd` statt `./mvnw` verwenden. Der Release-Workflow
@@ -164,7 +167,7 @@ Tests: [`src/test/java/de/lucasstrubel/faktura/`](src/test/java/de/lucasstrubel/
   Daten, XML, CSV und Sicherungen; Startzeit-, Installer-Upgrade- und Netzwerk-Nachweise.
   Ergebnisse im [Testbericht](dokumentation/tests/Modultestbericht.md); v1.0 bleibt
   historisch dokumentiert.
-- **Abdeckungsschwelle im Build:** 85 % Anweisungen, 70 % Zweige im nicht-grafischen Code
+- **Abdeckungsschwelle im Build:** 87 % Anweisungen, 74 % Zweige im nicht-grafischen Code
 - **SpotBugs:** Build-Schranke mit begründeten, klassen-/methodenspezifischen Ausnahmen
 - **Performance:** separater SQLite-Messlauf mit 5.000 Kunden, 5.000 Produkten und
   1.000 Belegen; drei frische Starts des Windows-Pakets mit gebündelter Laufzeit (≤ 5 s),
@@ -183,10 +186,10 @@ Die vollständige Software-Engineering-Dokumentation liegt unter
 | Dokument | Inhalt | PDF |
 |----------|--------|-----|
 | [Lastenheft](dokumentation/anforderungen/Lastenheft.md) | Anforderungen aus Sicht des Auftraggebers (Version 1.0) | [PDF](dokumentation/pdf/Lastenheft.pdf) |
-| [Pflichtenheft](dokumentation/anforderungen/Pflichtenheft.md) | Systemanforderungen, Teile A–D, mit Ergänzungen bis 3.2.0 | [PDF](dokumentation/pdf/Pflichtenheft.pdf) |
+| [Pflichtenheft](dokumentation/anforderungen/Pflichtenheft.md) | Systemanforderungen, Teile A–D, mit Ergänzungen bis 3.3.0 | [PDF](dokumentation/pdf/Pflichtenheft.pdf) |
 | [Anforderungsabgleich](dokumentation/anforderungen/Anforderungsabgleich.md) | Traceability-Matrix Anforderung ↔ Code ↔ Test | [PDF](dokumentation/pdf/Anforderungsabgleich.pdf) |
 | [Modultestplan](dokumentation/tests/Modultestplan.md) | Testfälle der Version 1.0 und aller Ergänzungen | [PDF](dokumentation/pdf/Modultestplan.pdf) |
-| [Modultestbericht](dokumentation/tests/Modultestbericht.md) | Tests und Nachweise von der Abnahme 1.0 bis zum Abschluss mit 3.2.0 | [PDF](dokumentation/pdf/Modultestbericht.pdf) |
+| [Modultestbericht](dokumentation/tests/Modultestbericht.md) | Tests und Nachweise von der Abnahme 1.0 bis zum Stand 3.3.0 | [PDF](dokumentation/pdf/Modultestbericht.pdf) |
 | [Projektübersicht](dokumentation/projekt/Projektuebersicht.md) | Ziele, Projektverlauf, Abschluss und Grenzen | [PDF](dokumentation/pdf/Projektuebersicht.pdf) |
 | [Fallstudie](dokumentation/projekt/Fallstudie.md) | Entscheidungen und Erkenntnisse der Weiterentwicklung | [PDF](dokumentation/pdf/Fallstudie.pdf) |
 | [Betrieb und Upgrade](dokumentation/projekt/Betrieb.md) | Installation, Upgrade, historische Belege, Export, Sicherung und Wiederherstellung | [PDF](dokumentation/pdf/Betrieb.pdf) |
@@ -210,12 +213,16 @@ Umgesetzt nach der Abnahme der Version 1.0:
   Steuer je Steuersatz, Aussteller-Snapshot
 - **Auslieferung** — Windows-Installer und plattformübergreifendes JAR; jedes Release prüft
   Plattformen, Installer, Upgrade mit Daten, Leistung und Sicherheit
-- **Abschluss mit 3.2.0** — Java 25, Netzwerk-Monitoring für die lokale Datenhaltung
+- **3.2.0** — Java 25, Netzwerk-Monitoring für die lokale Datenhaltung
+- **3.3.0 (in Arbeit)** — Entwürfe bearbeiten und stornieren, Zahlung zurücknehmen, Kunden im
+  Ausland, Grund für 0 % Umsatzsteuer, Schutz vor doppelten Rechnungen
 
-Grenzen des abgeschlossenen Projekts (nicht umgesetzt):
+Grenzen (nicht umgesetzt):
 
 - Usability-Test mit fünf Personen (Q-05/Q-09 nicht empirisch nachgewiesen)
-- Steuerbefreiungen und Kleinunternehmerregelung (§ 19 UStG) mit Pflichthinweis
+- Steuerfreie Auslandsumsätze: Innergemeinschaftliche Lieferungen, Reverse Charge und
+  Ausfuhren fehlen; auch Kunden im Ausland wird deutsche Umsatzsteuer berechnet
+- Kleinunternehmerregelung als Firmeneinstellung: Der Grund für 0 % wird je Produkt gewählt
 - Mahnwesen
 - Mengen mit Nachkommastellen: Positionen nehmen nur ganze Zahlen an, 1,5 Stunden lassen sich
   nicht als solche abrechnen

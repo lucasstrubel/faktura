@@ -2,8 +2,8 @@
 title: "Pflichtenheft"
 subtitle: "Faktura — Desktop-Fakturierungsanwendung"
 author: "Lucas Strubel"
-date: "22.12.2026"
-version: "2.7"
+date: "25.12.2026"
+version: "2.8"
 lang: de-DE
 seitenumbruch: kapitel
 ---
@@ -22,6 +22,7 @@ seitenumbruch: kapitel
 | 2.5 | 10.10.2026 | Review-Remediation 3.1.0-rc.1; historische Nachweise und offene Freigabeschranken getrennt |
 | 2.6 | 12.12.2026 | Abschluss 3.2.0: Nachtrag zum Netzwerk-Monitoring (Q-06); Portfolio-Abgrenzung ohne Ausblick |
 | 2.7 | 22.12.2026 | Angleichung an das Verhalten von 3.2.0, ohne Codeänderung — Teil A: F-33 (Einheiten) ergänzt, Belegstatus der Nicht-Rechnungen, Einheit und Betragssnapshot im Datenmodell, IF-03 ohne automatischen Anhang. Teile B und C: Löschbestätigung vor der Referenzprüfung. Teil D: Leistungsdatum im Wizard-Modell, AC-D-01 mit fünf Bereichen. RC-05 (unbekannte Einheit ohne Hinweistext) und RC-08 (JDK 25) |
+| 2.8 | 25.12.2026 | Version 3.3.0 — Teil A: F-34 bis F-38 (einmaliger Folgebeleg, Entwürfe ändern, Vorstufen stornieren, Grund für 0 %, Empfänger-Snapshot), F-20, F-28, F-29 und F-30 geändert, AC-A-12 bis AC-A-16. Teil B: F-16. Teil C: F-16 (PLZ im Ausland), F-21 (Land). Teil D: F-14 und F-15 geändert, F-26 bis F-30 |
 
 
 ## Einführung
@@ -187,12 +188,15 @@ mit Datum protokollieren.
 **F-21:** WENN eine Rechnung den Status `STORNIERT` hat, DANN MUSS das System jede weitere
 inhaltliche Änderung ablehnen.
 
-> **Abgrenzung Stornierung vs. Stornorechnung:** Eine Rechnung im Status `OFFEN` hat den
-> Empfänger noch nicht erreicht und wird nur als `STORNIERT` gekennzeichnet (F-20). Eine
-> bereits `VERSENDET`e Rechnung wird ebenfalls gekennzeichnet, ihr Inhalt bleibt aber
-> unverändert (F-24); ausgeglichen wird sie durch eine **neue** Stornorechnung (F-29).
+> **Abgrenzung Stornierung vs. Stornorechnung:** Eine Rechnung, die den Empfänger nie
+> erreicht hat, wird nur als `STORNIERT` gekennzeichnet (F-20). Hat er sie, wird sie
+> ebenfalls gekennzeichnet, ihr Inhalt bleibt aber unverändert (F-24); ausgeglichen wird sie
+> durch eine **neue** Stornorechnung (F-29). Für `VERSENDET` steht das fest. Der Status
+> `OFFEN` beweist das Gegenteil nicht, denn auch eine offene Rechnung lässt sich als PDF
+> ausgeben oder per E-Mail verschicken; hier entscheidet die Anwender:in (D-F-27).
 > *Änderung zu Version 2.3:* Zuvor war die Stornierung nur für `OFFEN` zulässig, für
 > versendete Rechnungen fehlte jeder Weg.
+> *Änderung zu Version 2.7:* Zuvor galt jede offene Rechnung als nicht zugestellt.
 
 ### 4.7 Übergreifende Prozessregeln
 
@@ -215,7 +219,9 @@ Die folgenden Anforderungen gehen über das Lastenheft hinaus. Sie schließen L�
 bei Ausstellerdaten, Zahlungszustand, Stornierung und strukturiertem Export bestehen.
 Dies ist kein Nachweis vollständiger rechtlicher Konformität. Die Funktionen sind durch die
 Testfälle DZ-01 bis DZ-10, ERE-01 bis ERE-08, PDF-01 bis PDF-06, FP-01 bis FP-09 und
-KZ-06 belegt (Modultestplan, Kapitel 3), F-33 durch REM-05, REM-09, REM-10 und ERE-10.
+KZ-06 belegt (Modultestplan, Kapitel 3), F-33 durch REM-05, REM-09, REM-10 und ERE-10, die
+Änderungen ab Version 3.3 durch DZ-11 bis DZ-26, ERE-12 bis ERE-14, EMP-01 bis EMP-06,
+JDB-08 bis JDB-10, PDF-07, PDF-08, DL-07 bis DL-10 und BE-01 bis BE-04.
 
 **F-25 (Umsatzsteuer je Steuersatz):** Das System MUSS die Umsatzsteuer eines Belegs je
 Steuersatz berechnen — die Nettosumme aller Positionen eines Satzes, einmal mit dem Satz
@@ -238,11 +244,14 @@ DÜRFEN auf das aktuelle Firmenprofil zurückgreifen.
 **F-28 (Zahlungseingang):** Das System MUSS es ERMÖGLICHEN, für eine Rechnung im Status
 `OFFEN` oder `VERSENDET` einmalig den Zahlungseingang mit Datum zu erfassen. Der
 Zahlungseingang ist keine inhaltliche Änderung (F-24 bleibt unberührt); das Datum DARF
-NICHT vor dem Rechnungsdatum liegen. Bezahlte Rechnungen DÜRFEN NICHT als offen oder
-überfällig gelten (D-F-18) und NICHT mehr storniert werden.
+NICHT vor dem Rechnungsdatum und bei der Eingabe NICHT in der Zukunft liegen. Bezahlte
+Rechnungen DÜRFEN NICHT als offen oder überfällig gelten (D-F-18) und NICHT storniert werden.
+Das System MUSS es ERMÖGLICHEN, einen irrtümlich erfassten Zahlungseingang zurückzunehmen; die
+Rechnung gilt danach wieder als offen, und die Rücknahme MUSS im Anwendungsprotokoll stehen.
+*(Ab v2.8: Zuvor war ein Zahlungseingang endgültig, ein Tippfehler also nicht korrigierbar.)*
 
-**F-29 (Stornorechnung):** WENN eine Rechnung im Status `VERSENDET` storniert wird, DANN
-MUSS das System in derselben Transaktion eine Stornorechnung erzeugen: eine neue Rechnung
+**F-29 (Stornorechnung):** WENN eine Rechnung im Status `VERSENDET` storniert wird oder eine
+im Status `OFFEN`, die der Kunde nach Angabe der Anwender:in bereits hat (D-F-27), DANN MUSS das System in derselben Transaktion eine Stornorechnung erzeugen: eine neue Rechnung
 mit eigener, lückenloser Rechnungsnummer (GR-01), denselben Kunden-, Aussteller- und
 Leistungsdaten, allen Positionen mit negierter Menge, ohne Zahlungsziel und mit Verweis auf
 die stornierte Rechnung. Eine Stornorechnung DARF weder storniert noch als bezahlt erfasst
@@ -252,7 +261,10 @@ werden und zählt weder als offener Betrag noch als Umsatz.
 oder `VERSENDET` als strukturierte E-Rechnung nach EN 16931 (CII-XML, ZUGFeRD-Profil
 EN 16931) in das lokale Dateisystem zu exportieren. Eine Stornorechnung MUSS als
 korrigierte Rechnung (Dokumentart 384) mit Verweis auf die stornierte Rechnung ausgegeben
-werden; eine stornierte Rechnung DARF NICHT mehr als E-Rechnung ausgegeben werden.
+werden; eine stornierte Rechnung DARF NICHT mehr als E-Rechnung ausgegeben werden. WENN der
+Aussteller nur eine Steuernummer und keine USt-IdNr. hat, DANN MUSS das System sie zusätzlich
+als Verkäuferkennung (BT-29) ausgeben, denn EN 16931 zählt die Steuernummer allein (BT-32)
+nicht als Kennung (BR-CO-26). *(Ab v2.8: Zuvor scheiterte dieser Export immer.)*
 
 **F-31 (Leistungsdatum):** Das System MUSS bei der Rechnungserstellung ein vom
 Rechnungsdatum abweichendes Leistungsdatum zulassen (Standard: Rechnungsdatum). WENN eine
@@ -268,6 +280,47 @@ System je Position die Einheit des Produkts samt UN/ECE-Code als unveränderlich
 ablegen; Produkte ohne Einheit ergeben „Stück“ (`C62`). Eine Rechnung mit einer Position ohne
 Code DARF NICHT als E-Rechnung ausgegeben werden; der PDF-Export bleibt möglich. Einzelheiten
 regelt RC-03.
+
+**F-34 (Einmaliger Folgebeleg, ab Version 3.3):** WENN aus einem Beleg bereits ein gültiger
+Folgebeleg entstanden ist, DANN MUSS das System einen weiteren ablehnen, solange die Anwender:in
+ihn nicht ausdrücklich bestätigt (D-F-26). Stornierte Folgebelege und Stornorechnungen zählen
+nicht als gültig, sodass nach einer Stornierung ohne Bestätigung ein neuer entsteht. Die
+Bestätigung bleibt möglich, weil Teillieferungen und Abschläge vorkommen.
+
+**F-35 (Entwürfe ändern, ab Version 3.3):** Das System MUSS es ERMÖGLICHEN, bei Angeboten,
+Auftragsbestätigungen und Lieferscheinen im Status `ENTWURF` den Kunden, die Positionen und
+das Gültigkeits- bzw. Lieferdatum zu ändern. Belegnummer und Belegdatum bleiben erhalten;
+behaltene Positionen behalten ihren Preis-Snapshot, neue erhalten den aktuellen Preis; Kunden-
+und Ausstellerdaten werden neu übernommen. Das System MUSS die Änderung ablehnen, wenn ein
+gültiger Folgebeleg besteht, und bei einem Beleg mit Vorgänger den Wechsel des Kunden ablehnen
+(GR-05). Rechnungen DÜRFEN NICHT geändert werden: Sie werden storniert und neu erstellt.
+
+**F-36 (Vorstufen stornieren, ab Version 3.3):** Das System MUSS es ERMÖGLICHEN, Angebote,
+Auftragsbestätigungen und Lieferscheine im Status `ENTWURF` oder `VERSENDET` zu stornieren. Der
+Beleg bleibt mit Datum und Benutzer des Stornos gespeichert, ist im PDF gekennzeichnet und kann
+weder geändert noch weitergeführt werden. WENN ein gültiger Folgebeleg besteht, DANN MUSS
+zuerst dieser storniert werden.
+
+**F-37 (Grund für 0 % Umsatzsteuer, ab Version 3.3):** WENN eine Position 0 % Umsatzsteuer
+trägt, DANN MUSS das System den Grund und den Hinweistext des Produkts (B-F-16) als Snapshot
+ablegen und den Hinweis auf dem Beleg zeigen (§ 14 Abs. 4 Nr. 8 UStG). Ein neuer Beleg ohne
+Grund MUSS abgelehnt werden, ohne eine Nummer zu verbrauchen. Auf einem Beleg DÜRFEN NICHT
+zwei verschiedene Gründe und NICHT die Kleinunternehmerregelung neben besteuerten Positionen
+stehen. In der E-Rechnung MÜSSEN befreite Umsätze die Kategorie `E` mit Grund (BT-120) und
+Umsätze zum Nullsteuersatz die Kategorie `Z` tragen; ohne gespeicherten Grund DARF KEINE
+E-Rechnung entstehen, das PDF bleibt möglich.
+
+**F-38 (Empfänger-Snapshot, ab Version 3.3):** WENN ein Beleg erstellt wird, DANN MUSS das
+System Straße, PLZ, Ort, Land und USt-IdNr. des Kunden als Snapshot ablegen. Das PDF MUSS bei
+Empfängern im Ausland das Land in Großbuchstaben als letzte Anschriftzeile und die USt-IdNr. des
+Kunden nennen; die E-Rechnung MUSS Land (BT-55) und USt-IdNr. (BT-48) des Käufers enthalten.
+Folgebelege und Stornorechnungen übernehmen den Snapshot (GR-05). Belege aus der Zeit vor
+Version 3.3 DÜRFEN das Land aus den Stammdaten nur übernehmen, solange die Anschrift des Kunden
+unverändert ist.
+
+> **Abgrenzung zu F-38:** Das System berechnet auch für Kunden im Ausland die deutsche
+> Umsatzsteuer. Innergemeinschaftliche Lieferungen, Reverse Charge und Ausfuhren unterstützt es
+> nicht; die Oberfläche weist darauf hin (D-F-04, D-F-12).
 
 ## 5. Nicht-funktionale Anforderungen
 
@@ -319,8 +372,8 @@ Lieferscheine auch gespeichert bis zum Versand behalten; `OFFEN` = gespeicherte,
 Rechnung; `VERSENDET` = an den Kunden übergeben (ab dann unveränderlich, F-24);
 `STORNIERT` = storniert. Zulässige Übergänge: `ENTWURF → OFFEN` (beim Speichern
 einer Rechnung), `ENTWURF → VERSENDET` (übrige Belege) und `OFFEN → VERSENDET` (Rechnungen)
-durch die Markierung „versendet“, `OFFEN → STORNIERT` und
-`VERSENDET → STORNIERT` (Stornierung, F-19, F-29). Der Zahlungseingang (F-28) ist
+durch die Markierung „versendet“, `OFFEN → STORNIERT` (Rechnungen), `ENTWURF → STORNIERT`
+(übrige Belege) und `VERSENDET → STORNIERT` (Stornierung, F-19, F-29, F-36). Der Zahlungseingang (F-28) ist
 bewusst **kein** Status, sondern ein eigenes Datum: Er ändert den Beleginhalt nicht und
 darf deshalb auch bei `VERSENDET` erfasst werden.
 
@@ -334,6 +387,8 @@ darf deshalb auch bei `VERSENDET` erfasst werden.
 | steuersatz        | `BigDecimal`  | Snapshot Steuersatz, z. B. `0.19` |
 | positionssummeNetto | `BigDecimal` | `einzelpreisNetto * menge` (Scale 2) |
 | einheit, einheitCode | `String` (optional, `null`) | Snapshot der Einheit und ihres UN/ECE-Codes (F-33) |
+| nullsteuergrund   | `Nullsteuergrund` (optional, `null`) | Snapshot des Grundes für 0 % Umsatzsteuer (F-37) |
+| steuerhinweis     | `String` (optional, `null`) | Snapshot des Hinweistextes dazu (F-37) |
 
 #### Abstrakte Klasse `Dokument`
 | Attribut       | Java-Typ                   | Beschreibung |
@@ -342,6 +397,7 @@ darf deshalb auch bei `VERSENDET` erfasst werden.
 | datum          | `LocalDate`                | Erstelldatum |
 | kundenReferenz | `String`                   | Kundennummer (Komponente C) |
 | kundeName, kundeAnschrift | `String`        | Snapshot der Kundendaten zum Erstellzeitpunkt (C-F-06) |
+| empfaenger     | `Empfaenger` (optional, `null`) | Snapshot von Straße, PLZ, Ort, Land und USt-IdNr. des Kunden (F-38); `null` vor Version 3.3 |
 | aussteller     | `Firmenprofil`             | Snapshot der Ausstellerdaten zum Erstellzeitpunkt (F-27) |
 | positionen     | `List<Dokumentposition>`   | mind. 1 Position |
 | status         | `DokumentStatus`           | Lebenszyklus-Status |
@@ -350,6 +406,7 @@ darf deshalb auch bei `VERSENDET` erfasst werden.
 | summeSteuer    | `BigDecimal`               | Summe der je Steuersatz gerundeten Steuerbeträge (Scale 2, F-25) |
 | summeBrutto    | `BigDecimal`               | `summeNetto + summeSteuer` (Scale 2) |
 | betragssnapshot | `Betragssnapshot`         | Summen, Steuerzeilen und Berechnungsart, wie beim Erstellen festgelegt (RC-02) |
+| storniertAm, storniertVon | `LocalDate`, `String` (optional, `null`) | Datum und Benutzer der Stornierung (F-20, F-36) |
 
 #### Spezialisierungen (erben von `Dokument`)
 | Klasse                 | Zusätzliche Attribute (Java-Typ) |
@@ -357,7 +414,7 @@ darf deshalb auch bei `VERSENDET` erfasst werden.
 | `Angebot`              | `gueltigBis: LocalDate` |
 | `Auftragsbestaetigung` | — (nutzt `vorgaengerNr` → Angebot) |
 | `Lieferschein`         | `lieferdatum: LocalDate` |
-| `Rechnung`             | `leistungsdatum: LocalDate`, `zahlungsziel: LocalDate` (bei Stornorechnungen `null`), `storniertAm: LocalDate` (optional), `storniertVon: String` (optional), `bezahltAm: LocalDate` (optional, F-28), `stornoZu: String` (optional; Belegnummer der stornierten Rechnung, F-29) |
+| `Rechnung`             | `leistungsdatum: LocalDate`, `zahlungsziel: LocalDate` (bei Stornorechnungen `null`), `bezahltAm: LocalDate` (optional, F-28), `stornoZu: String` (optional; Belegnummer der stornierten Rechnung, F-29) |
 
 #### Wertetyp `Steuerzeile` (F-25)
 | Attribut   | Java-Typ     | Beschreibung |
@@ -534,13 +591,16 @@ Vorbedingung: Eine Rechnung `R-2026-000008` im Status `VERSENDET`, nicht bezahlt
 Aktion: Anwender:in storniert die Rechnung.\
 Erwartet: Die Rechnung ist `STORNIERT`, ihr Inhalt unverändert; eine Stornorechnung mit
 der nächsten Rechnungsnummer, negierten Mengen und Verweis auf `R-2026-000008` ist
-gespeichert und als PDF sowie als E-Rechnung (Dokumentart 384) exportierbar.
+gespeichert und als PDF sowie als E-Rechnung (Dokumentart 384) exportierbar. Dasselbe gilt
+für eine offene Rechnung, wenn die Anwender:in angibt, dass der Kunde sie hat.
 
 **AC-A-09 (zu F-28, D-F-18)** — *Zahlungseingang*\
 Vorbedingung: Eine versendete Rechnung mit überschrittenem Zahlungsziel.\
 Aktion: Anwender:in erfasst den Zahlungseingang.\
 Erwartet: Die Rechnung gilt als bezahlt, zählt weder als offen noch als überfällig und
-kann nicht mehr storniert werden; ihr Inhalt bleibt unverändert.
+kann nicht storniert werden; ihr Inhalt bleibt unverändert. Nach der Rücknahme des
+Zahlungseingangs gilt sie wieder als offen und lässt sich stornieren. Ein Zahlungsdatum in der
+Zukunft wird abgelehnt.
 
 **AC-A-10 (zu F-25)** — *Steuer je Steuersatz*\
 Vorbedingung: Rechnung mit zehn Positionen zu je 1,10 € bei 19 %.\
@@ -554,6 +614,35 @@ Steuernummer, erstellt die Rechnung und ändert anschließend die Anschrift im P
 Erwartet: Der erste Versuch wird mit Verweis auf das Firmenprofil abgelehnt, ohne eine
 Nummer zu verbrauchen; die erstellte Rechnung zeigt auch nach der Profiländerung die
 ursprüngliche Anschrift.
+
+**AC-A-12 (zu F-34)** — *Keine zweite Rechnung aus Versehen*\
+Vorbedingung: Aus einem Lieferschein ist eine Rechnung entstanden.\
+Aktion: Anwender:in erzeugt aus demselben Lieferschein erneut einen Folgebeleg.\
+Erwartet: Eine Rückfrage nennt die vorhandene Rechnung; ohne Bestätigung entsteht kein Beleg
+und keine Nummer wird verbraucht.
+
+**AC-A-13 (zu F-35, F-23)** — *Angebot ändern*\
+Vorbedingung: Ein Angebot im Status `ENTWURF`; danach wird der Produktpreis geändert.\
+Aktion: Anwender:in ändert die Menge der vorhandenen Position und ergänzt eine neue.\
+Erwartet: Nummer und Datum bleiben; die vorhandene Position behält ihren Preis, die neue trägt
+den aktuellen; die Summen sind neu berechnet.
+
+**AC-A-14 (zu F-36)** — *Angebot stornieren*\
+Vorbedingung: Ein versendetes Angebot ohne Folgebeleg.\
+Aktion: Anwender:in storniert es nach Bestätigung.\
+Erwartet: Status `STORNIERT` mit Datum und Benutzer; ein Folgebeleg wird abgelehnt.
+
+**AC-A-15 (zu F-37, B-F-16)** — *Steuerfreie Leistung*\
+Vorbedingung: Ein Produkt mit 0 % und dem Grund „Steuerfreie Leistung“ samt Hinweis.\
+Aktion: Rechnung erstellen, PDF und E-Rechnung exportieren.\
+Erwartet: Das PDF zeigt den Hinweis unter den Summen, das XML die Kategorie `E` mit demselben
+Text. Ohne Grund am Produkt wird die Rechnung abgelehnt.
+
+**AC-A-16 (zu F-38, C-F-21)** — *Kunde im Ausland*\
+Vorbedingung: Ein Kunde in Österreich mit USt-IdNr. `ATU12345678`.\
+Aktion: Rechnung erstellen, PDF und E-Rechnung exportieren.\
+Erwartet: Das PDF nennt `ÖSTERREICH` und die USt-IdNr. des Kunden, das XML das Land `AT` und
+dieselbe USt-IdNr.; das XML besteht die Prüfung nach EN 16931.
 
 ## 9. Traceability LH ↔ PH
 
@@ -686,6 +775,14 @@ Nummer, MUSS `null` zurückgegeben werden.
 alle Produktstammdaten vollständig in ein offenes, dokumentiertes Format (CSV, UTF-8,
 Semikolon-getrennt, mit Kopfzeile) in das lokale Dateisystem zu exportieren.
 
+**F-16 (Grund für 0 % Umsatzsteuer, ab v2.8):** WENN ein Produkt mit dem Steuersatz `0.00`
+gespeichert wird, DANN MUSS das System einen Grund verlangen: Kleinunternehmer (§ 19 UStG),
+steuerfreie Leistung (z. B. § 4 UStG) oder Nullsteuersatz für Photovoltaik (§ 12 Abs. 3 UStG).
+Für eine steuerfreie Leistung MUSS die Anwender:in den Hinweistext angeben, weil die Vorschrift
+von der Leistung abhängt; für die übrigen Gründe steht der Text fest. Bei anderen Steuersätzen
+MÜSSEN Grund und Hinweis leer bleiben. Produkte aus der Zeit vor Version 3.3 behalten 0 % ohne
+Grund, bis sie geändert werden (A-F-37).
+
 ---
 
 ## 5. Nicht-funktionale Anforderungen
@@ -734,6 +831,11 @@ bereits als Java-Typen angegeben.
 | einzelpreisNetto  | `BigDecimal`  | Pflichtfeld, Scale 2, ≥ 0.00 |
 | steuersatz        | `BigDecimal`  | Pflichtfeld, Faktor aus `{0.00, 0.07, 0.19}` |
 | einheit           | `String` (optional, `null`) | z. B. `"Stück"`, `"Stunde"` |
+| nullsteuergrund   | `Nullsteuergrund` (optional, `null`) | Pflicht bei Steuersatz `0.00` (F-16) |
+| steuerhinweis     | `String` (optional, `null`) | Hinweistext für steuerfreie Leistungen (F-16) |
+
+#### `enum Nullsteuergrund`
+`{ KLEINUNTERNEHMER, STEUERBEFREIUNG, NULLSTEUERSATZ }`
 
 ### 6.2 Schnittstellen
 
@@ -953,7 +1055,7 @@ verifizierbar.
 
 **F-01:** Das System MUSS es der Anwender:in ERMÖGLICHEN, einen neuen Kunden mit den
 Pflichtfeldern Name und Anschrift (Straße, PLZ, Ort) sowie den optionalen Feldern E-Mail,
-Telefon und USt-IdNr. anzulegen.
+Telefon und USt-IdNr. anzulegen; das Land ist mit Deutschland vorbelegt (F-21).
 
 **F-02:** WENN ein Kunde gespeichert wird, DANN MUSS das System eine eindeutige
 Kundennummer (Präfix `K-`, fortlaufend, führende Nullen) vergeben und anzeigen.
@@ -968,7 +1070,7 @@ Speichern ablehnen.
 ### 4.2 Kundendaten ändern (aus BA-02)
 
 **F-05:** Das System MUSS es der Anwender:in ERMÖGLICHEN, die Felder Name, Anschrift,
-E-Mail, Telefon und USt-IdNr. eines bestehenden Kunden zu ändern und persistent zu
+Land, E-Mail, Telefon und USt-IdNr. eines bestehenden Kunden zu ändern und persistent zu
 speichern; die Pflichtfeldprüfung (F-03) gilt unverändert.
 
 **F-06:** WENN ein Kunde geändert wird, DANN MUSS das System sicherstellen, dass bereits
@@ -1020,11 +1122,13 @@ Semikolon-getrennt, mit Kopfzeile) in das lokale Dateisystem zu exportieren.
 Die folgenden Anforderungen verschärfen die Eingabevalidierung über den Stand der
 Version 1.0 hinaus (Roadmap „Qualität“); die zentralen Formatregeln sind in der
 Klasse `Validierung` (Paket `gemeinsam`) implementiert und durch die Testfälle
-VAL-01 bis VAL-15, FP-05, FP-08 sowie TC-15 bis TC-18 abgedeckt.
+VAL-01 bis VAL-17, FP-05, FP-08 sowie TC-15 bis TC-18 und TC-21 abgedeckt.
 
 **F-16 (PLZ):** WENN ein Kunde gespeichert wird, DANN MUSS das System prüfen, dass die
 PLZ aus genau 5 Ziffern besteht (führende Nullen zulässig, z. B. `01067`); andernfalls
-MUSS das Speichern abgelehnt und das Feld „PLZ“ benannt werden (Q-09).
+MUSS das Speichern abgelehnt und das Feld „PLZ“ benannt werden (Q-09). Bei Kunden im Ausland
+(F-21) ist die PLZ freiwillig und darf bis zu 12 Buchstaben, Ziffern, Leerzeichen und
+Bindestriche enthalten, denn manche Länder führen keine und die Formate unterscheiden sich.
 
 **F-17 (USt-IdNr.):** WENN eine USt-IdNr. angegeben wird, DANN MUSS das System prüfen,
 dass sie — nach Entfernen von Leerzeichen und unabhängig von Groß-/Kleinschreibung — dem
@@ -1047,6 +1151,12 @@ das Firmenprofil (IBAN in Vierergruppen, BIC in Großschrift).
 eine Steuernummer angegeben wird, DANN MUSS das System die IBAN einschließlich ihrer
 Prüfziffern (ISO 13616, Modulo 97), die BIC auf 8 oder 11 Zeichen und die Steuernummer auf
 10 bis 13 Ziffern prüfen und bei Ablehnung das Feld benennen.
+
+**F-21 (Land, ab v2.8):** Das System MUSS zu jedem Kunden ein Land führen (Vorgabe
+Deutschland), es als Code nach ISO 3166-1 speichern und mit deutschem Namen zur Auswahl
+anbieten. Beim Upgrade MUSS es für Kunden mit ausländischer USt-IdNr. das Land aus deren
+Kennung ableiten; alle übrigen gelten als inländisch. Belege übernehmen das Land als Snapshot
+(A-F-38).
 
 > **Hinweis zu F-04:** Die E-Mail-Prüfung wurde gegenüber v1.0 verschärft: statt
 > „mindestens ein `@` mit Zeichen davor und dahinter“ gilt nun das Format
@@ -1094,8 +1204,9 @@ bereits als Java-Typen angegeben.
 | kundennummer  | `String`      | eindeutig, vom System generiert, unveränderlich (F-02, F-07) |
 | name          | `String`      | Pflichtfeld, nicht leer (Firmen- oder Personenname) |
 | strasse       | `String`      | Pflichtfeld (Anschrift) |
-| plz           | `String`      | Pflichtfeld (Anschrift, führende Nullen) |
+| plz           | `String`      | Pflichtfeld (Anschrift, führende Nullen); im Ausland optional (F-16) |
 | ort           | `String`      | Pflichtfeld (Anschrift) |
+| land          | `String`      | Pflichtfeld, Code nach ISO 3166-1, Vorgabe `DE` (F-21) |
 | eMail         | `String` (optional, `null`) | Format gemäß F-04 |
 | telefon       | `String` (optional, `null`) | Freitext |
 | ustIdNr       | `String` (optional, `null`) | Umsatzsteuer-Identifikationsnummer |
@@ -1341,7 +1452,8 @@ aktualisiert (siehe NF-PERF-02).
 
 **F-04:** Das System MUSS für Anlegen und Ändern von Kunden und Produkten Formulare mit
 allen Pflicht- und optionalen Feldern (gemäß Teil B Kap. 6.1 und Pflichtenheft C
-Kap. 6.1) anzeigen; Pflichtfelder MÜSSEN als solche gekennzeichnet sein.
+Kap. 6.1) anzeigen; Pflichtfelder MÜSSEN als solche gekennzeichnet sein. Bei Kunden im
+Ausland MUSS das Formular auf die Grenze der Steuerberechnung hinweisen (A-F-38).
 
 **F-05:** WENN eine Fachkomponente das Speichern oder Löschen ablehnt (z. B. fehlendes
 Pflichtfeld, Löschsperre GR-04), DANN MUSS das System die zurückgemeldete Fehlermeldung
@@ -1395,7 +1507,8 @@ vorherigen Schritt zurückzukehren, ohne dass bereits erfasste Eingaben verloren
 **F-12:** WENN Schritt 4 erreicht wird, DANN MUSS das System eine Zusammenfassung mit
 Kunde, allen Positionen, Mengen, Netto-/Steuer-/Bruttosumme, Rechnungsdatum und
 Zahlungsziel anzeigen; die Summen werden vom `DokumentService` (Komponente A) berechnet und
-hier unverändert dargestellt.
+hier unverändert dargestellt. Bei Kunden im Ausland MUSS die Zusammenfassung auf die Grenze der
+Steuerberechnung hinweisen (A-F-38).
 
 **F-13:** WENN die Anwender:in in Schritt 5 speichert, DANN MUSS das System genau einen
 Speicheraufruf an den `DokumentService` (Komponente A) auslösen und anschließend eine
@@ -1403,16 +1516,17 @@ Erfolgsmeldung mit der vergebenen Rechnungsnummer anzeigen.
 
 ### 4.5 Rechnung stornieren (aus BA-14, UI-Sicht)
 
-**F-14:** Das System MUSS die Aktion *Stornieren* ausschließlich für Rechnungen im Status
-`OFFEN` oder `VERSENDET` anbieten, die weder bezahlt noch selbst Stornorechnung sind
-(A-F-19, A-F-29). Kontextmenü und Werkzeugleiste MÜSSEN dieselben Freigaberegeln anwenden.
+**F-14:** Das System MUSS die Aktion *Stornieren* für Rechnungen im Status `OFFEN` oder
+`VERSENDET` anbieten, die weder bezahlt noch selbst Stornorechnung sind (A-F-19, A-F-29), sowie
+für Angebote, Auftragsbestätigungen und Lieferscheine, die noch nicht storniert sind (A-F-36).
+Kontextmenü und Werkzeugleiste MÜSSEN dieselben Freigaberegeln anwenden.
 
 **F-15:** WENN die Anwender:in die Stornierung auslöst, DANN MUSS das System einen
 Bestätigungsdialog mit Rechnungsnummer und Bruttosumme anzeigen; erst nach Bestätigung
 wird die Stornierung an den `DokumentService` (Komponente A) delegiert und das Ergebnis
 (neuer Status `STORNIERT`) in der Dokumentliste dargestellt. Bei einer versendeten Rechnung
 MUSS der Dialog ankündigen, dass eine Stornorechnung entsteht, und die Erfolgsmeldung
-deren Nummer nennen.
+deren Nummer nennen. Für offene Rechnungen gilt F-27, für die übrigen Belege F-30.
 
 ### 4.6 Meldungen und Eingabehilfen (übergreifend)
 
@@ -1475,6 +1589,31 @@ stillschweigend als leer zu behandeln. Betragsfelder MÜSSEN das deutsche Zahlen
 eindeutig lesen: `1.500` sind 1.500 € (Tausenderpunkt), mehrdeutige Eingaben werden
 abgelehnt. Der Rechnungswizard MUSS im Datumsschritt zusätzlich das Leistungsdatum
 anbieten (A-F-31).
+
+### 4.9 Rückfragen und Korrekturen (ab v2.8)
+
+**F-26 (Weiterer Folgebeleg):** WENN aus dem gewählten Beleg bereits ein gültiger Folgebeleg
+entstanden ist, DANN MUSS das System vor einem weiteren nachfragen, den vorhandenen mit Nummer
+nennen und bei Lieferscheinen darauf hinweisen, dass die Lieferung ein zweites Mal berechnet
+wird (A-F-34).
+
+**F-27 (Storno einer offenen Rechnung):** WENN eine offene Rechnung storniert wird, DANN MUSS
+das System fragen, ob der Kunde sie bereits erhalten hat. Bei *Ja* entsteht zusätzlich eine
+Stornorechnung (A-F-29), bei *Nein* wird die Rechnung nur gekennzeichnet; *Abbrechen* ändert
+nichts.
+
+**F-28 (Zahlung zurücknehmen):** Das System MUSS bei bezahlten Rechnungen anstelle von *Als
+bezahlt markieren* die Aktion *Zahlung zurücknehmen* anbieten. Der Bestätigungsdialog MUSS
+Rechnungsnummer und Zahlungsdatum nennen (A-F-28).
+
+**F-29 (Entwurf bearbeiten):** Das System MUSS für Angebote, Auftragsbestätigungen und
+Lieferscheine im Entwurf die Aktion *Bearbeiten* anbieten. Die Maske zeigt den gespeicherten
+Stand einschließlich der vereinbarten Preise; Belegtyp und bei Folgebelegen der Kunde sind
+gesperrt. Mengen lassen sich ändern, Positionen ergänzen und entfernen (A-F-35).
+
+**F-30 (Vorstufe stornieren):** WENN ein Angebot, eine Auftragsbestätigung oder ein
+Lieferschein storniert wird, DANN MUSS der Bestätigungsdialog Belegart, Nummer und Kunden nennen
+und darauf hinweisen, dass sich der Beleg danach weder ändern noch weiterführen lässt (A-F-36).
 
 ---
 
@@ -1677,11 +1816,12 @@ Hilfe im ersten Versuch.
 **AC-D-05 (zu F-14, F-15)** — *Stornierung mit Bestätigungsdialog*\
 Vorbedingung: Eine Rechnung im Status `OFFEN` und eine im Status `VERSENDET` existieren.\
 Aktion: Anwender:in öffnet die Dokumentliste, prüft die angebotenen Aktionen und
-storniert die offene Rechnung nach Bestätigung.\
+storniert die offene Rechnung; die Rückfrage beantwortet sie mit *Nein, nur stornieren*.\
 Erwartet: *Stornieren* wird für offene und versendete, unbezahlte Rechnungen angeboten,
 sofern diese selbst keine Stornorechnungen sind. Der Bestätigungsdialog nennt Nummer
 und Betrag. Nach Bestätigung ist das Original `STORNIERT`; bei zuvor versendeter
-Rechnung entsteht zusätzlich eine Stornorechnung (A-F-29).
+Rechnung und bei der Antwort *Ja, mit Stornorechnung* entsteht zusätzlich eine
+Stornorechnung (A-F-29).
 
 **AC-D-06 (zu F-06–F-08)** — *Dokumentliste, Statusfilter, deaktivierte Aktionen*\
 Vorbedingung: Belege in den Status `ENTWURF`, `OFFEN`, `VERSENDET`, `STORNIERT` existieren.\

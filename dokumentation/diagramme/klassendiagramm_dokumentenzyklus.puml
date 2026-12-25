@@ -1,5 +1,5 @@
 @startuml klassendiagramm_dokumentenzyklus
-' UML-Klassendiagramm Dokumentenzyklus (Pflichtenheft Teil A, Abschnitt 7.1), Stand 3.2
+' UML-Klassendiagramm Dokumentenzyklus (Pflichtenheft Teil A, Abschnitt 7.1), Stand 3.3
 ' Layout-Engine Smetana -> kein Graphviz erforderlich.
 !pragma layout smetana
 
@@ -9,7 +9,7 @@ skinparam linetype ortho
 hide empty members
 left to right direction
 
-title UML-Klassendiagramm — Dokumentenzyklus (Komponente A), Stand 3.2
+title UML-Klassendiagramm — Dokumentenzyklus (Komponente A), Stand 3.3
 
 ' ===================== Domänenmodell =====================
 
@@ -19,6 +19,7 @@ abstract class Dokument {
   - kundenReferenz : String
   - kundeName : String
   - kundeAnschrift : String
+  - empfaenger : Empfaenger
   - aussteller : Firmenprofil
   - status : DokumentStatus
   - vorgaengerNr : String
@@ -26,12 +27,15 @@ abstract class Dokument {
   - summeSteuer : BigDecimal
   - summeBrutto : BigDecimal
   - betragssnapshot : Betragssnapshot
+  - storniertAm : LocalDate
+  - storniertVon : String
   + {abstract} belegtyp() : Belegtyp
   + setzePositionen(positionen : List<Dokumentposition>)
   + berechneSummen()
   + steueraufschluesselung() : List<Steuerzeile>
   + versende()
   + pruefeAenderbar()
+  + storniere(datum : LocalDate, benutzer : String)
 }
 
 class Angebot {
@@ -48,12 +52,10 @@ class Lieferschein {
 class Rechnung {
   - leistungsdatum : LocalDate
   - zahlungsziel : LocalDate
-  - storniertAm : LocalDate
-  - storniertVon : String
   - bezahltAm : LocalDate
   - stornoZu : String
-  + storniere(datum : LocalDate, benutzer : String)
   + markiereBezahlt(datum : LocalDate)
+  + nimmZahlungZurueck() : LocalDate
   + istBezahlt() : boolean
   + istStornorechnung() : boolean
 }
@@ -66,8 +68,18 @@ class Dokumentposition {
   - menge : int
   - einzelpreisNetto : BigDecimal
   - steuersatz : BigDecimal
+  - nullsteuergrund : Nullsteuergrund
+  - steuerhinweis : String
   - positionssummeNetto : BigDecimal
   + getPositionssummeBrutto() : BigDecimal
+}
+
+class Empfaenger <<record>> {
+  + strasse : String
+  + plz : String
+  + ort : String
+  + land : String
+  + ustIdNr : String
 }
 
 class Steuerzeile <<record>> {
@@ -96,6 +108,7 @@ enum Berechnungsart {
   UNGEKLAERT
 }
 Dokument *-- Betragssnapshot
+Dokument *-- Empfaenger
 Betragssnapshot *-- Steuerzeile
 Betragssnapshot --> Berechnungsart
 
@@ -118,10 +131,14 @@ interface DokumentService <<interface>> {
   + erstelleAuftragsbestaetigung(...) : Auftragsbestaetigung
   + erstelleLieferschein(...) : Lieferschein
   + erstelleRechnung(..., leistungsdatum, zahlungsziel) : Rechnung
-  + erzeugeFolgebeleg(belegnummer : String) : Dokument
+  + erzeugeFolgebeleg(belegnummer : String, weitererErlaubt : boolean) : Dokument
+  + gueltigeFolgebelege(belegnummer : String) : List<Dokument>
+  + aendere(belegnummer, kundenNr, positionen, datum) : Dokument
+  + zieheZurueck(belegnummer : String) : Dokument
   + versende(belegnummer : String)
-  + storniere(rechnungsnummer : String) : Rechnung
+  + storniere(rechnungsnummer : String, beimKunden : boolean) : Rechnung
   + markiereBezahlt(rechnungsnummer : String, datum : LocalDate)
+  + nimmZahlungZurueck(rechnungsnummer : String)
   + exportierePdf(belegnummer : String, zielDatei : Path)
 }
 

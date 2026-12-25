@@ -4,6 +4,55 @@ Alle nennenswerten Änderungen an Faktura. Das Format folgt
 [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die Versionierung
 [Semantic Versioning](https://semver.org/lang/de/).
 
+## [3.3.0] — unveröffentlicht
+
+Schließt sieben Lücken aus einem Review von 3.2.0. Beim ersten Start hebt Faktura das Schema
+von V6 auf V8 und sichert den Bestand vorher.
+
+**Nach dem Upgrade prüfen:**
+
+- Produkte mit 0 % brauchen einen Grund, bevor neue Belege mit ihnen entstehen (B-F-16).
+- Kunden mit ausländischer USt-IdNr. erhalten deren Land; alle übrigen gelten als deutsch (C-F-21).
+
+### Neu
+
+- **Entwürfe bearbeiten:** Angebote, Auftragsbestätigungen und Lieferscheine lassen sich im
+  Entwurf ändern; vereinbarte Preise bleiben erhalten (A-F-35, D-F-29).
+- **Vorstufen stornieren:** Angebote, Auftragsbestätigungen und Lieferscheine lassen sich
+  stornieren, solange kein gültiger Folgebeleg besteht (A-F-36, D-F-30).
+- **Zahlung zurücknehmen:** Ein irrtümlich erfasster Zahlungseingang lässt sich zurücknehmen
+  (A-F-28, D-F-28).
+- **Kunden im Ausland:** Kunden haben ein Land. PDF und E-Rechnung nennen es und die USt-IdNr.
+  des Kunden; die PLZ folgt nur im Inland dem deutschen Format (C-F-16, C-F-21, A-F-38). Berechnet
+  wird weiterhin deutsche Umsatzsteuer.
+- **Grund für 0 % Umsatzsteuer:** Kleinunternehmer (§ 19 UStG), steuerfreie Leistung oder
+  Nullsteuersatz für Photovoltaik. Der Hinweis steht auf dem Beleg und in der E-Rechnung (B-F-16,
+  A-F-37).
+
+### Behoben
+
+- **E-Rechnung ohne USt-IdNr.:** Der Export scheiterte, wenn der Aussteller nur eine
+  Steuernummer hat (BR-CO-26, A-F-30).
+- **Doppelte Rechnung:** Aus einem Lieferschein ließen sich ohne Hinweis mehrere Rechnungen
+  erzeugen. Ein weiterer Folgebeleg braucht jetzt eine Bestätigung (A-F-34, D-F-26).
+- **Storno offener Rechnungen:** Hat der Kunde die Rechnung schon, etwa als PDF, entsteht
+  jetzt auch hier eine Stornorechnung (A-F-29, D-F-27).
+- Ein Zahlungsdatum in der Zukunft wird abgelehnt (A-F-28).
+- E-Rechnungen an Kunden im Ausland nannten Deutschland als Land des Käufers (A-F-38).
+- Befreite Umsätze standen in der E-Rechnung als Nullsteuersatz statt als Befreiung (A-F-37).
+- **Zahlenformat im Windows-Paket:** Der Installer von 3.2.0 enthält keine deutschen
+  Sprachdaten, weil jpackage ab Java 25 Dienstmodule wie `jdk.localedata` nicht mehr einbindet.
+  Beträge erscheinen dort als `1,234.56` statt `1.234,56`. Das Paket enthält sie jetzt wieder, und
+  `tools/msi-pruefen.ps1` prüft es. Das JAR war nicht betroffen.
+
+### Geändert
+
+- Belegansicht: *Neue Rechnung* und *Neuer Beleg* stehen in der Kopfzeile, damit die Aktionen
+  zum gewählten Beleg bei Standardbreite nicht abgeschnitten werden.
+- CSV-Export: neue Spalten am Zeilenende für Land, Empfänger und Steuergrund; die
+  bisherigen Spalten bleiben unverändert.
+- Abdeckungsschwelle auf 87 % Anweisungen und 74 % Zweige angehoben.
+
 ## Dokumentation nach 3.2.0 — 2026-12-22
 
 Nur Dokumentation und Kommentare; die Anwendung und das Release 3.2.0 sind unverändert.

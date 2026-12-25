@@ -2,8 +2,8 @@
 title: "Projektübersicht"
 subtitle: "Faktura — Desktop-Fakturierungsanwendung"
 author: "Lucas Strubel"
-date: "22.12.2026"
-version: "3.5"
+date: "25.12.2026"
+version: "3.6"
 lang: de-DE
 numbersections: true
 ---
@@ -20,6 +20,7 @@ numbersections: true
 | 3.3 | 18.10.2026 | Abschluss der Version 3.1.0 |
 | 3.4 | 12.12.2026 | Projektabschluss mit Version 3.2.0; Skizze der Version 4.0 entfernt, da nicht weiterverfolgt |
 | 3.5 | 22.12.2026 | Grenzen um E-Mail-Anhang (IF-03) und ganzzahlige Mengen ergänzt; Ablauf von Abnahme und Präsentation sowie KI als Partner dargestellt |
+| 3.6 | 25.12.2026 | Version 3.3.0 (in Arbeit) ergänzt, Grenzen angepasst |
 
 # Projektübersicht
 
@@ -54,7 +55,8 @@ Abschlusspräsentation im Juli 2026 war der letzte Teil des Projekts.
 
 Nach dem Hochschulprojekt hat Lucas Strubel Faktura als Einzelprojekt weiterentwickelt,
 mit dem Ziel, die Anwendung auf Produktqualität zu heben (siehe Projektverlauf). Das
-Projekt ist mit Version 3.2.0 abgeschlossen.
+Projekt galt mit Version 3.2.0 als abgeschlossen; Version 3.3.0 schließt fachliche Lücken aus einem
+Review und ist in Arbeit.
 
 # Projektziele
 
@@ -196,15 +198,33 @@ schneller. Ein Sicherheitsscan führte zu sqlite-jdbc 3.55.0.0, und der in Q-06 
 Nachweis durch Netzwerk-Monitoring wurde erbracht (NET-01). Die Fachlogik ist gegenüber
 3.1.0 unverändert ([Modultestbericht](../tests/Modultestbericht.md), Kapitel 10 und 11).
 
-Mit dieser Version ist das Projekt abgeschlossen; eine Weiterentwicklung ist nicht
-vorgesehen.
+Mit dieser Version galt das Projekt als abgeschlossen; ein Review von 3.2.0 führte danach
+zur Version 3.3.0.
+
+## In Arbeit: Version 3.3.0
+
+Das Review fand sieben Lücken, die im Alltag stören oder zu falschen Belegen führen:
+
+- E-Rechnungen scheiterten ohne USt-IdNr. des Ausstellers (A-F-30).
+- Ein Lieferschein ließ sich ohne Hinweis mehrfach berechnen (A-F-34).
+- Zugestellte offene Rechnungen wurden ohne Stornorechnung storniert (A-F-29).
+- Ein Zahlungseingang war nicht korrigierbar (A-F-28).
+- Kunden im Ausland galten als deutsch (C-F-21, A-F-38).
+- Entwürfe ließen sich weder ändern noch zurückziehen (A-F-35, A-F-36).
+- 0 % Umsatzsteuer brauchte keinen Grund (B-F-16, A-F-37).
+
+Zwei Migrationen (V7, V8) ergänzen das Schema. Zusätzlich enthält das Windows-Paket wieder die
+deutschen Sprachdaten, die im Installer von 3.2.0 fehlen. Die Prüfungen stehen im
+[Modultestbericht](../tests/Modultestbericht.md), Kapitel 12; die Freigabeprüfungen auf Windows
+stehen aus.
 
 ## Grenzen des Projekts
 
-Nicht umgesetzt und nicht Teil des abgeschlossenen Projekts:
+Nicht umgesetzt (Stand 3.3.0):
 
 - Usability-Test mit fünf Personen (Q-05/Q-09, AC-11): nicht durchgeführt; der empirische Nachweis fehlt
-- Steuerbefreiungen und Kleinunternehmerregelung (§ 19 UStG) mit Pflichthinweis
+- Steuerfreie Auslandsumsätze (innergemeinschaftliche Lieferungen, Reverse Charge, Ausfuhren)
+- Kleinunternehmerregelung als Firmeneinstellung; der Grund für 0 % wird je Produkt gewählt
 - Mahnwesen
 - Mengen mit Nachkommastellen (Positionen nehmen nur ganze Zahlen an)
 - Automatischer PDF-Anhang beim E-Mail-Versand (IF-03): Das Mailprogramm öffnet sich mit Betreff und Dateipfad

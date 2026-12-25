@@ -2,8 +2,8 @@
 title: "Modultestplan"
 subtitle: "Faktura — Desktop-Fakturierungsanwendung"
 author: "Lucas Strubel"
-date: "22.12.2026"
-version: "3.5"
+date: "25.12.2026"
+version: "3.6"
 lang: de-DE
 ---
 
@@ -29,6 +29,7 @@ Performance-Nachweise).
 | 3.3 | 18.10.2026 | Lucas Strubel | MSI-UPG-01: Upgrade-Prüfung des Installers mit Daten |
 | 3.4 | 12.12.2026 | Lucas Strubel | NET-01: Netzwerk-Monitoring für Q-06 (`tools/netzwerk-pruefen.ps1`) |
 | 3.5 | 22.12.2026 | Lucas Strubel | Abschnitt 4.3: Testumfang der Version 3.2.0 (195 Testmethoden, 232 Ausführungen) |
+| 3.6 | 25.12.2026 | Lucas Strubel | Testfälle der Version 3.3.0 (DZ-11 bis DZ-26, ERE-12 bis ERE-14, EMP, BE und weitere); Abschnitt 4.4 mit dem Testumfang (241 Testmethoden, 278 Ausführungen) |
 
 
 ## 1. Einleitung
@@ -214,9 +215,9 @@ Querschnittliche Dienste, die von allen Komponenten genutzt werden. Der `Ereigni
 ## 3. Ergänzte Testfälle ab Version 2.0
 
 Kapitel 2 beschreibt den Testumfang der Abnahme von Version 1.0 und bleibt als
-Beleg unverändert. Die folgenden Testfälle kamen mit den Versionen 2.0 bis 3.1 hinzu;
+Beleg unverändert. Die folgenden Testfälle kamen mit den Versionen 2.0 bis 3.3 hinzu;
 die Beschreibung entspricht dem `@DisplayName` der Testmethode. Anforderungs-IDs mit
-Präfix (z. B. `A-F-29`) verweisen auf die Weiterentwicklung im Pflichtenheft v2.1–v2.4.
+Präfix (z. B. `A-F-29`) verweisen auf die Weiterentwicklung im Pflichtenheft ab v2.1.
 
 Zwei Testfälle aus Kapitel 2 wurden mit Version 3.0 fachlich angepasst:
 
@@ -240,6 +241,22 @@ Zwei Testfälle aus Kapitel 2 wurden mit Version 3.0 fachlich angepasst:
 | DZ-08 | Ohne Firmenprofil bzw. ohne Steuerkennung kein Beleg — und keine verbrauchte Nummer (A-F-26, GR-01) |
 | DZ-09 | Liefert der Nummernkreis eine vergebene Nummer, wird nichts überschrieben (GR-01, GR-02) |
 | DZ-10 | Umsatzsteuer je Steuersatz — 7 % und 19 % getrennt ausgewiesen (A-F-25) |
+| DZ-11 | Ein weiterer Folgebeleg entsteht nur nach Bestätigung — keine zweite Rechnung aus Versehen (A-F-34) |
+| DZ-12 | Nach einer Stornierung entsteht der Folgebeleg wieder ohne Bestätigung (A-F-34) |
+| DZ-13 | Eine offene Rechnung, die der Kunde schon hat, erhält beim Storno eine Stornorechnung (A-F-29) |
+| DZ-14 | Ein Zahlungseingang lässt sich zurücknehmen; danach ist die Rechnung offen und stornierbar (A-F-28) |
+| DZ-15 | Ein Zahlungsdatum in der Zukunft wird abgelehnt (A-F-28) |
+| DZ-16 | Neue Belege speichern Land und USt-IdNr. des Kunden; Folgebeleg und Stornorechnung übernehmen sie (GR-05, A-F-38) |
+| DZ-17 | Der Folgebeleg eines Belegs vor 3.3 erhält das Land aus den Stammdaten (A-F-38) |
+| DZ-18 | Entwurf ändern — behaltene Positionen behalten ihren Preis, neue erhalten den aktuellen, Nummer und Datum bleiben (A-F-35) |
+| DZ-19 | Nicht änderbar sind Rechnungen, versendete Belege, Belege mit gültigem Folgebeleg und der Kunde eines Folgebelegs (A-F-35, GR-02, GR-05) |
+| DZ-20 | Eine abgelehnte Änderung lässt den Entwurf unverändert (A-F-32, A-F-35) |
+| DZ-21 | Lieferschein ändern — anderes Lieferdatum, ohne Angabe das Belegdatum (A-F-35) |
+| DZ-22 | Angebot, Auftragsbestätigung und Lieferschein lassen sich auch versendet stornieren, aber erst nach ihrem Folgebeleg (A-F-36) |
+| DZ-23 | Nach der Stornierung einer Rechnung entsteht aus ihrem Lieferschein ohne Rückfrage eine neue; Rechnungen gehen den Weg nach A-F-29 (A-F-34, A-F-36) |
+| DZ-24 | 0 % ohne Grund am Produkt wird abgelehnt, ohne eine Nummer zu verbrauchen; mit Grund steht der Hinweis an der Position (A-F-37, GR-01) |
+| DZ-25 | Verschiedene Gründe für 0 % oder § 19 UStG neben besteuerten Positionen gehören nicht auf einen Beleg (A-F-37) |
+| DZ-26 | Positionen vor 3.3 mit 0 % übernehmen den Grund beim Folgebeleg und beim Ändern vom Produkt (A-F-37) |
 
 ### 3.2 A – Dokumentenzyklus: `ERechnungExportTest`
 
@@ -252,7 +269,10 @@ Zwei Testfälle aus Kapitel 2 wurden mit Version 3.0 fachlich angepasst:
 | ERE-05 | Eine stornierte Rechnung wird nicht mehr als E-Rechnung ausgestellt |
 | ERE-06 | Ein Komma in der Straßenangabe verschiebt die PLZ nicht |
 | ERE-07 | Der Aussteller-Snapshot hat Vorrang vor dem aktuellen Firmenprofil (A-F-27) |
-| ERE-08 | Ohne Steuernummer und USt-IdNr. wird keine E-Rechnung erzeugt (BR-CO-26) |
+| ERE-08 | Ohne Steuernummer und USt-IdNr. wird keine E-Rechnung erzeugt (A-F-26) |
+| ERE-12 | Eine Steuernummer ohne USt-IdNr. genügt; sie dient als Verkäuferkennung BT-29 (BR-CO-26, A-F-30) |
+| ERE-13 | Befreite Umsätze stehen als Kategorie E mit Grund (BT-120), der Nullsteuersatz als Z ohne Grund (A-F-30, A-F-37) |
+| ERE-14 | 0 % ohne gespeicherten Grund ergibt keine E-Rechnung, das PDF bleibt möglich (A-F-37) |
 
 ### 3.3 A – Dokumentenzyklus: `JdbcDokumentRepositoryTest`
 
@@ -265,6 +285,9 @@ Zwei Testfälle aus Kapitel 2 wurden mit Version 3.0 fachlich angepasst:
 | JDB-05 | unbekannte Belegnummer liefert null; Speichern aktualisiert per Upsert |
 | JDB-06 | Aussteller-Snapshot, Zahlungseingang und Stornoverweis überstehen die Rundreise (A-F-27 bis A-F-29) |
 | JDB-07 | Versendete Belege behalten ihre gespeicherten Summen, auch wenn die Rechenregel sich ändert (GR-02) |
+| JDB-08 | Folgebelege werden mit Positionen und Status über die Rückreferenz gefunden (GR-05, A-F-34) |
+| JDB-09 | Ein storniertes Angebot behält Inhalt, Stornodatum und -benutzer (A-F-36, BA-14) |
+| JDB-10 | Der Grund für 0 % Umsatzsteuer übersteht die Rundreise; ohne Angabe bleibt er unbekannt (A-F-37) |
 
 ### 3.4 A – Dokumentenzyklus: `KennzahlenDienstTest`
 
@@ -296,6 +319,8 @@ Zwei Testfälle aus Kapitel 2 wurden mit Version 3.0 fachlich angepasst:
 | PDF-04 | Die Stornorechnung trägt ihren Titel, den Verweis und keinen Zahlungshinweis (A-F-29) |
 | PDF-05 | Ohne Aussteller-Snapshot und ohne Firmenprofil wird kein PDF erzeugt (A-F-26) |
 | PDF-06 | Die Anschrift wird an der letzten Trennstelle in Straße und PLZ/Ort geteilt |
+| PDF-07 | Ein storniertes Angebot ist gekennzeichnet und nennt keine Gültigkeit mehr als Zusage (A-F-36) |
+| PDF-08 | Der Hinweis zu 0 % steht unter den Summen; befreite Entgelte erscheinen getrennt und ohne Steuerzeile (A-F-37) |
 
 ### 3.7 B – Produktverwaltung: `ProduktVerwaltungTest`
 
@@ -303,6 +328,8 @@ Zwei Testfälle aus Kapitel 2 wurden mit Version 3.0 fachlich angepasst:
 |----|----------|
 | TC-15 | Preise mit mehr als zwei Nachkommastellen werden abgelehnt statt still gerundet (B-F-03) |
 | TC-16 | Ändern eines nicht existierenden Produkts wird abgelehnt statt es anzulegen |
+| TC-17 | 0 % Umsatzsteuer verlangt einen Grund, eine Steuerbefreiung zusätzlich den Hinweistext (B-F-16) |
+| TC-18 | Unpassende Angaben zum Steuergrund entfallen beim Speichern (B-F-16) |
 
 ### 3.8 C – Kundenverwaltung: `KundenVerwaltungTest`
 
@@ -314,6 +341,7 @@ Zwei Testfälle aus Kapitel 2 wurden mit Version 3.0 fachlich angepasst:
 | TC-18 | Eingaben werden getrimmt, leere optionale Felder null, USt-IdNr. normalisiert (C-F-19) |
 | TC-19 | Ändern eines nicht existierenden Kunden wird abgelehnt statt ihn anzulegen |
 | TC-20 | Liefert der Nummernkreis eine vergebene Nummer, wird kein Bestandskunde überschrieben |
+| TC-21 | Kunde im Ausland — Land wird gespeichert, PLZ ist frei oder entfällt, die Anschrift nennt das Land (C-F-16, C-F-21) |
 
 ### 3.9 D – Programmoberfläche: `DokumentListenControllerTest`
 
@@ -325,6 +353,10 @@ Zwei Testfälle aus Kapitel 2 wurden mit Version 3.0 fachlich angepasst:
 | DL-04 | Die Suche achtet nicht auf Groß- und Kleinschreibung |
 | DL-05 | Status und Suche wirken zusammen |
 | DL-06 | Ein Suchbegriff ohne Treffer liefert eine leere Liste |
+| DL-07 | Vor einem weiteren Folgebeleg nennt die Rückfrage den vorhandenen (A-F-34, D-F-26) |
+| DL-08 | Die Stornorückfrage nennt Nummer und Betrag; bei offenen Rechnungen fragt sie nach dem Kunden (D-F-15, D-F-27) |
+| DL-09 | Eine bezahlte Rechnung bietet nur noch die Rücknahme der Zahlung an (A-F-28, D-F-28) |
+| DL-10 | Vorstufen sind als Entwurf bearbeitbar, bis zur Stornierung stornierbar; Rechnungen nie bearbeitbar (A-F-35, A-F-36) |
 
 ### 3.10 D – Programmoberfläche: `OberflaechenControllerTest`
 
@@ -332,6 +364,9 @@ Zwei Testfälle aus Kapitel 2 wurden mit Version 3.0 fachlich angepasst:
 |----|----------|
 | ZE-01 | Zahlungseingang wird an die Fachlogik gegeben und als Erfolg gemeldet (A-F-28) |
 | ZE-02 | Datumsprüfung im Wizard — Zahlungsziel vor dem Rechnungsdatum wird abgelehnt (A-F-32) |
+| ZE-03 | Die Rücknahme eines Zahlungseingangs braucht eine Bestätigung und wird gemeldet (A-F-28, D-F-28) |
+| TC-16 | Bei einem Kunden im Ausland nennt die Zusammenfassung die Grenze der Steuerberechnung (C-F-21) |
+| TC-17 | Ein fachlicher Fehler in den Positionen hält den Wizard in Schritt 2 und benennt das Feld (F-10, A-F-37) |
 
 ### 3.11 D – Programmoberfläche: `TabellenFormatTest`
 
@@ -374,6 +409,8 @@ Zwei Testfälle aus Kapitel 2 wurden mit Version 3.0 fachlich angepasst:
 | VAL-13 | BIC mit 8 oder 11 Zeichen wird akzeptiert, andere Längen abgelehnt (C-F-20) |
 | VAL-14 | Steuernummer mit 10 bis 13 Ziffern und Schrägstrichen (C-F-20) |
 | VAL-15 | Normalisierung — leere Werte werden null, USt-IdNr./IBAN/BIC einheitlich (C-F-19) |
+| VAL-16 | PLZ im Ausland — übliche Schreibweisen gelten, Sonderzeichen und Überlänge nicht (C-F-16) |
+| VAL-17 | Länderauswahl beginnt mit Deutschland, dann Europa, und zeigt deutsche Namen (C-F-21) |
 
 ### 3.15 Firmenprofil: `FirmenprofilServiceTest`
 
@@ -419,6 +456,26 @@ Steht ein Bestand auf der ausgelieferten Schemaversion, startet die Anwendung oh
 | SST-03 | Ausstehende Migrationen laufen weiter über Flyway und die Upgradeprobe (Q-06) |
 | SST-04 | Eine fehlgeschlagene Migration in der Historie ist nicht aktuell |
 | SST-05 | Ein Bestand aus einer neueren Version ist nicht aktuell; Flyway meldet ihn |
+
+### 3.19 A – Dokumentenzyklus: `EmpfaengerTest`
+
+| ID | Testfall |
+|----|----------|
+| EMP-01 | Der Empfänger übersteht die Rundreise; eine neue Adresse des Kunden ändert den Beleg nicht (C-F-06, A-F-38) |
+| EMP-02 | E-Rechnung nennt Land (BT-55) und USt-IdNr. (BT-48) des Käufers und besteht die Prüfung (A-F-30, A-F-38) |
+| EMP-03 | Ein Beleg vor 3.3 übernimmt das Land des Kunden nur bei unveränderter Anschrift (A-F-38) |
+| EMP-04 | PDF zeigt das Land in Großbuchstaben als letzte Anschriftzeile und die USt-IdNr. des Kunden (A-F-38) |
+| EMP-05 | V7 leitet das Land aus einer ausländischen USt-IdNr. ab und lässt Belege unverändert (C-F-21, GR-02) |
+| EMP-06 | Ein Kunde ohne PLZ übersteht die Rundreise in der Datenbank (C-F-16) |
+
+### 3.20 D – Programmoberfläche: `BelegErfassungTest`
+
+| ID | Testfall |
+|----|----------|
+| BE-01 | Neuer Beleg je Belegtyp mit Erfolgsmeldung; ohne Kunden bleibt die Eingabe erhalten (BA-09 bis BA-11) |
+| BE-02 | Entwurf ändern — Menge ändern, Position entfernen und ergänzen; behaltene Preise bleiben sichtbar (A-F-35, D-F-29) |
+| BE-03 | Der Kunde eines Folgebelegs ist fest; das Lieferdatum ist vorbelegt (GR-05, D-F-29) |
+| BE-04 | Stornieren einer Vorstufe nur nach Bestätigung; die Rückfrage nennt Beleg und Folge (A-F-36, D-F-30) |
 
 ## 4. Testumfang-Übersicht
 
@@ -511,6 +568,26 @@ zusätzlich aus.
 | `PerformanceTest` | Anwendung/Querschnitt | 4 | 4 |
 | `ProduktionsPerformanceTest` | Anwendung/Querschnitt | 1 | 1 |
 | **Summe** | | **195** | **232** |
+
+### 4.4 Stand Version 3.3.0
+
+Gegenüber 3.2.0 kamen 46 Testmethoden hinzu, zwei Testklassen sind neu. Nicht genannte Klassen
+sind unverändert.
+
+| Testklasse | Bereich | Testmethoden 3.2.0 | Testmethoden 3.3.0 | Ausführungen |
+|------------|---------|-------------------:|-------------------:|-------------:|
+| `dokumente/DokumentzyklusTest` | A – Dokumentenzyklus | 23 | 39 | 39 |
+| `dokumente/EmpfaengerTest` | A – Dokumentenzyklus | – | 6 | 6 |
+| `dokumente/ERechnungExportTest` | A – Dokumentenzyklus | 11 | 14 | 14 |
+| `dokumente/JdbcDokumentRepositoryTest` | A – Dokumentenzyklus | 7 | 10 | 10 |
+| `dokumente/PdfBoxPdfExporterTest` | A – Dokumentenzyklus | 9 | 11 | 11 |
+| `produkte/ProduktVerwaltungTest` | B – Produktverwaltung | 16 | 18 | 18 |
+| `kunden/KundenVerwaltungTest` | C – Kundenverwaltung | 20 | 21 | 21 |
+| `gui/BelegErfassungTest` | D – Programmoberfläche | – | 4 | 4 |
+| `gui/DokumentListenControllerTest` | D – Programmoberfläche | 6 | 10 | 10 |
+| `gui/OberflaechenControllerTest` | D – Programmoberfläche | 17 | 20 | 20 |
+| `gemeinsam/ValidierungTest` | Gemeinsame Infrastruktur | 15 | 17 | 40 |
+| **Summe aller Klassen** | | **195** | **241** | **278** |
 
 ## 5. Abkürzungen
 | Abkürzung | Bedeutung |

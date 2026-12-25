@@ -2,8 +2,8 @@
 title: "Anforderungsabgleich und Traceability-Matrix"
 subtitle: "Faktura — Desktop-Fakturierungsanwendung"
 author: "Lucas Strubel"
-date: "22.12.2026"
-version: "2.5"
+date: "25.12.2026"
+version: "2.6"
 lang: de-DE
 ---
 
@@ -18,6 +18,7 @@ lang: de-DE
 | 2.3 | 18.10.2026 | Installer-Upgrade mit Daten (MSI-UPG-01) |
 | 2.4 | 12.12.2026 | Abschluss 3.2.0: Q-06 durch Netzwerk-Monitoring nachgewiesen (NET-01) |
 | 2.5 | 22.12.2026 | Status auf den Abschlussstand 3.2.0 gebracht (Release-Lauf vom 12.12.2026); Einträge für A-F-33, D-F-19, D-F-21, D-F-23, IF-02, IF-03 und RC-01 bis RC-08 ergänzt; Ablauf der Abnahme klargestellt |
+| 2.6 | 25.12.2026 | Version 3.3.0: Einträge für A-F-34 bis A-F-38, B-F-16, C-F-21 und D-F-26 bis D-F-30; A-F-28 bis A-F-30 und C-F-16 erweitert. Die Freigabeprüfungen für 3.3.0 stehen aus |
 
 # Zweck
 
@@ -112,16 +113,23 @@ Pflichtenhefts (A–D).
 | A-F-25 | Umsatzsteuer je Steuersatz; PDF und E-Rechnung identisch | `Dokument.steueraufschluesselung`, `Steuerzeile`, `PdfBoxPdfExporter` | `DokumentzyklusTest` DZ-10; `ERechnungExportTest` ERE-03; `PdfBoxPdfExporterTest` PDF-03 | erfüllt |
 | A-F-26 | Pflichtprofil, Steuernummer oder USt-IdNr. für Rechnungen | `FirmenprofilService.fuerBeleg`, `Firmenprofil.hatSteuerkennung` | `FirmenprofilServiceTest` FP-01, FP-07; `DokumentzyklusTest` DZ-08; `ERechnungExportTest` ERE-08; `PdfBoxPdfExporterTest` PDF-05 | erfüllt |
 | A-F-27 | Aussteller-Snapshot je Beleg | `Dokument.setzeAussteller`, `JdbcDokumentRepository` (Flyway V4) | `DokumentzyklusTest` DZ-07; `ERechnungExportTest` ERE-07; `JdbcDokumentRepositoryTest` JDB-06 | erfüllt |
-| A-F-28 | Zahlungseingang | `Rechnung.markiereBezahlt`, `StandardDokumentService.markiereBezahlt`, `KennzahlenDienst` | `DokumentzyklusTest` DZ-03, DZ-04; `KennzahlenDienstTest` KZ-06; `OberflaechenControllerTest` ZE-01 | erfüllt |
-| A-F-29 | Stornorechnung für versendete Rechnungen | `StandardDokumentService.storniere`, `Rechnung.getStornoZu` | `DokumentzyklusTest` DZ-01, DZ-02; `ERechnungExportTest` ERE-04; `PdfBoxPdfExporterTest` PDF-04 | erfüllt |
-| A-F-30 | E-Rechnung nach EN 16931 | `ERechnungExport` (Mustang) | `ERechnungExportTest` ERE-01 bis ERE-08 | erfüllt |
+| A-F-28 | Zahlungseingang erfassen und zurücknehmen | `Rechnung.markiereBezahlt`, `StandardDokumentService.markiereBezahlt`, `nimmZahlungZurueck`, `KennzahlenDienst` | `DokumentzyklusTest` DZ-03, DZ-04, DZ-14, DZ-15; `KennzahlenDienstTest` KZ-06; `OberflaechenControllerTest` ZE-01, ZE-03 | erfüllt |
+| A-F-29 | Stornorechnung für Rechnungen, die der Kunde hat | `StandardDokumentService.storniere`, `Rechnung.getStornoZu` | `DokumentzyklusTest` DZ-01, DZ-02, DZ-13; `ERechnungExportTest` ERE-04; `PdfBoxPdfExporterTest` PDF-04 | erfüllt |
+| A-F-30 | E-Rechnung nach EN 16931 | `ERechnungExport` (Mustang) | `ERechnungExportTest` ERE-01 bis ERE-08, ERE-12 | erfüllt |
 | A-F-31 | Leistungsdatum, Übernahme aus dem Lieferschein | `StandardDokumentService.erstelleRechnung`, `erzeugeFolgebeleg` | `DokumentzyklusTest` DZ-05, DZ-06 | erfüllt |
 | A-F-32 | Datumsplausibilität | `StandardDokumentService`, `RechnungsWizardController.pruefeDaten` | `DokumentzyklusTest` DZ-06; `OberflaechenControllerTest` ZE-02 | erfüllt |
 | A-F-33 | Einheiten-Snapshot je Position | `Einheiten`, `StandardDokumentService.bauePositionen` | `RemediationTest` REM-05, REM-09, REM-10; `ERechnungExportTest` ERE-10 | erfüllt |
+| A-F-34 | Weiterer Folgebeleg nur nach Bestätigung | `StandardDokumentService.erzeugeFolgebeleg`, `gueltigeFolgebelege` | `DokumentzyklusTest` DZ-11, DZ-12, DZ-23; `JdbcDokumentRepositoryTest` JDB-08 | erfüllt |
+| A-F-35 | Entwürfe ändern | `StandardDokumentService.aendere`, `Dokumentposition.mitMenge` | `DokumentzyklusTest` DZ-18 bis DZ-21; `BelegErfassungTest` BE-02, BE-03 | erfüllt |
+| A-F-36 | Vorstufen stornieren | `StandardDokumentService.zieheZurueck`, `Dokument.storniere` | `DokumentzyklusTest` DZ-22, DZ-23; `JdbcDokumentRepositoryTest` JDB-09; `PdfBoxPdfExporterTest` PDF-07 | erfüllt |
+| A-F-37 | Grund für 0 % Umsatzsteuer auf Beleg und E-Rechnung | `StandardDokumentService.pruefeNullsteuergruende`, `PdfBoxPdfExporter`, `ERechnungExport` (Flyway V8) | `DokumentzyklusTest` DZ-24 bis DZ-26; `ERechnungExportTest` ERE-13, ERE-14; `PdfBoxPdfExporterTest` PDF-08; `JdbcDokumentRepositoryTest` JDB-10 | erfüllt |
+| A-F-38 | Empfänger-Snapshot mit Land und USt-IdNr. | `Empfaenger`, `Dokument.setzeKunde`, `ERechnungExport`, `PdfBoxPdfExporter` (Flyway V7) | `EmpfaengerTest` EMP-01 bis EMP-04; `DokumentzyklusTest` DZ-16, DZ-17 | erfüllt |
 | B-F-03 | Preis mit höchstens zwei Nachkommastellen (ab v2.4) | `ProduktVerwaltungsService.validiere`, `TabellenFormat.parseBetrag` | `ProduktVerwaltungTest` TC-15; `TabellenFormatTest` TF-01, TF-02 | erfüllt |
-| C-F-16 bis C-F-18 | PLZ, USt-IdNr. (EU), Telefon | `Validierung` | `ValidierungTest` VAL-02 bis VAL-11; `KundenVerwaltungTest` TC-15 bis TC-17 | erfüllt |
+| B-F-16 | Grund für 0 % am Produkt | `Nullsteuergrund`, `ProduktVerwaltungsService.pruefeNullsteuergrund` | `ProduktVerwaltungTest` TC-17, TC-18 | erfüllt |
+| C-F-16 bis C-F-18 | PLZ, USt-IdNr. (EU), Telefon | `Validierung` | `ValidierungTest` VAL-02 bis VAL-11, VAL-16; `KundenVerwaltungTest` TC-15 bis TC-17, TC-21; `EmpfaengerTest` EMP-06 | erfüllt |
 | C-F-19 | Einheitliche Schreibweise gespeicherter Werte | `Validierung.bereinige`, `normalisiere…`, `Firmenprofil.bereinigt` | `ValidierungTest` VAL-15; `KundenVerwaltungTest` TC-18; `FirmenprofilServiceTest` FP-08 | erfüllt |
 | C-F-20 | IBAN-Prüfsumme, BIC, Steuernummer | `Validierung.pruefeIban`, `pruefeBic`, `pruefeSteuernummer` | `ValidierungTest` VAL-12 bis VAL-14; `FirmenprofilServiceTest` FP-05 | erfüllt |
+| C-F-21 | Land des Kunden | `Laender`, `Validierung.pruefeLand`, Flyway V7 | `ValidierungTest` VAL-17; `KundenVerwaltungTest` TC-21; `EmpfaengerTest` EMP-05; `OberflaechenControllerTest` TC-16 | erfüllt |
 | D-F-06, D-F-14, D-F-24 | Anzeigestatus „Bezahlt“, Storno-/Zahlungsaktionen je Status | `DokumentListenController.aktionenFuer`, `Bausteine.anzeigestatus` | `OberflaechenControllerTest` TC-10, TC-12, ZE-01; `DokumentListenControllerTest` DL-01 bis DL-06 | erfüllt |
 | D-F-18 | Übersicht mit Kennzahlen | `KennzahlenDienst` | `KennzahlenDienstTest` KZ-01 bis KZ-06 | erfüllt |
 | D-F-19 | Einzelheiten des gewählten Belegs | `DokumentAnsichtController.zeigeEinzelheiten` | — | umgesetzt |
@@ -129,6 +137,9 @@ Pflichtenhefts (A–D).
 | D-F-21 | Helles/dunkles Erscheinungsbild, Fensterzustand | `Erscheinungsbild` | — | umgesetzt |
 | D-F-23 | Hinweis bei leerer Liste | `Bausteine.leerzustand` | — | umgesetzt |
 | D-F-22, D-F-25 | Ansichtsbezogene Tastenkürzel, tolerante Datums- und Betragseingabe | `Tastenkuerzel`, `Dialoge.datum`, `TabellenFormat.parseBetrag` | `TabellenFormatTest` TF-01, TF-02; Durchlauf der Oberfläche | erfüllt |
+| D-F-26, D-F-27 | Rückfragen vor weiterem Folgebeleg und Storno offener Rechnungen | `DokumentListenController`, `FxMeldung.frageAlternative` | `DokumentListenControllerTest` DL-07, DL-08; Durchlauf der Oberfläche | erfüllt |
+| D-F-28 | Zahlung zurücknehmen | `DokumentListenController`, `BelegAktionen` | `DokumentListenControllerTest` DL-09; `OberflaechenControllerTest` ZE-03 | erfüllt |
+| D-F-29, D-F-30 | Entwurf bearbeiten, Vorstufe stornieren | `BelegErfassung`, `BelegDialog`, `BelegAktionen` | `BelegErfassungTest` BE-01 bis BE-04; `DokumentListenControllerTest` DL-10 | erfüllt |
 
 # Nicht erbrachte Nachweise
 
@@ -168,7 +179,7 @@ belegen weder SQLite-Performance noch die Startzeit des gepackten Programms.
 | Historische Beträge (RC-02) | Betragssnapshot, V5/V6, Repository | REM-03/04/07/08 |
 | Einheiten (RC-03, A-F-33) | Einheiten, Dokumentposition, Produktformular | REM-05/09, ERE-10 |
 | PDF-Breiten (RC-05) | Gemessene Spalten, Stapel-/Summenlayout | PDF-REM-01 und visuelle Prüfung |
-| Normvalidierung (RC-04) | ERechnungsPruefung, Mustang 2.24.0 | ERE-01 bis ERE-12, ERE-PAKET-01 |
+| Normvalidierung (RC-04) | ERechnungsPruefung, Mustang 2.24.0 | ERE-01 bis ERE-14, ERE-PAKET-01 |
 | CSV-Vollständigkeit (RC-06) | DokumentCsvExport, GesamtExport | REM-06 |
 | Sortierung/Einstellungen (RC-07) | Bausteine, SchliessSchutz | GUI-REM-02/03 |
 | Sicherung/Upgrade (RC-06) | AtomareDatei, Datensicherung, UpgradeSicherung; Installer-Upgrade im Release | REM-04/06/08, MSI-UPG-01 (3.0.0 → 3.1.0, 3.1.0 → 3.2.0 und 3.0.0 → 3.2.0 mit Daten bestanden) |
@@ -177,4 +188,5 @@ belegen weder SQLite-Performance noch die Startzeit des gepackten Programms.
 
 Der aktuelle Testbericht ist maßgeblich für den Nachweisstatus. Ein implementierter
 Prüfschritt gilt erst nach erfolgreicher Ausführung als bestanden. Die Plattform-, MSI- und
-Sicherheitsprüfungen für 3.2.0 sind bestanden (Modultestbericht 11.3).
+Sicherheitsprüfungen für 3.2.0 sind bestanden (Modultestbericht 11.3); für 3.3.0 stehen sie aus
+(Modultestbericht 12.4).
