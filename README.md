@@ -34,15 +34,20 @@ warum jeder Umbauschritt nötig war und was ich unterwegs gelernt habe.
   werden, lassen sich nicht löschen
 - **Dokumentenzyklus** — jeder Beleg lässt sich aus seinem Vorgänger ableiten; Preise,
   Kunde und Aussteller werden als unveränderlicher Snapshot gespeichert, spätere
-  Stammdatenänderungen verändern keine bestehenden Belege
+  Stammdatenänderungen verändern keine bestehenden Belege. Ab 3.3.0 sind Angebote,
+  Auftragsbestätigungen und Lieferscheine im Entwurf änderbar und lassen sich stornieren; ein
+  zweiter Folgebeleg braucht eine Bestätigung
 - **Geführte Rechnungserstellung** — Assistent in fünf Schritten (Kunde → Positionen →
   Daten → Prüfen → Speichern)
 - **Nachvollziehbare Belege** — lückenlose Rechnungsnummern als Projektinvariante je Jahr (`R-2026-000124`),
-  transaktional abgesichert; Belege werden nie gelöscht; versendete Rechnungen werden
+  transaktional abgesichert; Belege werden nie gelöscht; Rechnungen, die der Kunde hat, werden
   über eine **Stornorechnung** korrigiert; Pflichtangaben nach § 14 UStG einschließlich
   Steuernummer und **Umsatzsteuer je Steuersatz**; Geldbeträge durchgängig `BigDecimal`
+- **0 % Umsatzsteuer mit Grund (ab 3.3.0)** — Kleinunternehmerregelung (§ 19 UStG), steuerfreie
+  Leistung oder Nullsteuersatz für Photovoltaik; der Hinweis steht auf Beleg und E-Rechnung
 - **Zahlungseingang** — bezahlte Rechnungen verschwinden aus offenem Betrag und
-  Überfälligkeit; die Übersicht zeigt Offenes, Überfälliges und den Jahresumsatz
+  Überfälligkeit; die Übersicht zeigt Offenes, Überfälliges und den Jahresumsatz. Ein
+  irrtümlich erfasster Eingang lässt sich ab 3.3.0 zurücknehmen
 - **Ausgabe** — PDF (Apache PDFBox, eingebettete Schrift), **E-Rechnung nach EN 16931**
   (CII-XML über Mustang mit Schema- und Schematron-Prüfung; keine XRechnung),
   CSV-Export (UTF-8, Excel-tauglich), Druck und E-Mail über das Betriebssystem
