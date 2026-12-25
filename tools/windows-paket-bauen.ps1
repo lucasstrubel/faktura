@@ -37,6 +37,10 @@ try {
         '--description', 'Faktura - Desktop-Fakturierungsanwendung',
         '--input', $eingabe, '--main-jar', $hauptJar,
         '--java-options', '--enable-native-access=ALL-UNNAMED',
+        # jpackage 25 bindet Dienstmodule nicht mehr von selbst ein. Ohne jdk.localedata kennt die
+        # Laufzeit kein deutsches Zahlenformat: Beträge erschienen als 1,234.56 statt 1.234,56.
+        # Die übrigen Optionen sind die Voreinstellung von jpackage.
+        '--jlink-options', '--strip-native-commands --strip-debug --no-man-pages --no-header-files --bind-services',
         '--icon', 'installer/faktura.ico',
         '--dest', $Ziel
     )
