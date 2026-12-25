@@ -19,7 +19,7 @@ numbersections: true
 | 1.4 | 18.10.2026 | Freigabe 3.1.0: Stand aktualisiert |
 | 1.5 | 12.12.2026 | Projektabschluss mit 3.2.0 (Java 25); Ausblick durch Grenzen des Projekts ersetzt, Skizze 4.0 entfernt |
 | 1.6 | 22.12.2026 | Vorgehen um 3.1 und 3.2 ergänzt; Testzahlen präzisiert; überholte Freigabeformulierungen entfernt; Rolle der KI ab Version 1.0 dargestellt; Mengen und E-Mail-Anhang als Grenzen |
-| 1.7 | 25.12.2026 | Version 3.3.0 (in Arbeit): Vorgehen, Abdeckungsschwelle und Grenzen angepasst |
+| 1.7 | 25.12.2026 | Version 3.3.0: Vorgehen, Abdeckungsschwelle und Grenzen angepasst |
 
 # Überblick
 
@@ -30,7 +30,7 @@ numbersections: true
 | **Rolle** | Version 1.0: Verwaltung des Repositorys und Verfassen der Projektdokumente (Lastenheft, Pflichtenheft, Modultestplan und -bericht), mit KI als Partner. Ab Version 2.0: Neubau und Weiterentwicklung als Einzelentwickler |
 | **Umfang** | Java-Domänenmodell und Services, JavaFX/FXML-Oberfläche, acht Flyway-Migrationen, automatisierte Regressionen und deutschsprachige Spezifikation |
 | **Technik** | Java 25 · Spring Boot · JavaFX · SQLite + Flyway · PDFBox · Mustang (EN 16931) · Maven · JUnit 5 |
-| **Stand** | Veröffentlicht: Version 3.2.0 (Java 25; Startzeit Q-04 eingehalten, lokale Datenhaltung Q-06 nachgewiesen, Installer-Upgrade geprüft); 3.3.0 in Arbeit; Nachweise im Modultestbericht |
+| **Stand** | Veröffentlicht: Version 3.3.0 (Java 25; Installer-Upgrade geprüft; Startzeit Q-04 und lokale Datenhaltung Q-06 mit 3.2.0 nachgewiesen); Nachweise im Modultestbericht |
 
 # Das Problem
 
@@ -197,7 +197,7 @@ prüft mit demselben Befehl wie lokal:
 | **3.0** | 12 | Abschluss: systematische Fehlersuche über alle Komponenten, Steuer je Steuersatz, Steuernummer und Pflichtprofil, Aussteller-Snapshot, Zahlungseingang, Stornorechnung, eingebettete PDF-Schrift, plattformübergreifendes JAR, Oberflächendurchlauf mit Demodaten, Dokumentation auf Stand 3.0 |
 | **3.1** | — | Korrekturen aus einem Review: Betrags- und Einheitensnapshots, Schema- und Schematron-Prüfung der E-Rechnung, atomare Sicherung mit Upgradeprobe, Startzeit unter 5 Sekunden, Installer-Upgrade mit Daten im Release |
 | **3.2** | — | Abschluss: Java 25, Sicherheitsaktualisierung von sqlite-jdbc, Netzwerk-Monitoring für die lokale Datenhaltung |
-| **3.3** | — | In Arbeit: Lücken aus einem Review von 3.2.0 — Entwürfe bearbeiten und stornieren, Schutz vor doppelten Rechnungen, Storno zugestellter offener Rechnungen, Zahlung zurücknehmen, Kunden im Ausland, Grund für 0 % Umsatzsteuer |
+| **3.3** | — | Lücken aus einem Review von 3.2.0: Entwürfe bearbeiten und stornieren, Schutz vor doppelten Rechnungen, Storno zugestellter offener Rechnungen, Zahlung zurücknehmen, Kunden im Ausland, Grund für 0 % Umsatzsteuer |
 
 Die Reihenfolge war bewusst gewählt: Die Qualitäts-Baseline kam *zuerst*, damit jeder
 folgende strukturelle Eingriff — Austausch der Persistenzschicht, Ersetzen des gesamten
