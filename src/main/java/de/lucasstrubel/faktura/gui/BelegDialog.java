@@ -39,7 +39,7 @@ import java.time.LocalDate;
  * Folgebelege über die Dokumentliste. Zustand und Speichern liegen in der
  * GUI-freien {@link BelegErfassung}.
  */
-public class BelegDialog extends Stage {
+public final class BelegDialog extends Stage {
 
     private final BelegErfassung erfassung;
 

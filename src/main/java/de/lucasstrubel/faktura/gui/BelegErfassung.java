@@ -37,14 +37,22 @@ public class BelegErfassung {
     }
 
     private final DokumentService dokumentService;
-    /** Der zu ändernde Entwurf; {@code null} beim Erstellen. */
-    private final Dokument vorhandener;
+    /** Nummer des zu ändernden Entwurfs; {@code null} beim Erstellen. */
+    private final String belegnummer;
+    private final boolean kundeWaehlbar;
+    private final LocalDate datumsvorgabe;
     private final List<Zeile> zeilen = new ArrayList<>();
     private boolean geaendert;
 
     public BelegErfassung(DokumentService dokumentService, Dokument vorhandener) {
         this.dokumentService = dokumentService;
-        this.vorhandener = vorhandener;
+        this.belegnummer = vorhandener == null ? null : vorhandener.getBelegnummer();
+        this.kundeWaehlbar = vorhandener == null || vorhandener.getVorgaengerNr() == null;
+        this.datumsvorgabe = switch (vorhandener) {
+            case Angebot angebot -> angebot.getGueltigBis();
+            case Lieferschein lieferschein -> lieferschein.getLieferdatum();
+            case null, default -> null;
+        };
         if (vorhandener != null) {
             int index = 0;
             for (Dokumentposition position : vorhandener.getPositionen()) {
@@ -55,20 +63,17 @@ public class BelegErfassung {
     }
 
     public boolean istBearbeitung() {
-        return vorhandener != null;
+        return belegnummer != null;
     }
 
     /** Der Kunde eines Folgebelegs stammt aus dem Vorgänger und bleibt (GR-05). */
     public boolean kundeWaehlbar() {
-        return vorhandener == null || vorhandener.getVorgaengerNr() == null;
+        return kundeWaehlbar;
     }
 
     /** Vorbelegung des Datumsfelds: „Gültig bis“ oder Lieferdatum des Entwurfs. */
     public LocalDate datumsvorgabe() {
-        if (vorhandener instanceof Angebot angebot) {
-            return angebot.getGueltigBis();
-        }
-        return vorhandener instanceof Lieferschein lieferschein ? lieferschein.getLieferdatum() : null;
+        return datumsvorgabe;
     }
 
     /** Positionen in Anzeigeform; behaltene zeigen ihren gespeicherten Preis. */
@@ -112,12 +117,12 @@ public class BelegErfassung {
                 .map(z -> new Positionsangabe(z.produktnummer(), z.menge(), z.bestehend()))
                 .toList();
         try {
-            Dokument beleg = vorhandener != null
-                    ? dokumentService.aendere(vorhandener.getBelegnummer(), kundenNr, angaben, datum)
+            Dokument beleg = istBearbeitung()
+                    ? dokumentService.aendere(belegnummer, kundenNr, angaben, datum)
                     : erstelle(typ, kundenNr, angaben, datum);
             geaendert = false;
             return Meldung.erfolg(beleg.belegtyp().anzeigename() + " " + beleg.getBelegnummer()
-                    + (vorhandener != null ? " wurde geändert." : " wurde erstellt."));
+                    + (istBearbeitung() ? " wurde geändert." : " wurde erstellt."));
         } catch (RuntimeException e) {
             // Validierung mit Feldnamen, übrige Fehler im Klartext (FxMeldung)
             return FxMeldung.zuMeldung(e);

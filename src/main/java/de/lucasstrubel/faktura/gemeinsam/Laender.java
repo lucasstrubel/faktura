@@ -24,7 +24,7 @@ public final class Laender {
             "HU", "IE", "IS", "IT", "LI", "LT", "LU", "LV", "MT", "NL", "NO", "PL", "PT", "RO",
             "SE", "SI", "SK");
 
-    private static final List<String> AUSWAHL = baueAuswahl();
+    private static final List<String> AUSWAHL = List.copyOf(baueAuswahl());
 
     private Laender() {
     }
