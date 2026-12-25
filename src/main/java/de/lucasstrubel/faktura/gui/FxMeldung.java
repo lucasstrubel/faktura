@@ -154,6 +154,9 @@ public final class FxMeldung {
         ButtonType neinKnopf = new ButtonType(nein, ButtonBar.ButtonData.NO);
         Alert alert = new Alert(Alert.AlertType.CONFIRMATION, frage, jaKnopf, neinKnopf, ButtonType.CANCEL);
         alert.setHeaderText(titel);
+        // Einheitlich breite Knöpfe schneiden die längere Beschriftung ab
+        alert.getButtonTypes().forEach(knopf ->
+                ButtonBar.setButtonUniformSize(alert.getDialogPane().lookupButton(knopf), false));
         richteEin(alert);
         return alert.showAndWait()
                 .filter(knopf -> knopf == jaKnopf || knopf == neinKnopf)
