@@ -105,9 +105,10 @@ Agent beteiligt; seit dem 12.12.2026 arbeitet Claude Code wieder allein.
 
 - **Nie direkt auf `main`.** Jede Änderung: Zweig → Pull Request → grüne CI → Merge.
   Pushes, Merges, Tags und Releases, Secrets und Repository-Einstellungen nur mit
-  ausdrücklicher Freigabe von Lucas. Gepusht wird ausschließlich zum GitHub-Remote
-  `github`; weitere lokale Remote-Regeln stehen in nicht versionierten Dateien und gelten
-  genauso.
+  ausdrücklicher Freigabe von Lucas. Gepusht wird ausschließlich zu dem Remote,
+  dessen URL auf `github.com/lucasstrubel/faktura` zeigt; der Name (`origin` oder `github`)
+  hängt vom Klon ab und wird vorher mit `git remote -v` geprüft. Weitere lokale Remote-Regeln
+  stehen in nicht versionierten Dateien und gelten genauso.
 - **Review vor dem Pull Request.** Jede Änderung wird vor dem Pull Request als Ganzes gegen
   `main` geprüft (in Claude Code mit `/code-review`), nicht nur Datei für Datei beim
   Schreiben. Befunde werden vor dem Umsetzen am Code nachgeprüft; verworfene Befunde stehen
