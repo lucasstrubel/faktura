@@ -21,7 +21,7 @@ Bestätigung rechtlicher Compliance.
 > Pflichtenheft, Entwurf, Modultest, Abnahme und Abschlusspräsentation —, jede Gruppe mit
 > einer der vier Komponenten. Ich habe dabei das Repository verwaltet und die
 > Projektdokumente verfasst, mit KI als Partner. Nach dem Modul habe ich Faktura allein zu
-> einer auslieferbaren Anwendung weiterentwickelt; veröffentlicht ist Version 3.2.0.
+> einer auslieferbaren Anwendung weiterentwickelt; aktuell ist Version 3.3.0.
 
 📄 **[Fallstudie lesen](dokumentation/projekt/Fallstudie.md)** ([PDF](dokumentation/pdf/Fallstudie.pdf))
 — das Compliance-Problem hinter der Fachlichkeit, die fünf Entscheidungen, die es tragen,
@@ -34,20 +34,20 @@ warum jeder Umbauschritt nötig war und was ich unterwegs gelernt habe.
   werden, lassen sich nicht löschen
 - **Dokumentenzyklus** — jeder Beleg lässt sich aus seinem Vorgänger ableiten; Preise,
   Kunde und Aussteller werden als unveränderlicher Snapshot gespeichert, spätere
-  Stammdatenänderungen verändern keine bestehenden Belege. Ab 3.3.0 sind Angebote,
-  Auftragsbestätigungen und Lieferscheine im Entwurf änderbar und lassen sich stornieren; ein
-  zweiter Folgebeleg braucht eine Bestätigung
+  Stammdatenänderungen verändern keine bestehenden Belege. Angebote, Auftragsbestätigungen und
+  Lieferscheine sind im Entwurf änderbar und lassen sich stornieren; ein zweiter Folgebeleg
+  braucht eine Bestätigung
 - **Geführte Rechnungserstellung** — Assistent in fünf Schritten (Kunde → Positionen →
   Daten → Prüfen → Speichern)
 - **Nachvollziehbare Belege** — lückenlose Rechnungsnummern als Projektinvariante je Jahr (`R-2026-000124`),
   transaktional abgesichert; Belege werden nie gelöscht; Rechnungen, die der Kunde hat, werden
   über eine **Stornorechnung** korrigiert; Pflichtangaben nach § 14 UStG einschließlich
   Steuernummer und **Umsatzsteuer je Steuersatz**; Geldbeträge durchgängig `BigDecimal`
-- **0 % Umsatzsteuer mit Grund (ab 3.3.0)** — Kleinunternehmerregelung (§ 19 UStG), steuerfreie
+- **0 % Umsatzsteuer mit Grund** — Kleinunternehmerregelung (§ 19 UStG), steuerfreie
   Leistung oder Nullsteuersatz für Photovoltaik; der Hinweis steht auf Beleg und E-Rechnung
 - **Zahlungseingang** — bezahlte Rechnungen verschwinden aus offenem Betrag und
   Überfälligkeit; die Übersicht zeigt Offenes, Überfälliges und den Jahresumsatz. Ein
-  irrtümlich erfasster Eingang lässt sich ab 3.3.0 zurücknehmen
+  irrtümlich erfasster Eingang lässt sich zurücknehmen
 - **Ausgabe** — PDF (Apache PDFBox, eingebettete Schrift), **E-Rechnung nach EN 16931**
   (CII-XML über Mustang mit Schema- und Schematron-Prüfung; keine XRechnung),
   CSV-Export (UTF-8, Excel-tauglich), Druck und E-Mail über das Betriebssystem
@@ -73,28 +73,30 @@ Rechnung als PDF, mit Steuernummer im Briefkopf und Umsatzsteuer je Steuersatz:
 
 *Alle gezeigten Daten sind erfundene Demodaten.*
 
-## Stand: 3.2.0 veröffentlicht, 3.3.0 in Arbeit
+## Stand: Version 3.3.0
 
-**[3.2.0](https://github.com/lucasstrubel/faktura/releases/tag/v3.2.0) ist die aktuelle
-Veröffentlichung.** Der Quellcode steht auf 3.3.0 und schließt fachliche Lücken aus einem
-Review, etwa das Bearbeiten von Entwürfen, Kunden im Ausland und den Grund für 0 %
-Umsatzsteuer ([Änderungsprotokoll](CHANGELOG.md)). Die folgenden Nachweise gelten für 3.2.0.
-Auch mit großem Datenbestand (5.000 Kunden, 5.000 Produkte, 1.000 Belege) startet das
-Windows-Paket in rund 3 Sekunden und hält damit die Vorgabe von 5 Sekunden ein (Q-04). Ein
-Netzwerk-Monitoring zeigte in einem vollständigen Nutzungslauf keine Netzwerkaktivität
-(Q-06). Nachweise stehen im [Testbericht](dokumentation/tests/Modultestbericht.md), Kapitel
-9 bis 11; die Windows-Demo und ihre Vorbereitung im
-[Portfolio-Abschluss](dokumentation/projekt/Portfolio-Abschluss.md). Eine Usability-Studie
-mit Testpersonen wurde nicht durchgeführt.
+**[3.3.0](https://github.com/lucasstrubel/faktura/releases/tag/v3.3.0) ist die aktuelle
+Veröffentlichung.** Sie schließt fachliche Lücken aus einem Review von 3.2.0, etwa das
+Bearbeiten von Entwürfen, Kunden im Ausland und den Grund für 0 % Umsatzsteuer
+([Änderungsprotokoll](CHANGELOG.md)). Installer, Upgrade von 3.2.0 und Abhängigkeitsscan sind
+für 3.3.0 geprüft.
+
+Zwei Nachweise stammen von 3.2.0: Auch mit großem Datenbestand (5.000 Kunden, 5.000 Produkte,
+1.000 Belege) startet das Windows-Paket in rund 3 Sekunden und hält damit die Vorgabe von
+5 Sekunden ein (Q-04). Ein Netzwerk-Monitoring zeigte in einem vollständigen Nutzungslauf keine
+Netzwerkaktivität (Q-06). Nachweise stehen im
+[Testbericht](dokumentation/tests/Modultestbericht.md), Kapitel 9 bis 12; die Windows-Demo und
+ihre Vorbereitung im [Portfolio-Abschluss](dokumentation/projekt/Portfolio-Abschluss.md). Eine
+Usability-Studie mit Testpersonen wurde nicht durchgeführt.
 
 ## Download und Start
 
 **Download:** unter [Releases](https://github.com/lucasstrubel/faktura/releases).
-[3.2.0](https://github.com/lucasstrubel/faktura/releases/tag/v3.2.0) enthält einen
+[3.3.0](https://github.com/lucasstrubel/faktura/releases/tag/v3.3.0) enthält einen
 Windows-Installer (MSI mit gebündelter Java-Laufzeit) und ein plattformübergreifendes JAR,
 das Java 25 voraussetzt. Dasselbe JAR wurde in CI unter Windows, Linux x64 (Ubuntu) und
 macOS arm64 gestartet und geprüft; die Portfolio-Demo ist auf Windows ausgerichtet. Der
-Installer aktualisiert 3.1.0 und 3.0.0 direkt (siehe [Betrieb und Upgrade](dokumentation/projekt/Betrieb.md)).
+Installer aktualisiert 3.2.0 direkt (siehe [Betrieb und Upgrade](dokumentation/projekt/Betrieb.md)).
 
 **Selbst bauen mit JDK 25:** `./mvnw.cmd verify` unter Windows ausführen. Das gebaute JAR
 starten:
@@ -107,7 +109,7 @@ Die Daten liegen unter `<Benutzerverzeichnis>/Faktura/daten`. Ein anderes Verzei
 lässt sich beim Start angeben:
 
 ```bash
-java -jar faktura-3.2.0.jar --faktura.daten-verzeichnis=/pfad/zu/daten
+java -jar faktura-3.3.0.jar --faktura.daten-verzeichnis=/pfad/zu/daten
 ```
 
 Vor der ersten Rechnung unter **Einstellungen** das Firmenprofil hinterlegen — Name,
@@ -168,7 +170,7 @@ Tests: [`src/test/java/de/lucasstrubel/faktura/`](src/test/java/de/lucasstrubel/
 
 ## Qualität
 
-- **Versionen 3.1.0 und 3.2.0:** Regressionen für historische Beträge, Einheiten, Preise,
+- **Versionen 3.1.0 bis 3.3.0:** Regressionen für historische Beträge, Einheiten, Preise,
   Daten, XML, CSV und Sicherungen; Startzeit-, Installer-Upgrade- und Netzwerk-Nachweise.
   Ergebnisse im [Testbericht](dokumentation/tests/Modultestbericht.md); v1.0 bleibt
   historisch dokumentiert.
@@ -219,7 +221,7 @@ Umgesetzt nach der Abnahme der Version 1.0:
 - **Auslieferung** — Windows-Installer und plattformübergreifendes JAR; jedes Release prüft
   Plattformen, Installer, Upgrade mit Daten, Leistung und Sicherheit
 - **3.2.0** — Java 25, Netzwerk-Monitoring für die lokale Datenhaltung
-- **3.3.0 (in Arbeit)** — Entwürfe bearbeiten und stornieren, Zahlung zurücknehmen, Kunden im
+- **3.3.0** — Entwürfe bearbeiten und stornieren, Zahlung zurücknehmen, Kunden im
   Ausland, Grund für 0 % Umsatzsteuer, Schutz vor doppelten Rechnungen
 
 Grenzen (nicht umgesetzt):

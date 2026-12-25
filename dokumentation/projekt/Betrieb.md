@@ -9,7 +9,7 @@ lang: de-DE
 
 # Betrieb und Upgrade
 
-Gilt für die Version 3.3.0 (noch nicht veröffentlicht). Gegenüber 3.2.0 ändern sich das
+Gilt für die Version 3.3.0. Gegenüber 3.2.0 ändern sich das
 Schema (V6 → V8), mehrere Belegregeln und die Spalten des Exports; Sicherung und
 Wiederherstellung sind unverändert. 3.2.0 unterscheidet sich von 3.1.0 nur in Laufzeit und
 Abhängigkeiten (Java 25, JavaFX 25, sqlite-jdbc 3.55.0.0). Die Abschnitte zu Belegen, Einheiten, Export und Sicherung

@@ -20,7 +20,7 @@ numbersections: true
 | 3.3 | 18.10.2026 | Abschluss der Version 3.1.0 |
 | 3.4 | 12.12.2026 | Projektabschluss mit Version 3.2.0; Skizze der Version 4.0 entfernt, da nicht weiterverfolgt |
 | 3.5 | 22.12.2026 | Grenzen um E-Mail-Anhang (IF-03) und ganzzahlige Mengen ergänzt; Ablauf von Abnahme und Präsentation sowie KI als Partner dargestellt |
-| 3.6 | 25.12.2026 | Version 3.3.0 (in Arbeit) ergänzt, Grenzen angepasst |
+| 3.6 | 25.12.2026 | Version 3.3.0 ergänzt, Grenzen angepasst |
 
 # Projektübersicht
 
@@ -56,7 +56,7 @@ Abschlusspräsentation im Juli 2026 war der letzte Teil des Projekts.
 Nach dem Hochschulprojekt hat Lucas Strubel Faktura als Einzelprojekt weiterentwickelt,
 mit dem Ziel, die Anwendung auf Produktqualität zu heben (siehe Projektverlauf). Das
 Projekt galt mit Version 3.2.0 als abgeschlossen; Version 3.3.0 schließt fachliche Lücken aus einem
-Review und ist in Arbeit.
+anschließenden Review.
 
 # Projektziele
 
@@ -201,7 +201,7 @@ Nachweis durch Netzwerk-Monitoring wurde erbracht (NET-01). Die Fachlogik ist ge
 Mit dieser Version galt das Projekt als abgeschlossen; ein Review von 3.2.0 führte danach
 zur Version 3.3.0.
 
-## In Arbeit: Version 3.3.0
+## Abgeschlossen: Version 3.3.0 (25.12.2026)
 
 Das Review fand sieben Lücken, die im Alltag stören oder zu falschen Belegen führen:
 
@@ -258,4 +258,4 @@ Die Abschlussrunde konzentrierte sich auf eine reproduzierbare Windows-Demo, kon
 Nachweise und eine verständliche Darstellung der eigenen und KI-unterstützten Arbeit,
 ohne zusätzlichen Funktionsausbau. Vorgehen, Demo-Drehbuch, Prüfbefehle und Grenzen
 stehen im [Portfolio-Abschluss](Portfolio-Abschluss.md). Die Freigabe folgte mit 3.1.0;
-der Projektabschluss mit 3.2.0.
+der damalige Projektabschluss mit 3.2.0.

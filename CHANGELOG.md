@@ -4,7 +4,7 @@ Alle nennenswerten Änderungen an Faktura. Das Format folgt
 [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die Versionierung
 [Semantic Versioning](https://semver.org/lang/de/).
 
-## [3.3.0] — unveröffentlicht
+## [3.3.0] — 2026-12-25
 
 Schließt sieben Lücken aus einem Review von 3.2.0. Beim ersten Start hebt Faktura das Schema
 von V6 auf V8 und sichert den Bestand vorher.

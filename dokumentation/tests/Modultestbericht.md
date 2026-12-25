@@ -17,11 +17,10 @@ Modultests des Gesamtsystems *Desktop-Fakturierungsanwendung* (Komponenten A–D
 Infrastruktur sowie Performance-Nachweise) gemäß Modultestplan v2.0. Es ist nach Prüfung und
 Freigabe durch den Modulverantwortlichen verbindlicher Nachweis des durchgeführten Modultests.
 
-**Letzter Freigabestand (12.12.2026):** Version 3.2.0. Version 3.3.0 ist noch nicht
-freigegeben (Kapitel 12). Kapitel 10 prüft den Wechsel auf Java 25, Kapitel 11 die Freigabe von
-3.2.0: Sicherheitsscan, Netzwerk-Monitoring (Q-06), Plattformen, Installer und Upgrade von
-3.1.0. Die historische Abnahme bleibt unten erhalten; Kapitel 8 und 9 dokumentieren den Stand
-von 3.1.0.
+**Letzter Freigabestand (25.12.2026):** Version 3.3.0 (Kapitel 12). Kapitel 10 prüft den Wechsel
+auf Java 25, Kapitel 11 die Freigabe von 3.2.0: Sicherheitsscan, Netzwerk-Monitoring (Q-06),
+Plattformen, Installer und Upgrade von 3.1.0. Die historische Abnahme bleibt unten erhalten;
+Kapitel 8 und 9 dokumentieren den Stand von 3.1.0.
 
 ## Dokumentenhistorie
 
@@ -35,7 +34,7 @@ von 3.1.0.
 | 1.5 | 12.12.2026 | Lucas Strubel | Kapitel 10: Wechsel auf Java 25 (3.2.0); Regressionen, Startzeit im A/B-Vergleich, AOT-Cache untersucht |
 | 1.6 | 12.12.2026 | Lucas Strubel | Kapitel 11: Abschluss 3.2.0 (Sicherheitsscan, NET-01, Release-Prüfungen); Projekt abgeschlossen |
 | 1.7 | 22.12.2026 | Lucas Strubel | Nachträge: Reichweite der Aussagen zu Q-04 und Q-09 in Kapitel 6; Ergebnis des Release-Laufs zu `v3.2.0` und direktes Upgrade 3.0.0 → 3.2.0 in 11.3 |
-| 1.8 | 25.12.2026 | Lucas Strubel | Kapitel 12: Prüfungen der Version 3.3.0 vor dem Pull Request; Freigabeprüfungen auf Windows offen |
+| 1.8 | 25.12.2026 | Lucas Strubel | Kapitel 12: Prüfungen und Freigabe der Version 3.3.0; Start des Pakets mit Referenzbestand noch zu messen |
 
 
 ## 1. Einleitung
@@ -786,7 +785,7 @@ Lauf ohne Veröffentlichung (Lauf 50935428804, derselbe Commit, `upgrade_von` = 
 zusätzlich das direkte Upgrade 3.0.0 → 3.2.0 mit Daten: **bestanden**; eine Installation, Schema
 V4 → V6 mit bestandener Upgradeprobe und Sicherung vor dem Upgrade, Prüfkunde erhalten.
 
-## 12. Version 3.3.0 vor der Freigabe (25.12.2026)
+## 12. Version 3.3.0 (25.12.2026)
 
 ### 12.1 Gegenstand und Umgebung
 
